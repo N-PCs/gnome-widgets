@@ -951,3 +951,3607 @@
   border-radius: 999px;
   box-shadow: 0 0 8px rgba(215, 25, 33, 0.85);
 }
+
+/* ================================================================
+ * Extended Community, Desktop, Android, Web & Retro Themes
+ * ================================================================ */
+
+.flavour-catppuccin-mocha .nothing-widget-card,
+.flavour-catppuccin-mocha .nothing-widget-pill {
+  background-color: rgba(30, 30, 46, 0.94);
+  border: 1px solid rgba(203,166,247,0.24);
+  border-radius: 24px;
+  color: #cdd6f4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-catppuccin-mocha .nothing-widget-circle {
+  background-color: rgba(30, 30, 46, 0.94);
+  border: 1px solid rgba(203,166,247,0.24);
+  border-radius: 999px;
+  color: #cdd6f4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-catppuccin-mocha .nothing-digital-time,
+.flavour-catppuccin-mocha .nothing-date-num,
+.flavour-catppuccin-mocha .nothing-weather-temp,
+.flavour-catppuccin-mocha .nothing-weather-city,
+.flavour-catppuccin-mocha .nothing-forecast-temp,
+.flavour-catppuccin-mocha .nothing-sys-value,
+.flavour-catppuccin-mocha .nothing-media-title,
+.flavour-catppuccin-mocha .nothing-todo-text,
+.flavour-catppuccin-mocha .nothing-lyric-line-active {
+  color: #cdd6f4;
+}
+.flavour-catppuccin-mocha .nothing-digital-ampm,
+.flavour-catppuccin-mocha .nothing-digital-date,
+.flavour-catppuccin-mocha .nothing-date-month,
+.flavour-catppuccin-mocha .nothing-weather-cond,
+.flavour-catppuccin-mocha .nothing-weather-hl,
+.flavour-catppuccin-mocha .nothing-weather-details,
+.flavour-catppuccin-mocha .nothing-forecast-day,
+.flavour-catppuccin-mocha .nothing-sys-title,
+.flavour-catppuccin-mocha .nothing-sys-label,
+.flavour-catppuccin-mocha .nothing-media-artist,
+.flavour-catppuccin-mocha .nothing-todo-header {
+  color: #a6adc8;
+}
+.flavour-catppuccin-mocha .nothing-date-day,
+.flavour-catppuccin-mocha .nothing-sys-value-red,
+.flavour-catppuccin-mocha .nothing-todo-count,
+.flavour-catppuccin-mocha .nothing-media-platform-lbl {
+  color: #cba6f7;
+}
+.flavour-catppuccin-mocha .nothing-sys-row,
+.flavour-catppuccin-mocha .nothing-todo-row,
+.flavour-catppuccin-mocha .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #cdd6f4;
+}
+.flavour-catppuccin-mocha .nothing-todo-row:hover,
+.flavour-catppuccin-mocha .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-catppuccin-mocha .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-catppuccin-mocha .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(203,166,247,0.24);
+  color: #cdd6f4;
+}
+.flavour-catppuccin-mocha .nothing-media-btn-play,
+.flavour-catppuccin-mocha .nothing-todo-check-done,
+.flavour-catppuccin-mocha .nothing-todo-add-btn,
+.flavour-catppuccin-mocha .nothing-sys-bar-fill-accent,
+.flavour-catppuccin-mocha .nothing-media-progress-fill,
+.flavour-catppuccin-mocha .nothing-align-guide,
+.flavour-catppuccin-mocha .nothing-resize-handle {
+  background-color: #cba6f7;
+  border-color: #cba6f7;
+  color: #1e1e2e;
+}
+
+.flavour-catppuccin-macchiato .nothing-widget-card,
+.flavour-catppuccin-macchiato .nothing-widget-pill {
+  background-color: rgba(36, 39, 58, 0.94);
+  border: 1px solid rgba(245,189,230,0.22);
+  border-radius: 24px;
+  color: #cad3f5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-catppuccin-macchiato .nothing-widget-circle {
+  background-color: rgba(36, 39, 58, 0.94);
+  border: 1px solid rgba(245,189,230,0.22);
+  border-radius: 999px;
+  color: #cad3f5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-catppuccin-macchiato .nothing-digital-time,
+.flavour-catppuccin-macchiato .nothing-date-num,
+.flavour-catppuccin-macchiato .nothing-weather-temp,
+.flavour-catppuccin-macchiato .nothing-weather-city,
+.flavour-catppuccin-macchiato .nothing-forecast-temp,
+.flavour-catppuccin-macchiato .nothing-sys-value,
+.flavour-catppuccin-macchiato .nothing-media-title,
+.flavour-catppuccin-macchiato .nothing-todo-text,
+.flavour-catppuccin-macchiato .nothing-lyric-line-active {
+  color: #cad3f5;
+}
+.flavour-catppuccin-macchiato .nothing-digital-ampm,
+.flavour-catppuccin-macchiato .nothing-digital-date,
+.flavour-catppuccin-macchiato .nothing-date-month,
+.flavour-catppuccin-macchiato .nothing-weather-cond,
+.flavour-catppuccin-macchiato .nothing-weather-hl,
+.flavour-catppuccin-macchiato .nothing-weather-details,
+.flavour-catppuccin-macchiato .nothing-forecast-day,
+.flavour-catppuccin-macchiato .nothing-sys-title,
+.flavour-catppuccin-macchiato .nothing-sys-label,
+.flavour-catppuccin-macchiato .nothing-media-artist,
+.flavour-catppuccin-macchiato .nothing-todo-header {
+  color: #a5adcb;
+}
+.flavour-catppuccin-macchiato .nothing-date-day,
+.flavour-catppuccin-macchiato .nothing-sys-value-red,
+.flavour-catppuccin-macchiato .nothing-todo-count,
+.flavour-catppuccin-macchiato .nothing-media-platform-lbl {
+  color: #f5bde6;
+}
+.flavour-catppuccin-macchiato .nothing-sys-row,
+.flavour-catppuccin-macchiato .nothing-todo-row,
+.flavour-catppuccin-macchiato .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #cad3f5;
+}
+.flavour-catppuccin-macchiato .nothing-todo-row:hover,
+.flavour-catppuccin-macchiato .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-catppuccin-macchiato .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-catppuccin-macchiato .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(245,189,230,0.22);
+  color: #cad3f5;
+}
+.flavour-catppuccin-macchiato .nothing-media-btn-play,
+.flavour-catppuccin-macchiato .nothing-todo-check-done,
+.flavour-catppuccin-macchiato .nothing-todo-add-btn,
+.flavour-catppuccin-macchiato .nothing-sys-bar-fill-accent,
+.flavour-catppuccin-macchiato .nothing-media-progress-fill,
+.flavour-catppuccin-macchiato .nothing-align-guide,
+.flavour-catppuccin-macchiato .nothing-resize-handle {
+  background-color: #f5bde6;
+  border-color: #f5bde6;
+  color: #24273a;
+}
+
+.flavour-catppuccin-frappe .nothing-widget-card,
+.flavour-catppuccin-frappe .nothing-widget-pill {
+  background-color: rgba(48, 52, 70, 0.94);
+  border: 1px solid rgba(140,170,238,0.24);
+  border-radius: 24px;
+  color: #c6d0f5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-catppuccin-frappe .nothing-widget-circle {
+  background-color: rgba(48, 52, 70, 0.94);
+  border: 1px solid rgba(140,170,238,0.24);
+  border-radius: 999px;
+  color: #c6d0f5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-catppuccin-frappe .nothing-digital-time,
+.flavour-catppuccin-frappe .nothing-date-num,
+.flavour-catppuccin-frappe .nothing-weather-temp,
+.flavour-catppuccin-frappe .nothing-weather-city,
+.flavour-catppuccin-frappe .nothing-forecast-temp,
+.flavour-catppuccin-frappe .nothing-sys-value,
+.flavour-catppuccin-frappe .nothing-media-title,
+.flavour-catppuccin-frappe .nothing-todo-text,
+.flavour-catppuccin-frappe .nothing-lyric-line-active {
+  color: #c6d0f5;
+}
+.flavour-catppuccin-frappe .nothing-digital-ampm,
+.flavour-catppuccin-frappe .nothing-digital-date,
+.flavour-catppuccin-frappe .nothing-date-month,
+.flavour-catppuccin-frappe .nothing-weather-cond,
+.flavour-catppuccin-frappe .nothing-weather-hl,
+.flavour-catppuccin-frappe .nothing-weather-details,
+.flavour-catppuccin-frappe .nothing-forecast-day,
+.flavour-catppuccin-frappe .nothing-sys-title,
+.flavour-catppuccin-frappe .nothing-sys-label,
+.flavour-catppuccin-frappe .nothing-media-artist,
+.flavour-catppuccin-frappe .nothing-todo-header {
+  color: #a5adce;
+}
+.flavour-catppuccin-frappe .nothing-date-day,
+.flavour-catppuccin-frappe .nothing-sys-value-red,
+.flavour-catppuccin-frappe .nothing-todo-count,
+.flavour-catppuccin-frappe .nothing-media-platform-lbl {
+  color: #8caaee;
+}
+.flavour-catppuccin-frappe .nothing-sys-row,
+.flavour-catppuccin-frappe .nothing-todo-row,
+.flavour-catppuccin-frappe .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #c6d0f5;
+}
+.flavour-catppuccin-frappe .nothing-todo-row:hover,
+.flavour-catppuccin-frappe .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-catppuccin-frappe .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-catppuccin-frappe .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(140,170,238,0.24);
+  color: #c6d0f5;
+}
+.flavour-catppuccin-frappe .nothing-media-btn-play,
+.flavour-catppuccin-frappe .nothing-todo-check-done,
+.flavour-catppuccin-frappe .nothing-todo-add-btn,
+.flavour-catppuccin-frappe .nothing-sys-bar-fill-accent,
+.flavour-catppuccin-frappe .nothing-media-progress-fill,
+.flavour-catppuccin-frappe .nothing-align-guide,
+.flavour-catppuccin-frappe .nothing-resize-handle {
+  background-color: #8caaee;
+  border-color: #8caaee;
+  color: #232634;
+}
+
+.flavour-catppuccin-latte .nothing-widget-card,
+.flavour-catppuccin-latte .nothing-widget-pill {
+  background-color: rgba(239, 241, 245, 0.95);
+  border: 1px solid rgba(136,57,239,0.20);
+  border-radius: 24px;
+  color: #4c4f69;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-catppuccin-latte .nothing-widget-circle {
+  background-color: rgba(239, 241, 245, 0.95);
+  border: 1px solid rgba(136,57,239,0.20);
+  border-radius: 999px;
+  color: #4c4f69;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-catppuccin-latte .nothing-digital-time,
+.flavour-catppuccin-latte .nothing-date-num,
+.flavour-catppuccin-latte .nothing-weather-temp,
+.flavour-catppuccin-latte .nothing-weather-city,
+.flavour-catppuccin-latte .nothing-forecast-temp,
+.flavour-catppuccin-latte .nothing-sys-value,
+.flavour-catppuccin-latte .nothing-media-title,
+.flavour-catppuccin-latte .nothing-todo-text,
+.flavour-catppuccin-latte .nothing-lyric-line-active {
+  color: #4c4f69;
+}
+.flavour-catppuccin-latte .nothing-digital-ampm,
+.flavour-catppuccin-latte .nothing-digital-date,
+.flavour-catppuccin-latte .nothing-date-month,
+.flavour-catppuccin-latte .nothing-weather-cond,
+.flavour-catppuccin-latte .nothing-weather-hl,
+.flavour-catppuccin-latte .nothing-weather-details,
+.flavour-catppuccin-latte .nothing-forecast-day,
+.flavour-catppuccin-latte .nothing-sys-title,
+.flavour-catppuccin-latte .nothing-sys-label,
+.flavour-catppuccin-latte .nothing-media-artist,
+.flavour-catppuccin-latte .nothing-todo-header {
+  color: #6c6f85;
+}
+.flavour-catppuccin-latte .nothing-date-day,
+.flavour-catppuccin-latte .nothing-sys-value-red,
+.flavour-catppuccin-latte .nothing-todo-count,
+.flavour-catppuccin-latte .nothing-media-platform-lbl {
+  color: #8839ef;
+}
+.flavour-catppuccin-latte .nothing-sys-row,
+.flavour-catppuccin-latte .nothing-todo-row,
+.flavour-catppuccin-latte .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #4c4f69;
+}
+.flavour-catppuccin-latte .nothing-todo-row:hover,
+.flavour-catppuccin-latte .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-catppuccin-latte .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-catppuccin-latte .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(136,57,239,0.20);
+  color: #4c4f69;
+}
+.flavour-catppuccin-latte .nothing-media-btn-play,
+.flavour-catppuccin-latte .nothing-todo-check-done,
+.flavour-catppuccin-latte .nothing-todo-add-btn,
+.flavour-catppuccin-latte .nothing-sys-bar-fill-accent,
+.flavour-catppuccin-latte .nothing-media-progress-fill,
+.flavour-catppuccin-latte .nothing-align-guide,
+.flavour-catppuccin-latte .nothing-resize-handle {
+  background-color: #8839ef;
+  border-color: #8839ef;
+  color: #ffffff;
+}
+
+.flavour-dracula .nothing-widget-card,
+.flavour-dracula .nothing-widget-pill {
+  background-color: rgba(40, 42, 54, 0.95);
+  border: 1px solid rgba(189,147,249,0.32);
+  border-radius: 22px;
+  color: #f8f8f2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-dracula .nothing-widget-circle {
+  background-color: rgba(40, 42, 54, 0.95);
+  border: 1px solid rgba(189,147,249,0.32);
+  border-radius: 999px;
+  color: #f8f8f2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-dracula .nothing-digital-time,
+.flavour-dracula .nothing-date-num,
+.flavour-dracula .nothing-weather-temp,
+.flavour-dracula .nothing-weather-city,
+.flavour-dracula .nothing-forecast-temp,
+.flavour-dracula .nothing-sys-value,
+.flavour-dracula .nothing-media-title,
+.flavour-dracula .nothing-todo-text,
+.flavour-dracula .nothing-lyric-line-active {
+  color: #f8f8f2;
+}
+.flavour-dracula .nothing-digital-ampm,
+.flavour-dracula .nothing-digital-date,
+.flavour-dracula .nothing-date-month,
+.flavour-dracula .nothing-weather-cond,
+.flavour-dracula .nothing-weather-hl,
+.flavour-dracula .nothing-weather-details,
+.flavour-dracula .nothing-forecast-day,
+.flavour-dracula .nothing-sys-title,
+.flavour-dracula .nothing-sys-label,
+.flavour-dracula .nothing-media-artist,
+.flavour-dracula .nothing-todo-header {
+  color: #6272a4;
+}
+.flavour-dracula .nothing-date-day,
+.flavour-dracula .nothing-sys-value-red,
+.flavour-dracula .nothing-todo-count,
+.flavour-dracula .nothing-media-platform-lbl {
+  color: #bd93f9;
+}
+.flavour-dracula .nothing-sys-row,
+.flavour-dracula .nothing-todo-row,
+.flavour-dracula .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f8f8f2;
+}
+.flavour-dracula .nothing-todo-row:hover,
+.flavour-dracula .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-dracula .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-dracula .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(189,147,249,0.32);
+  color: #f8f8f2;
+}
+.flavour-dracula .nothing-media-btn-play,
+.flavour-dracula .nothing-todo-check-done,
+.flavour-dracula .nothing-todo-add-btn,
+.flavour-dracula .nothing-sys-bar-fill-accent,
+.flavour-dracula .nothing-media-progress-fill,
+.flavour-dracula .nothing-align-guide,
+.flavour-dracula .nothing-resize-handle {
+  background-color: #bd93f9;
+  border-color: #bd93f9;
+  color: #282a36;
+}
+
+.flavour-nord .nothing-widget-card,
+.flavour-nord .nothing-widget-pill {
+  background-color: rgba(46, 52, 64, 0.94);
+  border: 1px solid rgba(136,192,208,0.26);
+  border-radius: 20px;
+  color: #eceff4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-nord .nothing-widget-circle {
+  background-color: rgba(46, 52, 64, 0.94);
+  border: 1px solid rgba(136,192,208,0.26);
+  border-radius: 999px;
+  color: #eceff4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-nord .nothing-digital-time,
+.flavour-nord .nothing-date-num,
+.flavour-nord .nothing-weather-temp,
+.flavour-nord .nothing-weather-city,
+.flavour-nord .nothing-forecast-temp,
+.flavour-nord .nothing-sys-value,
+.flavour-nord .nothing-media-title,
+.flavour-nord .nothing-todo-text,
+.flavour-nord .nothing-lyric-line-active {
+  color: #eceff4;
+}
+.flavour-nord .nothing-digital-ampm,
+.flavour-nord .nothing-digital-date,
+.flavour-nord .nothing-date-month,
+.flavour-nord .nothing-weather-cond,
+.flavour-nord .nothing-weather-hl,
+.flavour-nord .nothing-weather-details,
+.flavour-nord .nothing-forecast-day,
+.flavour-nord .nothing-sys-title,
+.flavour-nord .nothing-sys-label,
+.flavour-nord .nothing-media-artist,
+.flavour-nord .nothing-todo-header {
+  color: #d8dee9;
+}
+.flavour-nord .nothing-date-day,
+.flavour-nord .nothing-sys-value-red,
+.flavour-nord .nothing-todo-count,
+.flavour-nord .nothing-media-platform-lbl {
+  color: #88c0d0;
+}
+.flavour-nord .nothing-sys-row,
+.flavour-nord .nothing-todo-row,
+.flavour-nord .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #eceff4;
+}
+.flavour-nord .nothing-todo-row:hover,
+.flavour-nord .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-nord .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-nord .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(136,192,208,0.26);
+  color: #eceff4;
+}
+.flavour-nord .nothing-media-btn-play,
+.flavour-nord .nothing-todo-check-done,
+.flavour-nord .nothing-todo-add-btn,
+.flavour-nord .nothing-sys-bar-fill-accent,
+.flavour-nord .nothing-media-progress-fill,
+.flavour-nord .nothing-align-guide,
+.flavour-nord .nothing-resize-handle {
+  background-color: #88c0d0;
+  border-color: #88c0d0;
+  color: #2e3440;
+}
+
+.flavour-gruvbox-dark .nothing-widget-card,
+.flavour-gruvbox-dark .nothing-widget-pill {
+  background-color: rgba(40, 40, 40, 0.95);
+  border: 1px solid rgba(235,219,178,0.20);
+  border-radius: 18px;
+  color: #ebdbb2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-gruvbox-dark .nothing-widget-circle {
+  background-color: rgba(40, 40, 40, 0.95);
+  border: 1px solid rgba(235,219,178,0.20);
+  border-radius: 999px;
+  color: #ebdbb2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-gruvbox-dark .nothing-digital-time,
+.flavour-gruvbox-dark .nothing-date-num,
+.flavour-gruvbox-dark .nothing-weather-temp,
+.flavour-gruvbox-dark .nothing-weather-city,
+.flavour-gruvbox-dark .nothing-forecast-temp,
+.flavour-gruvbox-dark .nothing-sys-value,
+.flavour-gruvbox-dark .nothing-media-title,
+.flavour-gruvbox-dark .nothing-todo-text,
+.flavour-gruvbox-dark .nothing-lyric-line-active {
+  color: #ebdbb2;
+}
+.flavour-gruvbox-dark .nothing-digital-ampm,
+.flavour-gruvbox-dark .nothing-digital-date,
+.flavour-gruvbox-dark .nothing-date-month,
+.flavour-gruvbox-dark .nothing-weather-cond,
+.flavour-gruvbox-dark .nothing-weather-hl,
+.flavour-gruvbox-dark .nothing-weather-details,
+.flavour-gruvbox-dark .nothing-forecast-day,
+.flavour-gruvbox-dark .nothing-sys-title,
+.flavour-gruvbox-dark .nothing-sys-label,
+.flavour-gruvbox-dark .nothing-media-artist,
+.flavour-gruvbox-dark .nothing-todo-header {
+  color: #a89984;
+}
+.flavour-gruvbox-dark .nothing-date-day,
+.flavour-gruvbox-dark .nothing-sys-value-red,
+.flavour-gruvbox-dark .nothing-todo-count,
+.flavour-gruvbox-dark .nothing-media-platform-lbl {
+  color: #fe8019;
+}
+.flavour-gruvbox-dark .nothing-sys-row,
+.flavour-gruvbox-dark .nothing-todo-row,
+.flavour-gruvbox-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #ebdbb2;
+}
+.flavour-gruvbox-dark .nothing-todo-row:hover,
+.flavour-gruvbox-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-gruvbox-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-gruvbox-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(235,219,178,0.20);
+  color: #ebdbb2;
+}
+.flavour-gruvbox-dark .nothing-media-btn-play,
+.flavour-gruvbox-dark .nothing-todo-check-done,
+.flavour-gruvbox-dark .nothing-todo-add-btn,
+.flavour-gruvbox-dark .nothing-sys-bar-fill-accent,
+.flavour-gruvbox-dark .nothing-media-progress-fill,
+.flavour-gruvbox-dark .nothing-align-guide,
+.flavour-gruvbox-dark .nothing-resize-handle {
+  background-color: #fe8019;
+  border-color: #fe8019;
+  color: #282828;
+}
+
+.flavour-gruvbox-light .nothing-widget-card,
+.flavour-gruvbox-light .nothing-widget-pill {
+  background-color: rgba(251, 241, 199, 0.96);
+  border: 1px solid rgba(60,56,54,0.20);
+  border-radius: 18px;
+  color: #3c3836;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-gruvbox-light .nothing-widget-circle {
+  background-color: rgba(251, 241, 199, 0.96);
+  border: 1px solid rgba(60,56,54,0.20);
+  border-radius: 999px;
+  color: #3c3836;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-gruvbox-light .nothing-digital-time,
+.flavour-gruvbox-light .nothing-date-num,
+.flavour-gruvbox-light .nothing-weather-temp,
+.flavour-gruvbox-light .nothing-weather-city,
+.flavour-gruvbox-light .nothing-forecast-temp,
+.flavour-gruvbox-light .nothing-sys-value,
+.flavour-gruvbox-light .nothing-media-title,
+.flavour-gruvbox-light .nothing-todo-text,
+.flavour-gruvbox-light .nothing-lyric-line-active {
+  color: #3c3836;
+}
+.flavour-gruvbox-light .nothing-digital-ampm,
+.flavour-gruvbox-light .nothing-digital-date,
+.flavour-gruvbox-light .nothing-date-month,
+.flavour-gruvbox-light .nothing-weather-cond,
+.flavour-gruvbox-light .nothing-weather-hl,
+.flavour-gruvbox-light .nothing-weather-details,
+.flavour-gruvbox-light .nothing-forecast-day,
+.flavour-gruvbox-light .nothing-sys-title,
+.flavour-gruvbox-light .nothing-sys-label,
+.flavour-gruvbox-light .nothing-media-artist,
+.flavour-gruvbox-light .nothing-todo-header {
+  color: #7c6f64;
+}
+.flavour-gruvbox-light .nothing-date-day,
+.flavour-gruvbox-light .nothing-sys-value-red,
+.flavour-gruvbox-light .nothing-todo-count,
+.flavour-gruvbox-light .nothing-media-platform-lbl {
+  color: #d65d0e;
+}
+.flavour-gruvbox-light .nothing-sys-row,
+.flavour-gruvbox-light .nothing-todo-row,
+.flavour-gruvbox-light .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #3c3836;
+}
+.flavour-gruvbox-light .nothing-todo-row:hover,
+.flavour-gruvbox-light .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-gruvbox-light .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-gruvbox-light .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(60,56,54,0.20);
+  color: #3c3836;
+}
+.flavour-gruvbox-light .nothing-media-btn-play,
+.flavour-gruvbox-light .nothing-todo-check-done,
+.flavour-gruvbox-light .nothing-todo-add-btn,
+.flavour-gruvbox-light .nothing-sys-bar-fill-accent,
+.flavour-gruvbox-light .nothing-media-progress-fill,
+.flavour-gruvbox-light .nothing-align-guide,
+.flavour-gruvbox-light .nothing-resize-handle {
+  background-color: #d65d0e;
+  border-color: #d65d0e;
+  color: #fbf1c7;
+}
+
+.flavour-tokyo-night .nothing-widget-card,
+.flavour-tokyo-night .nothing-widget-pill {
+  background-color: rgba(26, 27, 38, 0.95);
+  border: 1px solid rgba(125,207,255,0.25);
+  border-radius: 22px;
+  color: #c0caf5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-tokyo-night .nothing-widget-circle {
+  background-color: rgba(26, 27, 38, 0.95);
+  border: 1px solid rgba(125,207,255,0.25);
+  border-radius: 999px;
+  color: #c0caf5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-tokyo-night .nothing-digital-time,
+.flavour-tokyo-night .nothing-date-num,
+.flavour-tokyo-night .nothing-weather-temp,
+.flavour-tokyo-night .nothing-weather-city,
+.flavour-tokyo-night .nothing-forecast-temp,
+.flavour-tokyo-night .nothing-sys-value,
+.flavour-tokyo-night .nothing-media-title,
+.flavour-tokyo-night .nothing-todo-text,
+.flavour-tokyo-night .nothing-lyric-line-active {
+  color: #c0caf5;
+}
+.flavour-tokyo-night .nothing-digital-ampm,
+.flavour-tokyo-night .nothing-digital-date,
+.flavour-tokyo-night .nothing-date-month,
+.flavour-tokyo-night .nothing-weather-cond,
+.flavour-tokyo-night .nothing-weather-hl,
+.flavour-tokyo-night .nothing-weather-details,
+.flavour-tokyo-night .nothing-forecast-day,
+.flavour-tokyo-night .nothing-sys-title,
+.flavour-tokyo-night .nothing-sys-label,
+.flavour-tokyo-night .nothing-media-artist,
+.flavour-tokyo-night .nothing-todo-header {
+  color: #7aa2f7;
+}
+.flavour-tokyo-night .nothing-date-day,
+.flavour-tokyo-night .nothing-sys-value-red,
+.flavour-tokyo-night .nothing-todo-count,
+.flavour-tokyo-night .nothing-media-platform-lbl {
+  color: #7dcfff;
+}
+.flavour-tokyo-night .nothing-sys-row,
+.flavour-tokyo-night .nothing-todo-row,
+.flavour-tokyo-night .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #c0caf5;
+}
+.flavour-tokyo-night .nothing-todo-row:hover,
+.flavour-tokyo-night .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-tokyo-night .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-tokyo-night .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(125,207,255,0.25);
+  color: #c0caf5;
+}
+.flavour-tokyo-night .nothing-media-btn-play,
+.flavour-tokyo-night .nothing-todo-check-done,
+.flavour-tokyo-night .nothing-todo-add-btn,
+.flavour-tokyo-night .nothing-sys-bar-fill-accent,
+.flavour-tokyo-night .nothing-media-progress-fill,
+.flavour-tokyo-night .nothing-align-guide,
+.flavour-tokyo-night .nothing-resize-handle {
+  background-color: #7dcfff;
+  border-color: #7dcfff;
+  color: #1a1b26;
+}
+
+.flavour-rose-pine .nothing-widget-card,
+.flavour-rose-pine .nothing-widget-pill {
+  background-color: rgba(25, 23, 36, 0.95);
+  border: 1px solid rgba(235,188,186,0.26);
+  border-radius: 24px;
+  color: #e0def4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-rose-pine .nothing-widget-circle {
+  background-color: rgba(25, 23, 36, 0.95);
+  border: 1px solid rgba(235,188,186,0.26);
+  border-radius: 999px;
+  color: #e0def4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-rose-pine .nothing-digital-time,
+.flavour-rose-pine .nothing-date-num,
+.flavour-rose-pine .nothing-weather-temp,
+.flavour-rose-pine .nothing-weather-city,
+.flavour-rose-pine .nothing-forecast-temp,
+.flavour-rose-pine .nothing-sys-value,
+.flavour-rose-pine .nothing-media-title,
+.flavour-rose-pine .nothing-todo-text,
+.flavour-rose-pine .nothing-lyric-line-active {
+  color: #e0def4;
+}
+.flavour-rose-pine .nothing-digital-ampm,
+.flavour-rose-pine .nothing-digital-date,
+.flavour-rose-pine .nothing-date-month,
+.flavour-rose-pine .nothing-weather-cond,
+.flavour-rose-pine .nothing-weather-hl,
+.flavour-rose-pine .nothing-weather-details,
+.flavour-rose-pine .nothing-forecast-day,
+.flavour-rose-pine .nothing-sys-title,
+.flavour-rose-pine .nothing-sys-label,
+.flavour-rose-pine .nothing-media-artist,
+.flavour-rose-pine .nothing-todo-header {
+  color: #908caa;
+}
+.flavour-rose-pine .nothing-date-day,
+.flavour-rose-pine .nothing-sys-value-red,
+.flavour-rose-pine .nothing-todo-count,
+.flavour-rose-pine .nothing-media-platform-lbl {
+  color: #ebbcba;
+}
+.flavour-rose-pine .nothing-sys-row,
+.flavour-rose-pine .nothing-todo-row,
+.flavour-rose-pine .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #e0def4;
+}
+.flavour-rose-pine .nothing-todo-row:hover,
+.flavour-rose-pine .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-rose-pine .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-rose-pine .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(235,188,186,0.26);
+  color: #e0def4;
+}
+.flavour-rose-pine .nothing-media-btn-play,
+.flavour-rose-pine .nothing-todo-check-done,
+.flavour-rose-pine .nothing-todo-add-btn,
+.flavour-rose-pine .nothing-sys-bar-fill-accent,
+.flavour-rose-pine .nothing-media-progress-fill,
+.flavour-rose-pine .nothing-align-guide,
+.flavour-rose-pine .nothing-resize-handle {
+  background-color: #ebbcba;
+  border-color: #ebbcba;
+  color: #191724;
+}
+
+.flavour-everforest .nothing-widget-card,
+.flavour-everforest .nothing-widget-pill {
+  background-color: rgba(45, 53, 59, 0.95);
+  border: 1px solid rgba(167,192,128,0.26);
+  border-radius: 22px;
+  color: #d3c6aa;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-everforest .nothing-widget-circle {
+  background-color: rgba(45, 53, 59, 0.95);
+  border: 1px solid rgba(167,192,128,0.26);
+  border-radius: 999px;
+  color: #d3c6aa;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-everforest .nothing-digital-time,
+.flavour-everforest .nothing-date-num,
+.flavour-everforest .nothing-weather-temp,
+.flavour-everforest .nothing-weather-city,
+.flavour-everforest .nothing-forecast-temp,
+.flavour-everforest .nothing-sys-value,
+.flavour-everforest .nothing-media-title,
+.flavour-everforest .nothing-todo-text,
+.flavour-everforest .nothing-lyric-line-active {
+  color: #d3c6aa;
+}
+.flavour-everforest .nothing-digital-ampm,
+.flavour-everforest .nothing-digital-date,
+.flavour-everforest .nothing-date-month,
+.flavour-everforest .nothing-weather-cond,
+.flavour-everforest .nothing-weather-hl,
+.flavour-everforest .nothing-weather-details,
+.flavour-everforest .nothing-forecast-day,
+.flavour-everforest .nothing-sys-title,
+.flavour-everforest .nothing-sys-label,
+.flavour-everforest .nothing-media-artist,
+.flavour-everforest .nothing-todo-header {
+  color: #859289;
+}
+.flavour-everforest .nothing-date-day,
+.flavour-everforest .nothing-sys-value-red,
+.flavour-everforest .nothing-todo-count,
+.flavour-everforest .nothing-media-platform-lbl {
+  color: #a7c080;
+}
+.flavour-everforest .nothing-sys-row,
+.flavour-everforest .nothing-todo-row,
+.flavour-everforest .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #d3c6aa;
+}
+.flavour-everforest .nothing-todo-row:hover,
+.flavour-everforest .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-everforest .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-everforest .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(167,192,128,0.26);
+  color: #d3c6aa;
+}
+.flavour-everforest .nothing-media-btn-play,
+.flavour-everforest .nothing-todo-check-done,
+.flavour-everforest .nothing-todo-add-btn,
+.flavour-everforest .nothing-sys-bar-fill-accent,
+.flavour-everforest .nothing-media-progress-fill,
+.flavour-everforest .nothing-align-guide,
+.flavour-everforest .nothing-resize-handle {
+  background-color: #a7c080;
+  border-color: #a7c080;
+  color: #232a2e;
+}
+
+.flavour-solarized-dark .nothing-widget-card,
+.flavour-solarized-dark .nothing-widget-pill {
+  background-color: rgba(0, 43, 54, 0.95);
+  border: 1px solid rgba(42,161,152,0.28);
+  border-radius: 18px;
+  color: #fdf6e3;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-solarized-dark .nothing-widget-circle {
+  background-color: rgba(0, 43, 54, 0.95);
+  border: 1px solid rgba(42,161,152,0.28);
+  border-radius: 999px;
+  color: #fdf6e3;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-solarized-dark .nothing-digital-time,
+.flavour-solarized-dark .nothing-date-num,
+.flavour-solarized-dark .nothing-weather-temp,
+.flavour-solarized-dark .nothing-weather-city,
+.flavour-solarized-dark .nothing-forecast-temp,
+.flavour-solarized-dark .nothing-sys-value,
+.flavour-solarized-dark .nothing-media-title,
+.flavour-solarized-dark .nothing-todo-text,
+.flavour-solarized-dark .nothing-lyric-line-active {
+  color: #fdf6e3;
+}
+.flavour-solarized-dark .nothing-digital-ampm,
+.flavour-solarized-dark .nothing-digital-date,
+.flavour-solarized-dark .nothing-date-month,
+.flavour-solarized-dark .nothing-weather-cond,
+.flavour-solarized-dark .nothing-weather-hl,
+.flavour-solarized-dark .nothing-weather-details,
+.flavour-solarized-dark .nothing-forecast-day,
+.flavour-solarized-dark .nothing-sys-title,
+.flavour-solarized-dark .nothing-sys-label,
+.flavour-solarized-dark .nothing-media-artist,
+.flavour-solarized-dark .nothing-todo-header {
+  color: #839496;
+}
+.flavour-solarized-dark .nothing-date-day,
+.flavour-solarized-dark .nothing-sys-value-red,
+.flavour-solarized-dark .nothing-todo-count,
+.flavour-solarized-dark .nothing-media-platform-lbl {
+  color: #2aa198;
+}
+.flavour-solarized-dark .nothing-sys-row,
+.flavour-solarized-dark .nothing-todo-row,
+.flavour-solarized-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #fdf6e3;
+}
+.flavour-solarized-dark .nothing-todo-row:hover,
+.flavour-solarized-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-solarized-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-solarized-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(42,161,152,0.28);
+  color: #fdf6e3;
+}
+.flavour-solarized-dark .nothing-media-btn-play,
+.flavour-solarized-dark .nothing-todo-check-done,
+.flavour-solarized-dark .nothing-todo-add-btn,
+.flavour-solarized-dark .nothing-sys-bar-fill-accent,
+.flavour-solarized-dark .nothing-media-progress-fill,
+.flavour-solarized-dark .nothing-align-guide,
+.flavour-solarized-dark .nothing-resize-handle {
+  background-color: #2aa198;
+  border-color: #2aa198;
+  color: #fdf6e3;
+}
+
+.flavour-solarized-light .nothing-widget-card,
+.flavour-solarized-light .nothing-widget-pill {
+  background-color: rgba(253, 246, 227, 0.96);
+  border: 1px solid rgba(7,54,66,0.16);
+  border-radius: 18px;
+  color: #073642;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-solarized-light .nothing-widget-circle {
+  background-color: rgba(253, 246, 227, 0.96);
+  border: 1px solid rgba(7,54,66,0.16);
+  border-radius: 999px;
+  color: #073642;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-solarized-light .nothing-digital-time,
+.flavour-solarized-light .nothing-date-num,
+.flavour-solarized-light .nothing-weather-temp,
+.flavour-solarized-light .nothing-weather-city,
+.flavour-solarized-light .nothing-forecast-temp,
+.flavour-solarized-light .nothing-sys-value,
+.flavour-solarized-light .nothing-media-title,
+.flavour-solarized-light .nothing-todo-text,
+.flavour-solarized-light .nothing-lyric-line-active {
+  color: #073642;
+}
+.flavour-solarized-light .nothing-digital-ampm,
+.flavour-solarized-light .nothing-digital-date,
+.flavour-solarized-light .nothing-date-month,
+.flavour-solarized-light .nothing-weather-cond,
+.flavour-solarized-light .nothing-weather-hl,
+.flavour-solarized-light .nothing-weather-details,
+.flavour-solarized-light .nothing-forecast-day,
+.flavour-solarized-light .nothing-sys-title,
+.flavour-solarized-light .nothing-sys-label,
+.flavour-solarized-light .nothing-media-artist,
+.flavour-solarized-light .nothing-todo-header {
+  color: #657b83;
+}
+.flavour-solarized-light .nothing-date-day,
+.flavour-solarized-light .nothing-sys-value-red,
+.flavour-solarized-light .nothing-todo-count,
+.flavour-solarized-light .nothing-media-platform-lbl {
+  color: #268bd2;
+}
+.flavour-solarized-light .nothing-sys-row,
+.flavour-solarized-light .nothing-todo-row,
+.flavour-solarized-light .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #073642;
+}
+.flavour-solarized-light .nothing-todo-row:hover,
+.flavour-solarized-light .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-solarized-light .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-solarized-light .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(7,54,66,0.16);
+  color: #073642;
+}
+.flavour-solarized-light .nothing-media-btn-play,
+.flavour-solarized-light .nothing-todo-check-done,
+.flavour-solarized-light .nothing-todo-add-btn,
+.flavour-solarized-light .nothing-sys-bar-fill-accent,
+.flavour-solarized-light .nothing-media-progress-fill,
+.flavour-solarized-light .nothing-align-guide,
+.flavour-solarized-light .nothing-resize-handle {
+  background-color: #268bd2;
+  border-color: #268bd2;
+  color: #fdf6e3;
+}
+
+.flavour-one-dark .nothing-widget-card,
+.flavour-one-dark .nothing-widget-pill {
+  background-color: rgba(40, 44, 52, 0.95);
+  border: 1px solid rgba(97,175,239,0.22);
+  border-radius: 20px;
+  color: #abb2bf;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-one-dark .nothing-widget-circle {
+  background-color: rgba(40, 44, 52, 0.95);
+  border: 1px solid rgba(97,175,239,0.22);
+  border-radius: 999px;
+  color: #abb2bf;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-one-dark .nothing-digital-time,
+.flavour-one-dark .nothing-date-num,
+.flavour-one-dark .nothing-weather-temp,
+.flavour-one-dark .nothing-weather-city,
+.flavour-one-dark .nothing-forecast-temp,
+.flavour-one-dark .nothing-sys-value,
+.flavour-one-dark .nothing-media-title,
+.flavour-one-dark .nothing-todo-text,
+.flavour-one-dark .nothing-lyric-line-active {
+  color: #abb2bf;
+}
+.flavour-one-dark .nothing-digital-ampm,
+.flavour-one-dark .nothing-digital-date,
+.flavour-one-dark .nothing-date-month,
+.flavour-one-dark .nothing-weather-cond,
+.flavour-one-dark .nothing-weather-hl,
+.flavour-one-dark .nothing-weather-details,
+.flavour-one-dark .nothing-forecast-day,
+.flavour-one-dark .nothing-sys-title,
+.flavour-one-dark .nothing-sys-label,
+.flavour-one-dark .nothing-media-artist,
+.flavour-one-dark .nothing-todo-header {
+  color: #5c6370;
+}
+.flavour-one-dark .nothing-date-day,
+.flavour-one-dark .nothing-sys-value-red,
+.flavour-one-dark .nothing-todo-count,
+.flavour-one-dark .nothing-media-platform-lbl {
+  color: #61afef;
+}
+.flavour-one-dark .nothing-sys-row,
+.flavour-one-dark .nothing-todo-row,
+.flavour-one-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #abb2bf;
+}
+.flavour-one-dark .nothing-todo-row:hover,
+.flavour-one-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-one-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-one-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(97,175,239,0.22);
+  color: #abb2bf;
+}
+.flavour-one-dark .nothing-media-btn-play,
+.flavour-one-dark .nothing-todo-check-done,
+.flavour-one-dark .nothing-todo-add-btn,
+.flavour-one-dark .nothing-sys-bar-fill-accent,
+.flavour-one-dark .nothing-media-progress-fill,
+.flavour-one-dark .nothing-align-guide,
+.flavour-one-dark .nothing-resize-handle {
+  background-color: #61afef;
+  border-color: #61afef;
+  color: #21252b;
+}
+
+.flavour-kanagawa .nothing-widget-card,
+.flavour-kanagawa .nothing-widget-pill {
+  background-color: rgba(31, 31, 40, 0.95);
+  border: 1px solid rgba(220,215,186,0.20);
+  border-radius: 22px;
+  color: #dcd7ba;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-kanagawa .nothing-widget-circle {
+  background-color: rgba(31, 31, 40, 0.95);
+  border: 1px solid rgba(220,215,186,0.20);
+  border-radius: 999px;
+  color: #dcd7ba;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-kanagawa .nothing-digital-time,
+.flavour-kanagawa .nothing-date-num,
+.flavour-kanagawa .nothing-weather-temp,
+.flavour-kanagawa .nothing-weather-city,
+.flavour-kanagawa .nothing-forecast-temp,
+.flavour-kanagawa .nothing-sys-value,
+.flavour-kanagawa .nothing-media-title,
+.flavour-kanagawa .nothing-todo-text,
+.flavour-kanagawa .nothing-lyric-line-active {
+  color: #dcd7ba;
+}
+.flavour-kanagawa .nothing-digital-ampm,
+.flavour-kanagawa .nothing-digital-date,
+.flavour-kanagawa .nothing-date-month,
+.flavour-kanagawa .nothing-weather-cond,
+.flavour-kanagawa .nothing-weather-hl,
+.flavour-kanagawa .nothing-weather-details,
+.flavour-kanagawa .nothing-forecast-day,
+.flavour-kanagawa .nothing-sys-title,
+.flavour-kanagawa .nothing-sys-label,
+.flavour-kanagawa .nothing-media-artist,
+.flavour-kanagawa .nothing-todo-header {
+  color: #727169;
+}
+.flavour-kanagawa .nothing-date-day,
+.flavour-kanagawa .nothing-sys-value-red,
+.flavour-kanagawa .nothing-todo-count,
+.flavour-kanagawa .nothing-media-platform-lbl {
+  color: #7e9cd8;
+}
+.flavour-kanagawa .nothing-sys-row,
+.flavour-kanagawa .nothing-todo-row,
+.flavour-kanagawa .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #dcd7ba;
+}
+.flavour-kanagawa .nothing-todo-row:hover,
+.flavour-kanagawa .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-kanagawa .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-kanagawa .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(220,215,186,0.20);
+  color: #dcd7ba;
+}
+.flavour-kanagawa .nothing-media-btn-play,
+.flavour-kanagawa .nothing-todo-check-done,
+.flavour-kanagawa .nothing-todo-add-btn,
+.flavour-kanagawa .nothing-sys-bar-fill-accent,
+.flavour-kanagawa .nothing-media-progress-fill,
+.flavour-kanagawa .nothing-align-guide,
+.flavour-kanagawa .nothing-resize-handle {
+  background-color: #7e9cd8;
+  border-color: #7e9cd8;
+  color: #16161d;
+}
+
+.flavour-ayu-dark .nothing-widget-card,
+.flavour-ayu-dark .nothing-widget-pill {
+  background-color: rgba(13, 16, 23, 0.96);
+  border: 1px solid rgba(230,180,80,0.24);
+  border-radius: 20px;
+  color: #bfbdb6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-ayu-dark .nothing-widget-circle {
+  background-color: rgba(13, 16, 23, 0.96);
+  border: 1px solid rgba(230,180,80,0.24);
+  border-radius: 999px;
+  color: #bfbdb6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-ayu-dark .nothing-digital-time,
+.flavour-ayu-dark .nothing-date-num,
+.flavour-ayu-dark .nothing-weather-temp,
+.flavour-ayu-dark .nothing-weather-city,
+.flavour-ayu-dark .nothing-forecast-temp,
+.flavour-ayu-dark .nothing-sys-value,
+.flavour-ayu-dark .nothing-media-title,
+.flavour-ayu-dark .nothing-todo-text,
+.flavour-ayu-dark .nothing-lyric-line-active {
+  color: #bfbdb6;
+}
+.flavour-ayu-dark .nothing-digital-ampm,
+.flavour-ayu-dark .nothing-digital-date,
+.flavour-ayu-dark .nothing-date-month,
+.flavour-ayu-dark .nothing-weather-cond,
+.flavour-ayu-dark .nothing-weather-hl,
+.flavour-ayu-dark .nothing-weather-details,
+.flavour-ayu-dark .nothing-forecast-day,
+.flavour-ayu-dark .nothing-sys-title,
+.flavour-ayu-dark .nothing-sys-label,
+.flavour-ayu-dark .nothing-media-artist,
+.flavour-ayu-dark .nothing-todo-header {
+  color: #636a76;
+}
+.flavour-ayu-dark .nothing-date-day,
+.flavour-ayu-dark .nothing-sys-value-red,
+.flavour-ayu-dark .nothing-todo-count,
+.flavour-ayu-dark .nothing-media-platform-lbl {
+  color: #e6b450;
+}
+.flavour-ayu-dark .nothing-sys-row,
+.flavour-ayu-dark .nothing-todo-row,
+.flavour-ayu-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #bfbdb6;
+}
+.flavour-ayu-dark .nothing-todo-row:hover,
+.flavour-ayu-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-ayu-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-ayu-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(230,180,80,0.24);
+  color: #bfbdb6;
+}
+.flavour-ayu-dark .nothing-media-btn-play,
+.flavour-ayu-dark .nothing-todo-check-done,
+.flavour-ayu-dark .nothing-todo-add-btn,
+.flavour-ayu-dark .nothing-sys-bar-fill-accent,
+.flavour-ayu-dark .nothing-media-progress-fill,
+.flavour-ayu-dark .nothing-align-guide,
+.flavour-ayu-dark .nothing-resize-handle {
+  background-color: #e6b450;
+  border-color: #e6b450;
+  color: #0d1017;
+}
+
+.flavour-ayu-mirage .nothing-widget-card,
+.flavour-ayu-mirage .nothing-widget-pill {
+  background-color: rgba(31, 36, 48, 0.95);
+  border: 1px solid rgba(255,204,102,0.24);
+  border-radius: 20px;
+  color: #cbccc6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-ayu-mirage .nothing-widget-circle {
+  background-color: rgba(31, 36, 48, 0.95);
+  border: 1px solid rgba(255,204,102,0.24);
+  border-radius: 999px;
+  color: #cbccc6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-ayu-mirage .nothing-digital-time,
+.flavour-ayu-mirage .nothing-date-num,
+.flavour-ayu-mirage .nothing-weather-temp,
+.flavour-ayu-mirage .nothing-weather-city,
+.flavour-ayu-mirage .nothing-forecast-temp,
+.flavour-ayu-mirage .nothing-sys-value,
+.flavour-ayu-mirage .nothing-media-title,
+.flavour-ayu-mirage .nothing-todo-text,
+.flavour-ayu-mirage .nothing-lyric-line-active {
+  color: #cbccc6;
+}
+.flavour-ayu-mirage .nothing-digital-ampm,
+.flavour-ayu-mirage .nothing-digital-date,
+.flavour-ayu-mirage .nothing-date-month,
+.flavour-ayu-mirage .nothing-weather-cond,
+.flavour-ayu-mirage .nothing-weather-hl,
+.flavour-ayu-mirage .nothing-weather-details,
+.flavour-ayu-mirage .nothing-forecast-day,
+.flavour-ayu-mirage .nothing-sys-title,
+.flavour-ayu-mirage .nothing-sys-label,
+.flavour-ayu-mirage .nothing-media-artist,
+.flavour-ayu-mirage .nothing-todo-header {
+  color: #707a8c;
+}
+.flavour-ayu-mirage .nothing-date-day,
+.flavour-ayu-mirage .nothing-sys-value-red,
+.flavour-ayu-mirage .nothing-todo-count,
+.flavour-ayu-mirage .nothing-media-platform-lbl {
+  color: #ffcc66;
+}
+.flavour-ayu-mirage .nothing-sys-row,
+.flavour-ayu-mirage .nothing-todo-row,
+.flavour-ayu-mirage .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #cbccc6;
+}
+.flavour-ayu-mirage .nothing-todo-row:hover,
+.flavour-ayu-mirage .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-ayu-mirage .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-ayu-mirage .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,204,102,0.24);
+  color: #cbccc6;
+}
+.flavour-ayu-mirage .nothing-media-btn-play,
+.flavour-ayu-mirage .nothing-todo-check-done,
+.flavour-ayu-mirage .nothing-todo-add-btn,
+.flavour-ayu-mirage .nothing-sys-bar-fill-accent,
+.flavour-ayu-mirage .nothing-media-progress-fill,
+.flavour-ayu-mirage .nothing-align-guide,
+.flavour-ayu-mirage .nothing-resize-handle {
+  background-color: #ffcc66;
+  border-color: #ffcc66;
+  color: #1f2430;
+}
+
+.flavour-ayu-light .nothing-widget-card,
+.flavour-ayu-light .nothing-widget-pill {
+  background-color: rgba(250, 250, 250, 0.96);
+  border: 1px solid rgba(87,95,102,0.14);
+  border-radius: 20px;
+  color: #575f66;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-ayu-light .nothing-widget-circle {
+  background-color: rgba(250, 250, 250, 0.96);
+  border: 1px solid rgba(87,95,102,0.14);
+  border-radius: 999px;
+  color: #575f66;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-ayu-light .nothing-digital-time,
+.flavour-ayu-light .nothing-date-num,
+.flavour-ayu-light .nothing-weather-temp,
+.flavour-ayu-light .nothing-weather-city,
+.flavour-ayu-light .nothing-forecast-temp,
+.flavour-ayu-light .nothing-sys-value,
+.flavour-ayu-light .nothing-media-title,
+.flavour-ayu-light .nothing-todo-text,
+.flavour-ayu-light .nothing-lyric-line-active {
+  color: #575f66;
+}
+.flavour-ayu-light .nothing-digital-ampm,
+.flavour-ayu-light .nothing-digital-date,
+.flavour-ayu-light .nothing-date-month,
+.flavour-ayu-light .nothing-weather-cond,
+.flavour-ayu-light .nothing-weather-hl,
+.flavour-ayu-light .nothing-weather-details,
+.flavour-ayu-light .nothing-forecast-day,
+.flavour-ayu-light .nothing-sys-title,
+.flavour-ayu-light .nothing-sys-label,
+.flavour-ayu-light .nothing-media-artist,
+.flavour-ayu-light .nothing-todo-header {
+  color: #8a9199;
+}
+.flavour-ayu-light .nothing-date-day,
+.flavour-ayu-light .nothing-sys-value-red,
+.flavour-ayu-light .nothing-todo-count,
+.flavour-ayu-light .nothing-media-platform-lbl {
+  color: #ff9940;
+}
+.flavour-ayu-light .nothing-sys-row,
+.flavour-ayu-light .nothing-todo-row,
+.flavour-ayu-light .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #575f66;
+}
+.flavour-ayu-light .nothing-todo-row:hover,
+.flavour-ayu-light .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-ayu-light .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-ayu-light .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(87,95,102,0.14);
+  color: #575f66;
+}
+.flavour-ayu-light .nothing-media-btn-play,
+.flavour-ayu-light .nothing-todo-check-done,
+.flavour-ayu-light .nothing-todo-add-btn,
+.flavour-ayu-light .nothing-sys-bar-fill-accent,
+.flavour-ayu-light .nothing-media-progress-fill,
+.flavour-ayu-light .nothing-align-guide,
+.flavour-ayu-light .nothing-resize-handle {
+  background-color: #ff9940;
+  border-color: #ff9940;
+  color: #ffffff;
+}
+
+.flavour-whitesur-dark .nothing-widget-card,
+.flavour-whitesur-dark .nothing-widget-pill {
+  background-color: rgba(36, 36, 40, 0.84);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 22px;
+  color: #f2f2f7;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-whitesur-dark .nothing-widget-circle {
+  background-color: rgba(36, 36, 40, 0.84);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 999px;
+  color: #f2f2f7;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-whitesur-dark .nothing-digital-time,
+.flavour-whitesur-dark .nothing-date-num,
+.flavour-whitesur-dark .nothing-weather-temp,
+.flavour-whitesur-dark .nothing-weather-city,
+.flavour-whitesur-dark .nothing-forecast-temp,
+.flavour-whitesur-dark .nothing-sys-value,
+.flavour-whitesur-dark .nothing-media-title,
+.flavour-whitesur-dark .nothing-todo-text,
+.flavour-whitesur-dark .nothing-lyric-line-active {
+  color: #f2f2f7;
+}
+.flavour-whitesur-dark .nothing-digital-ampm,
+.flavour-whitesur-dark .nothing-digital-date,
+.flavour-whitesur-dark .nothing-date-month,
+.flavour-whitesur-dark .nothing-weather-cond,
+.flavour-whitesur-dark .nothing-weather-hl,
+.flavour-whitesur-dark .nothing-weather-details,
+.flavour-whitesur-dark .nothing-forecast-day,
+.flavour-whitesur-dark .nothing-sys-title,
+.flavour-whitesur-dark .nothing-sys-label,
+.flavour-whitesur-dark .nothing-media-artist,
+.flavour-whitesur-dark .nothing-todo-header {
+  color: #98989d;
+}
+.flavour-whitesur-dark .nothing-date-day,
+.flavour-whitesur-dark .nothing-sys-value-red,
+.flavour-whitesur-dark .nothing-todo-count,
+.flavour-whitesur-dark .nothing-media-platform-lbl {
+  color: #0a84ff;
+}
+.flavour-whitesur-dark .nothing-sys-row,
+.flavour-whitesur-dark .nothing-todo-row,
+.flavour-whitesur-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f2f2f7;
+}
+.flavour-whitesur-dark .nothing-todo-row:hover,
+.flavour-whitesur-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-whitesur-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-whitesur-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,255,255,0.18);
+  color: #f2f2f7;
+}
+.flavour-whitesur-dark .nothing-media-btn-play,
+.flavour-whitesur-dark .nothing-todo-check-done,
+.flavour-whitesur-dark .nothing-todo-add-btn,
+.flavour-whitesur-dark .nothing-sys-bar-fill-accent,
+.flavour-whitesur-dark .nothing-media-progress-fill,
+.flavour-whitesur-dark .nothing-align-guide,
+.flavour-whitesur-dark .nothing-resize-handle {
+  background-color: #0a84ff;
+  border-color: #0a84ff;
+  color: #ffffff;
+}
+
+.flavour-whitesur-light .nothing-widget-card,
+.flavour-whitesur-light .nothing-widget-pill {
+  background-color: rgba(245, 245, 247, 0.88);
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 22px;
+  color: #1d1d1f;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-whitesur-light .nothing-widget-circle {
+  background-color: rgba(245, 245, 247, 0.88);
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 999px;
+  color: #1d1d1f;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-whitesur-light .nothing-digital-time,
+.flavour-whitesur-light .nothing-date-num,
+.flavour-whitesur-light .nothing-weather-temp,
+.flavour-whitesur-light .nothing-weather-city,
+.flavour-whitesur-light .nothing-forecast-temp,
+.flavour-whitesur-light .nothing-sys-value,
+.flavour-whitesur-light .nothing-media-title,
+.flavour-whitesur-light .nothing-todo-text,
+.flavour-whitesur-light .nothing-lyric-line-active {
+  color: #1d1d1f;
+}
+.flavour-whitesur-light .nothing-digital-ampm,
+.flavour-whitesur-light .nothing-digital-date,
+.flavour-whitesur-light .nothing-date-month,
+.flavour-whitesur-light .nothing-weather-cond,
+.flavour-whitesur-light .nothing-weather-hl,
+.flavour-whitesur-light .nothing-weather-details,
+.flavour-whitesur-light .nothing-forecast-day,
+.flavour-whitesur-light .nothing-sys-title,
+.flavour-whitesur-light .nothing-sys-label,
+.flavour-whitesur-light .nothing-media-artist,
+.flavour-whitesur-light .nothing-todo-header {
+  color: #6e6e73;
+}
+.flavour-whitesur-light .nothing-date-day,
+.flavour-whitesur-light .nothing-sys-value-red,
+.flavour-whitesur-light .nothing-todo-count,
+.flavour-whitesur-light .nothing-media-platform-lbl {
+  color: #007aff;
+}
+.flavour-whitesur-light .nothing-sys-row,
+.flavour-whitesur-light .nothing-todo-row,
+.flavour-whitesur-light .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #1d1d1f;
+}
+.flavour-whitesur-light .nothing-todo-row:hover,
+.flavour-whitesur-light .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-whitesur-light .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-whitesur-light .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0,0,0,0.12);
+  color: #1d1d1f;
+}
+.flavour-whitesur-light .nothing-media-btn-play,
+.flavour-whitesur-light .nothing-todo-check-done,
+.flavour-whitesur-light .nothing-todo-add-btn,
+.flavour-whitesur-light .nothing-sys-bar-fill-accent,
+.flavour-whitesur-light .nothing-media-progress-fill,
+.flavour-whitesur-light .nothing-align-guide,
+.flavour-whitesur-light .nothing-resize-handle {
+  background-color: #007aff;
+  border-color: #007aff;
+  color: #ffffff;
+}
+
+.flavour-orchis-dark .nothing-widget-card,
+.flavour-orchis-dark .nothing-widget-pill {
+  background-color: rgba(40, 42, 48, 0.94);
+  border: 1px solid rgba(30,136,229,0.26);
+  border-radius: 26px;
+  color: #eef0f4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-orchis-dark .nothing-widget-circle {
+  background-color: rgba(40, 42, 48, 0.94);
+  border: 1px solid rgba(30,136,229,0.26);
+  border-radius: 999px;
+  color: #eef0f4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-orchis-dark .nothing-digital-time,
+.flavour-orchis-dark .nothing-date-num,
+.flavour-orchis-dark .nothing-weather-temp,
+.flavour-orchis-dark .nothing-weather-city,
+.flavour-orchis-dark .nothing-forecast-temp,
+.flavour-orchis-dark .nothing-sys-value,
+.flavour-orchis-dark .nothing-media-title,
+.flavour-orchis-dark .nothing-todo-text,
+.flavour-orchis-dark .nothing-lyric-line-active {
+  color: #eef0f4;
+}
+.flavour-orchis-dark .nothing-digital-ampm,
+.flavour-orchis-dark .nothing-digital-date,
+.flavour-orchis-dark .nothing-date-month,
+.flavour-orchis-dark .nothing-weather-cond,
+.flavour-orchis-dark .nothing-weather-hl,
+.flavour-orchis-dark .nothing-weather-details,
+.flavour-orchis-dark .nothing-forecast-day,
+.flavour-orchis-dark .nothing-sys-title,
+.flavour-orchis-dark .nothing-sys-label,
+.flavour-orchis-dark .nothing-media-artist,
+.flavour-orchis-dark .nothing-todo-header {
+  color: #a0a6b2;
+}
+.flavour-orchis-dark .nothing-date-day,
+.flavour-orchis-dark .nothing-sys-value-red,
+.flavour-orchis-dark .nothing-todo-count,
+.flavour-orchis-dark .nothing-media-platform-lbl {
+  color: #1e88e5;
+}
+.flavour-orchis-dark .nothing-sys-row,
+.flavour-orchis-dark .nothing-todo-row,
+.flavour-orchis-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #eef0f4;
+}
+.flavour-orchis-dark .nothing-todo-row:hover,
+.flavour-orchis-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-orchis-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-orchis-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(30,136,229,0.26);
+  color: #eef0f4;
+}
+.flavour-orchis-dark .nothing-media-btn-play,
+.flavour-orchis-dark .nothing-todo-check-done,
+.flavour-orchis-dark .nothing-todo-add-btn,
+.flavour-orchis-dark .nothing-sys-bar-fill-accent,
+.flavour-orchis-dark .nothing-media-progress-fill,
+.flavour-orchis-dark .nothing-align-guide,
+.flavour-orchis-dark .nothing-resize-handle {
+  background-color: #1e88e5;
+  border-color: #1e88e5;
+  color: #ffffff;
+}
+
+.flavour-colloid-dark .nothing-widget-card,
+.flavour-colloid-dark .nothing-widget-pill {
+  background-color: rgba(44, 44, 48, 0.94);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 18px;
+  color: #f0f0f2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-colloid-dark .nothing-widget-circle {
+  background-color: rgba(44, 44, 48, 0.94);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px;
+  color: #f0f0f2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-colloid-dark .nothing-digital-time,
+.flavour-colloid-dark .nothing-date-num,
+.flavour-colloid-dark .nothing-weather-temp,
+.flavour-colloid-dark .nothing-weather-city,
+.flavour-colloid-dark .nothing-forecast-temp,
+.flavour-colloid-dark .nothing-sys-value,
+.flavour-colloid-dark .nothing-media-title,
+.flavour-colloid-dark .nothing-todo-text,
+.flavour-colloid-dark .nothing-lyric-line-active {
+  color: #f0f0f2;
+}
+.flavour-colloid-dark .nothing-digital-ampm,
+.flavour-colloid-dark .nothing-digital-date,
+.flavour-colloid-dark .nothing-date-month,
+.flavour-colloid-dark .nothing-weather-cond,
+.flavour-colloid-dark .nothing-weather-hl,
+.flavour-colloid-dark .nothing-weather-details,
+.flavour-colloid-dark .nothing-forecast-day,
+.flavour-colloid-dark .nothing-sys-title,
+.flavour-colloid-dark .nothing-sys-label,
+.flavour-colloid-dark .nothing-media-artist,
+.flavour-colloid-dark .nothing-todo-header {
+  color: #a4a4ad;
+}
+.flavour-colloid-dark .nothing-date-day,
+.flavour-colloid-dark .nothing-sys-value-red,
+.flavour-colloid-dark .nothing-todo-count,
+.flavour-colloid-dark .nothing-media-platform-lbl {
+  color: #5294e2;
+}
+.flavour-colloid-dark .nothing-sys-row,
+.flavour-colloid-dark .nothing-todo-row,
+.flavour-colloid-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f0f0f2;
+}
+.flavour-colloid-dark .nothing-todo-row:hover,
+.flavour-colloid-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-colloid-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-colloid-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,255,255,0.12);
+  color: #f0f0f2;
+}
+.flavour-colloid-dark .nothing-media-btn-play,
+.flavour-colloid-dark .nothing-todo-check-done,
+.flavour-colloid-dark .nothing-todo-add-btn,
+.flavour-colloid-dark .nothing-sys-bar-fill-accent,
+.flavour-colloid-dark .nothing-media-progress-fill,
+.flavour-colloid-dark .nothing-align-guide,
+.flavour-colloid-dark .nothing-resize-handle {
+  background-color: #5294e2;
+  border-color: #5294e2;
+  color: #ffffff;
+}
+
+.flavour-graphite-dark .nothing-widget-card,
+.flavour-graphite-dark .nothing-widget-pill {
+  background-color: rgba(34, 34, 34, 0.96);
+  border: 1px solid rgba(255,255,255,0.26);
+  border-radius: 10px;
+  color: #f2f2f2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-graphite-dark .nothing-widget-circle {
+  background-color: rgba(34, 34, 34, 0.96);
+  border: 1px solid rgba(255,255,255,0.26);
+  border-radius: 10px;
+  color: #f2f2f2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-graphite-dark .nothing-digital-time,
+.flavour-graphite-dark .nothing-date-num,
+.flavour-graphite-dark .nothing-weather-temp,
+.flavour-graphite-dark .nothing-weather-city,
+.flavour-graphite-dark .nothing-forecast-temp,
+.flavour-graphite-dark .nothing-sys-value,
+.flavour-graphite-dark .nothing-media-title,
+.flavour-graphite-dark .nothing-todo-text,
+.flavour-graphite-dark .nothing-lyric-line-active {
+  color: #f2f2f2;
+}
+.flavour-graphite-dark .nothing-digital-ampm,
+.flavour-graphite-dark .nothing-digital-date,
+.flavour-graphite-dark .nothing-date-month,
+.flavour-graphite-dark .nothing-weather-cond,
+.flavour-graphite-dark .nothing-weather-hl,
+.flavour-graphite-dark .nothing-weather-details,
+.flavour-graphite-dark .nothing-forecast-day,
+.flavour-graphite-dark .nothing-sys-title,
+.flavour-graphite-dark .nothing-sys-label,
+.flavour-graphite-dark .nothing-media-artist,
+.flavour-graphite-dark .nothing-todo-header {
+  color: #9c9c9c;
+}
+.flavour-graphite-dark .nothing-date-day,
+.flavour-graphite-dark .nothing-sys-value-red,
+.flavour-graphite-dark .nothing-todo-count,
+.flavour-graphite-dark .nothing-media-platform-lbl {
+  color: #e0e0e0;
+}
+.flavour-graphite-dark .nothing-sys-row,
+.flavour-graphite-dark .nothing-todo-row,
+.flavour-graphite-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f2f2f2;
+}
+.flavour-graphite-dark .nothing-todo-row:hover,
+.flavour-graphite-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-graphite-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-graphite-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,255,255,0.26);
+  color: #f2f2f2;
+}
+.flavour-graphite-dark .nothing-media-btn-play,
+.flavour-graphite-dark .nothing-todo-check-done,
+.flavour-graphite-dark .nothing-todo-add-btn,
+.flavour-graphite-dark .nothing-sys-bar-fill-accent,
+.flavour-graphite-dark .nothing-media-progress-fill,
+.flavour-graphite-dark .nothing-align-guide,
+.flavour-graphite-dark .nothing-resize-handle {
+  background-color: #e0e0e0;
+  border-color: #e0e0e0;
+  color: #1a1a1a;
+}
+
+.flavour-jasper-dark .nothing-widget-card,
+.flavour-jasper-dark .nothing-widget-pill {
+  background-color: rgba(32, 34, 40, 0.92);
+  border: 1px solid rgba(96,205,255,0.24);
+  border-radius: 12px;
+  color: #f3f4f6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-jasper-dark .nothing-widget-circle {
+  background-color: rgba(32, 34, 40, 0.92);
+  border: 1px solid rgba(96,205,255,0.24);
+  border-radius: 12px;
+  color: #f3f4f6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-jasper-dark .nothing-digital-time,
+.flavour-jasper-dark .nothing-date-num,
+.flavour-jasper-dark .nothing-weather-temp,
+.flavour-jasper-dark .nothing-weather-city,
+.flavour-jasper-dark .nothing-forecast-temp,
+.flavour-jasper-dark .nothing-sys-value,
+.flavour-jasper-dark .nothing-media-title,
+.flavour-jasper-dark .nothing-todo-text,
+.flavour-jasper-dark .nothing-lyric-line-active {
+  color: #f3f4f6;
+}
+.flavour-jasper-dark .nothing-digital-ampm,
+.flavour-jasper-dark .nothing-digital-date,
+.flavour-jasper-dark .nothing-date-month,
+.flavour-jasper-dark .nothing-weather-cond,
+.flavour-jasper-dark .nothing-weather-hl,
+.flavour-jasper-dark .nothing-weather-details,
+.flavour-jasper-dark .nothing-forecast-day,
+.flavour-jasper-dark .nothing-sys-title,
+.flavour-jasper-dark .nothing-sys-label,
+.flavour-jasper-dark .nothing-media-artist,
+.flavour-jasper-dark .nothing-todo-header {
+  color: #9ca3af;
+}
+.flavour-jasper-dark .nothing-date-day,
+.flavour-jasper-dark .nothing-sys-value-red,
+.flavour-jasper-dark .nothing-todo-count,
+.flavour-jasper-dark .nothing-media-platform-lbl {
+  color: #60cdff;
+}
+.flavour-jasper-dark .nothing-sys-row,
+.flavour-jasper-dark .nothing-todo-row,
+.flavour-jasper-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f3f4f6;
+}
+.flavour-jasper-dark .nothing-todo-row:hover,
+.flavour-jasper-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-jasper-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-jasper-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(96,205,255,0.24);
+  color: #f3f4f6;
+}
+.flavour-jasper-dark .nothing-media-btn-play,
+.flavour-jasper-dark .nothing-todo-check-done,
+.flavour-jasper-dark .nothing-todo-add-btn,
+.flavour-jasper-dark .nothing-sys-bar-fill-accent,
+.flavour-jasper-dark .nothing-media-progress-fill,
+.flavour-jasper-dark .nothing-align-guide,
+.flavour-jasper-dark .nothing-resize-handle {
+  background-color: #60cdff;
+  border-color: #60cdff;
+  color: #0d1b2a;
+}
+
+.flavour-sweet-neon .nothing-widget-card,
+.flavour-sweet-neon .nothing-widget-pill {
+  background-color: rgba(24, 24, 37, 0.94);
+  border: 1px solid rgba(255,42,133,0.45);
+  border-radius: 22px;
+  color: #f5f5ff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-sweet-neon .nothing-widget-circle {
+  background-color: rgba(24, 24, 37, 0.94);
+  border: 1px solid rgba(255,42,133,0.45);
+  border-radius: 999px;
+  color: #f5f5ff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-sweet-neon .nothing-digital-time,
+.flavour-sweet-neon .nothing-date-num,
+.flavour-sweet-neon .nothing-weather-temp,
+.flavour-sweet-neon .nothing-weather-city,
+.flavour-sweet-neon .nothing-forecast-temp,
+.flavour-sweet-neon .nothing-sys-value,
+.flavour-sweet-neon .nothing-media-title,
+.flavour-sweet-neon .nothing-todo-text,
+.flavour-sweet-neon .nothing-lyric-line-active {
+  color: #f5f5ff;
+}
+.flavour-sweet-neon .nothing-digital-ampm,
+.flavour-sweet-neon .nothing-digital-date,
+.flavour-sweet-neon .nothing-date-month,
+.flavour-sweet-neon .nothing-weather-cond,
+.flavour-sweet-neon .nothing-weather-hl,
+.flavour-sweet-neon .nothing-weather-details,
+.flavour-sweet-neon .nothing-forecast-day,
+.flavour-sweet-neon .nothing-sys-title,
+.flavour-sweet-neon .nothing-sys-label,
+.flavour-sweet-neon .nothing-media-artist,
+.flavour-sweet-neon .nothing-todo-header {
+  color: #a8a0c8;
+}
+.flavour-sweet-neon .nothing-date-day,
+.flavour-sweet-neon .nothing-sys-value-red,
+.flavour-sweet-neon .nothing-todo-count,
+.flavour-sweet-neon .nothing-media-platform-lbl {
+  color: #ff2a85;
+}
+.flavour-sweet-neon .nothing-sys-row,
+.flavour-sweet-neon .nothing-todo-row,
+.flavour-sweet-neon .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f5f5ff;
+}
+.flavour-sweet-neon .nothing-todo-row:hover,
+.flavour-sweet-neon .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-sweet-neon .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-sweet-neon .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,42,133,0.45);
+  color: #f5f5ff;
+}
+.flavour-sweet-neon .nothing-media-btn-play,
+.flavour-sweet-neon .nothing-todo-check-done,
+.flavour-sweet-neon .nothing-todo-add-btn,
+.flavour-sweet-neon .nothing-sys-bar-fill-accent,
+.flavour-sweet-neon .nothing-media-progress-fill,
+.flavour-sweet-neon .nothing-align-guide,
+.flavour-sweet-neon .nothing-resize-handle {
+  background-color: #ff2a85;
+  border-color: #ff2a85;
+  color: #ffffff;
+}
+
+.flavour-fluent-dark .nothing-widget-card,
+.flavour-fluent-dark .nothing-widget-pill {
+  background-color: rgba(36, 38, 43, 0.8);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 14px;
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-fluent-dark .nothing-widget-circle {
+  background-color: rgba(36, 38, 43, 0.8);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 14px;
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-fluent-dark .nothing-digital-time,
+.flavour-fluent-dark .nothing-date-num,
+.flavour-fluent-dark .nothing-weather-temp,
+.flavour-fluent-dark .nothing-weather-city,
+.flavour-fluent-dark .nothing-forecast-temp,
+.flavour-fluent-dark .nothing-sys-value,
+.flavour-fluent-dark .nothing-media-title,
+.flavour-fluent-dark .nothing-todo-text,
+.flavour-fluent-dark .nothing-lyric-line-active {
+  color: #ffffff;
+}
+.flavour-fluent-dark .nothing-digital-ampm,
+.flavour-fluent-dark .nothing-digital-date,
+.flavour-fluent-dark .nothing-date-month,
+.flavour-fluent-dark .nothing-weather-cond,
+.flavour-fluent-dark .nothing-weather-hl,
+.flavour-fluent-dark .nothing-weather-details,
+.flavour-fluent-dark .nothing-forecast-day,
+.flavour-fluent-dark .nothing-sys-title,
+.flavour-fluent-dark .nothing-sys-label,
+.flavour-fluent-dark .nothing-media-artist,
+.flavour-fluent-dark .nothing-todo-header {
+  color: #b3b8c4;
+}
+.flavour-fluent-dark .nothing-date-day,
+.flavour-fluent-dark .nothing-sys-value-red,
+.flavour-fluent-dark .nothing-todo-count,
+.flavour-fluent-dark .nothing-media-platform-lbl {
+  color: #0078d4;
+}
+.flavour-fluent-dark .nothing-sys-row,
+.flavour-fluent-dark .nothing-todo-row,
+.flavour-fluent-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+.flavour-fluent-dark .nothing-todo-row:hover,
+.flavour-fluent-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-fluent-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-fluent-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,255,255,0.18);
+  color: #ffffff;
+}
+.flavour-fluent-dark .nothing-media-btn-play,
+.flavour-fluent-dark .nothing-todo-check-done,
+.flavour-fluent-dark .nothing-todo-add-btn,
+.flavour-fluent-dark .nothing-sys-bar-fill-accent,
+.flavour-fluent-dark .nothing-media-progress-fill,
+.flavour-fluent-dark .nothing-align-guide,
+.flavour-fluent-dark .nothing-resize-handle {
+  background-color: #0078d4;
+  border-color: #0078d4;
+  color: #ffffff;
+}
+
+.flavour-layan-dark .nothing-widget-card,
+.flavour-layan-dark .nothing-widget-pill {
+  background-color: rgba(38, 35, 53, 0.93);
+  border: 1px solid rgba(156,107,255,0.32);
+  border-radius: 22px;
+  color: #f0eef8;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-layan-dark .nothing-widget-circle {
+  background-color: rgba(38, 35, 53, 0.93);
+  border: 1px solid rgba(156,107,255,0.32);
+  border-radius: 999px;
+  color: #f0eef8;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-layan-dark .nothing-digital-time,
+.flavour-layan-dark .nothing-date-num,
+.flavour-layan-dark .nothing-weather-temp,
+.flavour-layan-dark .nothing-weather-city,
+.flavour-layan-dark .nothing-forecast-temp,
+.flavour-layan-dark .nothing-sys-value,
+.flavour-layan-dark .nothing-media-title,
+.flavour-layan-dark .nothing-todo-text,
+.flavour-layan-dark .nothing-lyric-line-active {
+  color: #f0eef8;
+}
+.flavour-layan-dark .nothing-digital-ampm,
+.flavour-layan-dark .nothing-digital-date,
+.flavour-layan-dark .nothing-date-month,
+.flavour-layan-dark .nothing-weather-cond,
+.flavour-layan-dark .nothing-weather-hl,
+.flavour-layan-dark .nothing-weather-details,
+.flavour-layan-dark .nothing-forecast-day,
+.flavour-layan-dark .nothing-sys-title,
+.flavour-layan-dark .nothing-sys-label,
+.flavour-layan-dark .nothing-media-artist,
+.flavour-layan-dark .nothing-todo-header {
+  color: #a59ec2;
+}
+.flavour-layan-dark .nothing-date-day,
+.flavour-layan-dark .nothing-sys-value-red,
+.flavour-layan-dark .nothing-todo-count,
+.flavour-layan-dark .nothing-media-platform-lbl {
+  color: #9c6bff;
+}
+.flavour-layan-dark .nothing-sys-row,
+.flavour-layan-dark .nothing-todo-row,
+.flavour-layan-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f0eef8;
+}
+.flavour-layan-dark .nothing-todo-row:hover,
+.flavour-layan-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-layan-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-layan-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(156,107,255,0.32);
+  color: #f0eef8;
+}
+.flavour-layan-dark .nothing-media-btn-play,
+.flavour-layan-dark .nothing-todo-check-done,
+.flavour-layan-dark .nothing-todo-add-btn,
+.flavour-layan-dark .nothing-sys-bar-fill-accent,
+.flavour-layan-dark .nothing-media-progress-fill,
+.flavour-layan-dark .nothing-align-guide,
+.flavour-layan-dark .nothing-resize-handle {
+  background-color: #9c6bff;
+  border-color: #9c6bff;
+  color: #ffffff;
+}
+
+.flavour-qogir-dark .nothing-widget-card,
+.flavour-qogir-dark .nothing-widget-pill {
+  background-color: rgba(40, 44, 52, 0.95);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 10px;
+  color: #eaecef;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-qogir-dark .nothing-widget-circle {
+  background-color: rgba(40, 44, 52, 0.95);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 10px;
+  color: #eaecef;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-qogir-dark .nothing-digital-time,
+.flavour-qogir-dark .nothing-date-num,
+.flavour-qogir-dark .nothing-weather-temp,
+.flavour-qogir-dark .nothing-weather-city,
+.flavour-qogir-dark .nothing-forecast-temp,
+.flavour-qogir-dark .nothing-sys-value,
+.flavour-qogir-dark .nothing-media-title,
+.flavour-qogir-dark .nothing-todo-text,
+.flavour-qogir-dark .nothing-lyric-line-active {
+  color: #eaecef;
+}
+.flavour-qogir-dark .nothing-digital-ampm,
+.flavour-qogir-dark .nothing-digital-date,
+.flavour-qogir-dark .nothing-date-month,
+.flavour-qogir-dark .nothing-weather-cond,
+.flavour-qogir-dark .nothing-weather-hl,
+.flavour-qogir-dark .nothing-weather-details,
+.flavour-qogir-dark .nothing-forecast-day,
+.flavour-qogir-dark .nothing-sys-title,
+.flavour-qogir-dark .nothing-sys-label,
+.flavour-qogir-dark .nothing-media-artist,
+.flavour-qogir-dark .nothing-todo-header {
+  color: #9da5b4;
+}
+.flavour-qogir-dark .nothing-date-day,
+.flavour-qogir-dark .nothing-sys-value-red,
+.flavour-qogir-dark .nothing-todo-count,
+.flavour-qogir-dark .nothing-media-platform-lbl {
+  color: #5294e2;
+}
+.flavour-qogir-dark .nothing-sys-row,
+.flavour-qogir-dark .nothing-todo-row,
+.flavour-qogir-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #eaecef;
+}
+.flavour-qogir-dark .nothing-todo-row:hover,
+.flavour-qogir-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-qogir-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-qogir-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,255,255,0.14);
+  color: #eaecef;
+}
+.flavour-qogir-dark .nothing-media-btn-play,
+.flavour-qogir-dark .nothing-todo-check-done,
+.flavour-qogir-dark .nothing-todo-add-btn,
+.flavour-qogir-dark .nothing-sys-bar-fill-accent,
+.flavour-qogir-dark .nothing-media-progress-fill,
+.flavour-qogir-dark .nothing-align-guide,
+.flavour-qogir-dark .nothing-resize-handle {
+  background-color: #5294e2;
+  border-color: #5294e2;
+  color: #ffffff;
+}
+
+.flavour-nordic-dark .nothing-widget-card,
+.flavour-nordic-dark .nothing-widget-pill {
+  background-color: rgba(36, 41, 51, 0.95);
+  border: 1px solid rgba(143,188,187,0.28);
+  border-radius: 18px;
+  color: #eceff4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-nordic-dark .nothing-widget-circle {
+  background-color: rgba(36, 41, 51, 0.95);
+  border: 1px solid rgba(143,188,187,0.28);
+  border-radius: 999px;
+  color: #eceff4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-nordic-dark .nothing-digital-time,
+.flavour-nordic-dark .nothing-date-num,
+.flavour-nordic-dark .nothing-weather-temp,
+.flavour-nordic-dark .nothing-weather-city,
+.flavour-nordic-dark .nothing-forecast-temp,
+.flavour-nordic-dark .nothing-sys-value,
+.flavour-nordic-dark .nothing-media-title,
+.flavour-nordic-dark .nothing-todo-text,
+.flavour-nordic-dark .nothing-lyric-line-active {
+  color: #eceff4;
+}
+.flavour-nordic-dark .nothing-digital-ampm,
+.flavour-nordic-dark .nothing-digital-date,
+.flavour-nordic-dark .nothing-date-month,
+.flavour-nordic-dark .nothing-weather-cond,
+.flavour-nordic-dark .nothing-weather-hl,
+.flavour-nordic-dark .nothing-weather-details,
+.flavour-nordic-dark .nothing-forecast-day,
+.flavour-nordic-dark .nothing-sys-title,
+.flavour-nordic-dark .nothing-sys-label,
+.flavour-nordic-dark .nothing-media-artist,
+.flavour-nordic-dark .nothing-todo-header {
+  color: #a5b1c2;
+}
+.flavour-nordic-dark .nothing-date-day,
+.flavour-nordic-dark .nothing-sys-value-red,
+.flavour-nordic-dark .nothing-todo-count,
+.flavour-nordic-dark .nothing-media-platform-lbl {
+  color: #8fbcbb;
+}
+.flavour-nordic-dark .nothing-sys-row,
+.flavour-nordic-dark .nothing-todo-row,
+.flavour-nordic-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #eceff4;
+}
+.flavour-nordic-dark .nothing-todo-row:hover,
+.flavour-nordic-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-nordic-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-nordic-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(143,188,187,0.28);
+  color: #eceff4;
+}
+.flavour-nordic-dark .nothing-media-btn-play,
+.flavour-nordic-dark .nothing-todo-check-done,
+.flavour-nordic-dark .nothing-todo-add-btn,
+.flavour-nordic-dark .nothing-sys-bar-fill-accent,
+.flavour-nordic-dark .nothing-media-progress-fill,
+.flavour-nordic-dark .nothing-align-guide,
+.flavour-nordic-dark .nothing-resize-handle {
+  background-color: #8fbcbb;
+  border-color: #8fbcbb;
+  color: #242933;
+}
+
+.flavour-arc-dark .nothing-widget-card,
+.flavour-arc-dark .nothing-widget-pill {
+  background-color: rgba(56, 60, 74, 0.88);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  color: #d3dae3;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-arc-dark .nothing-widget-circle {
+  background-color: rgba(56, 60, 74, 0.88);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  color: #d3dae3;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-arc-dark .nothing-digital-time,
+.flavour-arc-dark .nothing-date-num,
+.flavour-arc-dark .nothing-weather-temp,
+.flavour-arc-dark .nothing-weather-city,
+.flavour-arc-dark .nothing-forecast-temp,
+.flavour-arc-dark .nothing-sys-value,
+.flavour-arc-dark .nothing-media-title,
+.flavour-arc-dark .nothing-todo-text,
+.flavour-arc-dark .nothing-lyric-line-active {
+  color: #d3dae3;
+}
+.flavour-arc-dark .nothing-digital-ampm,
+.flavour-arc-dark .nothing-digital-date,
+.flavour-arc-dark .nothing-date-month,
+.flavour-arc-dark .nothing-weather-cond,
+.flavour-arc-dark .nothing-weather-hl,
+.flavour-arc-dark .nothing-weather-details,
+.flavour-arc-dark .nothing-forecast-day,
+.flavour-arc-dark .nothing-sys-title,
+.flavour-arc-dark .nothing-sys-label,
+.flavour-arc-dark .nothing-media-artist,
+.flavour-arc-dark .nothing-todo-header {
+  color: #8b93a6;
+}
+.flavour-arc-dark .nothing-date-day,
+.flavour-arc-dark .nothing-sys-value-red,
+.flavour-arc-dark .nothing-todo-count,
+.flavour-arc-dark .nothing-media-platform-lbl {
+  color: #5294e2;
+}
+.flavour-arc-dark .nothing-sys-row,
+.flavour-arc-dark .nothing-todo-row,
+.flavour-arc-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #d3dae3;
+}
+.flavour-arc-dark .nothing-todo-row:hover,
+.flavour-arc-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-arc-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-arc-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,255,255,0.12);
+  color: #d3dae3;
+}
+.flavour-arc-dark .nothing-media-btn-play,
+.flavour-arc-dark .nothing-todo-check-done,
+.flavour-arc-dark .nothing-todo-add-btn,
+.flavour-arc-dark .nothing-sys-bar-fill-accent,
+.flavour-arc-dark .nothing-media-progress-fill,
+.flavour-arc-dark .nothing-align-guide,
+.flavour-arc-dark .nothing-resize-handle {
+  background-color: #5294e2;
+  border-color: #5294e2;
+  color: #ffffff;
+}
+
+.flavour-papirus-dark .nothing-widget-card,
+.flavour-papirus-dark .nothing-widget-pill {
+  background-color: rgba(38, 50, 56, 0.95);
+  border: 1px solid rgba(38,166,154,0.28);
+  border-radius: 18px;
+  color: #eceff1;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-papirus-dark .nothing-widget-circle {
+  background-color: rgba(38, 50, 56, 0.95);
+  border: 1px solid rgba(38,166,154,0.28);
+  border-radius: 999px;
+  color: #eceff1;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-papirus-dark .nothing-digital-time,
+.flavour-papirus-dark .nothing-date-num,
+.flavour-papirus-dark .nothing-weather-temp,
+.flavour-papirus-dark .nothing-weather-city,
+.flavour-papirus-dark .nothing-forecast-temp,
+.flavour-papirus-dark .nothing-sys-value,
+.flavour-papirus-dark .nothing-media-title,
+.flavour-papirus-dark .nothing-todo-text,
+.flavour-papirus-dark .nothing-lyric-line-active {
+  color: #eceff1;
+}
+.flavour-papirus-dark .nothing-digital-ampm,
+.flavour-papirus-dark .nothing-digital-date,
+.flavour-papirus-dark .nothing-date-month,
+.flavour-papirus-dark .nothing-weather-cond,
+.flavour-papirus-dark .nothing-weather-hl,
+.flavour-papirus-dark .nothing-weather-details,
+.flavour-papirus-dark .nothing-forecast-day,
+.flavour-papirus-dark .nothing-sys-title,
+.flavour-papirus-dark .nothing-sys-label,
+.flavour-papirus-dark .nothing-media-artist,
+.flavour-papirus-dark .nothing-todo-header {
+  color: #90a4ae;
+}
+.flavour-papirus-dark .nothing-date-day,
+.flavour-papirus-dark .nothing-sys-value-red,
+.flavour-papirus-dark .nothing-todo-count,
+.flavour-papirus-dark .nothing-media-platform-lbl {
+  color: #26a69a;
+}
+.flavour-papirus-dark .nothing-sys-row,
+.flavour-papirus-dark .nothing-todo-row,
+.flavour-papirus-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #eceff1;
+}
+.flavour-papirus-dark .nothing-todo-row:hover,
+.flavour-papirus-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-papirus-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-papirus-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(38,166,154,0.28);
+  color: #eceff1;
+}
+.flavour-papirus-dark .nothing-media-btn-play,
+.flavour-papirus-dark .nothing-todo-check-done,
+.flavour-papirus-dark .nothing-todo-add-btn,
+.flavour-papirus-dark .nothing-sys-bar-fill-accent,
+.flavour-papirus-dark .nothing-media-progress-fill,
+.flavour-papirus-dark .nothing-align-guide,
+.flavour-papirus-dark .nothing-resize-handle {
+  background-color: #26a69a;
+  border-color: #26a69a;
+  color: #ffffff;
+}
+
+.flavour-tela-dark .nothing-widget-card,
+.flavour-tela-dark .nothing-widget-pill {
+  background-color: rgba(34, 37, 46, 0.94);
+  border: 1px solid rgba(56,189,248,0.28);
+  border-radius: 24px;
+  color: #f1f5f9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-tela-dark .nothing-widget-circle {
+  background-color: rgba(34, 37, 46, 0.94);
+  border: 1px solid rgba(56,189,248,0.28);
+  border-radius: 999px;
+  color: #f1f5f9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-tela-dark .nothing-digital-time,
+.flavour-tela-dark .nothing-date-num,
+.flavour-tela-dark .nothing-weather-temp,
+.flavour-tela-dark .nothing-weather-city,
+.flavour-tela-dark .nothing-forecast-temp,
+.flavour-tela-dark .nothing-sys-value,
+.flavour-tela-dark .nothing-media-title,
+.flavour-tela-dark .nothing-todo-text,
+.flavour-tela-dark .nothing-lyric-line-active {
+  color: #f1f5f9;
+}
+.flavour-tela-dark .nothing-digital-ampm,
+.flavour-tela-dark .nothing-digital-date,
+.flavour-tela-dark .nothing-date-month,
+.flavour-tela-dark .nothing-weather-cond,
+.flavour-tela-dark .nothing-weather-hl,
+.flavour-tela-dark .nothing-weather-details,
+.flavour-tela-dark .nothing-forecast-day,
+.flavour-tela-dark .nothing-sys-title,
+.flavour-tela-dark .nothing-sys-label,
+.flavour-tela-dark .nothing-media-artist,
+.flavour-tela-dark .nothing-todo-header {
+  color: #94a3b8;
+}
+.flavour-tela-dark .nothing-date-day,
+.flavour-tela-dark .nothing-sys-value-red,
+.flavour-tela-dark .nothing-todo-count,
+.flavour-tela-dark .nothing-media-platform-lbl {
+  color: #38bdf8;
+}
+.flavour-tela-dark .nothing-sys-row,
+.flavour-tela-dark .nothing-todo-row,
+.flavour-tela-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f1f5f9;
+}
+.flavour-tela-dark .nothing-todo-row:hover,
+.flavour-tela-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-tela-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-tela-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(56,189,248,0.28);
+  color: #f1f5f9;
+}
+.flavour-tela-dark .nothing-media-btn-play,
+.flavour-tela-dark .nothing-todo-check-done,
+.flavour-tela-dark .nothing-todo-add-btn,
+.flavour-tela-dark .nothing-sys-bar-fill-accent,
+.flavour-tela-dark .nothing-media-progress-fill,
+.flavour-tela-dark .nothing-align-guide,
+.flavour-tela-dark .nothing-resize-handle {
+  background-color: #38bdf8;
+  border-color: #38bdf8;
+  color: #0f172a;
+}
+
+.flavour-lawnchair .nothing-widget-card,
+.flavour-lawnchair .nothing-widget-pill {
+  background-color: rgba(32, 36, 44, 0.92);
+  border: 1px solid rgba(138,180,248,0.24);
+  border-radius: 28px;
+  color: #e8eaed;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-lawnchair .nothing-widget-circle {
+  background-color: rgba(32, 36, 44, 0.92);
+  border: 1px solid rgba(138,180,248,0.24);
+  border-radius: 999px;
+  color: #e8eaed;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-lawnchair .nothing-digital-time,
+.flavour-lawnchair .nothing-date-num,
+.flavour-lawnchair .nothing-weather-temp,
+.flavour-lawnchair .nothing-weather-city,
+.flavour-lawnchair .nothing-forecast-temp,
+.flavour-lawnchair .nothing-sys-value,
+.flavour-lawnchair .nothing-media-title,
+.flavour-lawnchair .nothing-todo-text,
+.flavour-lawnchair .nothing-lyric-line-active {
+  color: #e8eaed;
+}
+.flavour-lawnchair .nothing-digital-ampm,
+.flavour-lawnchair .nothing-digital-date,
+.flavour-lawnchair .nothing-date-month,
+.flavour-lawnchair .nothing-weather-cond,
+.flavour-lawnchair .nothing-weather-hl,
+.flavour-lawnchair .nothing-weather-details,
+.flavour-lawnchair .nothing-forecast-day,
+.flavour-lawnchair .nothing-sys-title,
+.flavour-lawnchair .nothing-sys-label,
+.flavour-lawnchair .nothing-media-artist,
+.flavour-lawnchair .nothing-todo-header {
+  color: #9aa0a6;
+}
+.flavour-lawnchair .nothing-date-day,
+.flavour-lawnchair .nothing-sys-value-red,
+.flavour-lawnchair .nothing-todo-count,
+.flavour-lawnchair .nothing-media-platform-lbl {
+  color: #8ab4f8;
+}
+.flavour-lawnchair .nothing-sys-row,
+.flavour-lawnchair .nothing-todo-row,
+.flavour-lawnchair .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #e8eaed;
+}
+.flavour-lawnchair .nothing-todo-row:hover,
+.flavour-lawnchair .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-lawnchair .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-lawnchair .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(138,180,248,0.24);
+  color: #e8eaed;
+}
+.flavour-lawnchair .nothing-media-btn-play,
+.flavour-lawnchair .nothing-todo-check-done,
+.flavour-lawnchair .nothing-todo-add-btn,
+.flavour-lawnchair .nothing-sys-bar-fill-accent,
+.flavour-lawnchair .nothing-media-progress-fill,
+.flavour-lawnchair .nothing-align-guide,
+.flavour-lawnchair .nothing-resize-handle {
+  background-color: #8ab4f8;
+  border-color: #8ab4f8;
+  color: #17253b;
+}
+
+.flavour-kvaesitso .nothing-widget-card,
+.flavour-kvaesitso .nothing-widget-pill {
+  background-color: rgba(28, 30, 34, 0.94);
+  border: 1px solid rgba(251,188,4,0.24);
+  border-radius: 24px;
+  color: #f1f3f4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-kvaesitso .nothing-widget-circle {
+  background-color: rgba(28, 30, 34, 0.94);
+  border: 1px solid rgba(251,188,4,0.24);
+  border-radius: 999px;
+  color: #f1f3f4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-kvaesitso .nothing-digital-time,
+.flavour-kvaesitso .nothing-date-num,
+.flavour-kvaesitso .nothing-weather-temp,
+.flavour-kvaesitso .nothing-weather-city,
+.flavour-kvaesitso .nothing-forecast-temp,
+.flavour-kvaesitso .nothing-sys-value,
+.flavour-kvaesitso .nothing-media-title,
+.flavour-kvaesitso .nothing-todo-text,
+.flavour-kvaesitso .nothing-lyric-line-active {
+  color: #f1f3f4;
+}
+.flavour-kvaesitso .nothing-digital-ampm,
+.flavour-kvaesitso .nothing-digital-date,
+.flavour-kvaesitso .nothing-date-month,
+.flavour-kvaesitso .nothing-weather-cond,
+.flavour-kvaesitso .nothing-weather-hl,
+.flavour-kvaesitso .nothing-weather-details,
+.flavour-kvaesitso .nothing-forecast-day,
+.flavour-kvaesitso .nothing-sys-title,
+.flavour-kvaesitso .nothing-sys-label,
+.flavour-kvaesitso .nothing-media-artist,
+.flavour-kvaesitso .nothing-todo-header {
+  color: #9aa0a6;
+}
+.flavour-kvaesitso .nothing-date-day,
+.flavour-kvaesitso .nothing-sys-value-red,
+.flavour-kvaesitso .nothing-todo-count,
+.flavour-kvaesitso .nothing-media-platform-lbl {
+  color: #fbbc04;
+}
+.flavour-kvaesitso .nothing-sys-row,
+.flavour-kvaesitso .nothing-todo-row,
+.flavour-kvaesitso .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f1f3f4;
+}
+.flavour-kvaesitso .nothing-todo-row:hover,
+.flavour-kvaesitso .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-kvaesitso .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-kvaesitso .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(251,188,4,0.24);
+  color: #f1f3f4;
+}
+.flavour-kvaesitso .nothing-media-btn-play,
+.flavour-kvaesitso .nothing-todo-check-done,
+.flavour-kvaesitso .nothing-todo-add-btn,
+.flavour-kvaesitso .nothing-sys-bar-fill-accent,
+.flavour-kvaesitso .nothing-media-progress-fill,
+.flavour-kvaesitso .nothing-align-guide,
+.flavour-kvaesitso .nothing-resize-handle {
+  background-color: #fbbc04;
+  border-color: #fbbc04;
+  color: #202124;
+}
+
+.flavour-arcticons .nothing-widget-card,
+.flavour-arcticons .nothing-widget-pill {
+  background-color: rgba(16, 16, 18, 0.96);
+  border: 1px solid rgba(255,255,255,0.48);
+  border-radius: 18px;
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-arcticons .nothing-widget-circle {
+  background-color: rgba(16, 16, 18, 0.96);
+  border: 1px solid rgba(255,255,255,0.48);
+  border-radius: 999px;
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-arcticons .nothing-digital-time,
+.flavour-arcticons .nothing-date-num,
+.flavour-arcticons .nothing-weather-temp,
+.flavour-arcticons .nothing-weather-city,
+.flavour-arcticons .nothing-forecast-temp,
+.flavour-arcticons .nothing-sys-value,
+.flavour-arcticons .nothing-media-title,
+.flavour-arcticons .nothing-todo-text,
+.flavour-arcticons .nothing-lyric-line-active {
+  color: #ffffff;
+}
+.flavour-arcticons .nothing-digital-ampm,
+.flavour-arcticons .nothing-digital-date,
+.flavour-arcticons .nothing-date-month,
+.flavour-arcticons .nothing-weather-cond,
+.flavour-arcticons .nothing-weather-hl,
+.flavour-arcticons .nothing-weather-details,
+.flavour-arcticons .nothing-forecast-day,
+.flavour-arcticons .nothing-sys-title,
+.flavour-arcticons .nothing-sys-label,
+.flavour-arcticons .nothing-media-artist,
+.flavour-arcticons .nothing-todo-header {
+  color: #a0a0a8;
+}
+.flavour-arcticons .nothing-date-day,
+.flavour-arcticons .nothing-sys-value-red,
+.flavour-arcticons .nothing-todo-count,
+.flavour-arcticons .nothing-media-platform-lbl {
+  color: #ffffff;
+}
+.flavour-arcticons .nothing-sys-row,
+.flavour-arcticons .nothing-todo-row,
+.flavour-arcticons .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+.flavour-arcticons .nothing-todo-row:hover,
+.flavour-arcticons .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-arcticons .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-arcticons .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,255,255,0.48);
+  color: #ffffff;
+}
+.flavour-arcticons .nothing-media-btn-play,
+.flavour-arcticons .nothing-todo-check-done,
+.flavour-arcticons .nothing-todo-add-btn,
+.flavour-arcticons .nothing-sys-bar-fill-accent,
+.flavour-arcticons .nothing-media-progress-fill,
+.flavour-arcticons .nothing-align-guide,
+.flavour-arcticons .nothing-resize-handle {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #101012;
+}
+
+.flavour-delta .nothing-widget-card,
+.flavour-delta .nothing-widget-pill {
+  background-color: rgba(248, 245, 240, 0.95);
+  border: 1px solid rgba(129,178,154,0.34);
+  border-radius: 24px;
+  color: #3d3a38;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-delta .nothing-widget-circle {
+  background-color: rgba(248, 245, 240, 0.95);
+  border: 1px solid rgba(129,178,154,0.34);
+  border-radius: 999px;
+  color: #3d3a38;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-delta .nothing-digital-time,
+.flavour-delta .nothing-date-num,
+.flavour-delta .nothing-weather-temp,
+.flavour-delta .nothing-weather-city,
+.flavour-delta .nothing-forecast-temp,
+.flavour-delta .nothing-sys-value,
+.flavour-delta .nothing-media-title,
+.flavour-delta .nothing-todo-text,
+.flavour-delta .nothing-lyric-line-active {
+  color: #3d3a38;
+}
+.flavour-delta .nothing-digital-ampm,
+.flavour-delta .nothing-digital-date,
+.flavour-delta .nothing-date-month,
+.flavour-delta .nothing-weather-cond,
+.flavour-delta .nothing-weather-hl,
+.flavour-delta .nothing-weather-details,
+.flavour-delta .nothing-forecast-day,
+.flavour-delta .nothing-sys-title,
+.flavour-delta .nothing-sys-label,
+.flavour-delta .nothing-media-artist,
+.flavour-delta .nothing-todo-header {
+  color: #7a746e;
+}
+.flavour-delta .nothing-date-day,
+.flavour-delta .nothing-sys-value-red,
+.flavour-delta .nothing-todo-count,
+.flavour-delta .nothing-media-platform-lbl {
+  color: #e07a5f;
+}
+.flavour-delta .nothing-sys-row,
+.flavour-delta .nothing-todo-row,
+.flavour-delta .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #3d3a38;
+}
+.flavour-delta .nothing-todo-row:hover,
+.flavour-delta .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-delta .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-delta .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(129,178,154,0.34);
+  color: #3d3a38;
+}
+.flavour-delta .nothing-media-btn-play,
+.flavour-delta .nothing-todo-check-done,
+.flavour-delta .nothing-todo-add-btn,
+.flavour-delta .nothing-sys-bar-fill-accent,
+.flavour-delta .nothing-media-progress-fill,
+.flavour-delta .nothing-align-guide,
+.flavour-delta .nothing-resize-handle {
+  background-color: #e07a5f;
+  border-color: #e07a5f;
+  color: #ffffff;
+}
+
+.flavour-material-web .nothing-widget-card,
+.flavour-material-web .nothing-widget-pill {
+  background-color: rgba(254, 247, 255, 0.97);
+  border: 1px solid rgba(103,80,164,0.24);
+  border-radius: 28px;
+  color: #1d1b20;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-material-web .nothing-widget-circle {
+  background-color: rgba(254, 247, 255, 0.97);
+  border: 1px solid rgba(103,80,164,0.24);
+  border-radius: 999px;
+  color: #1d1b20;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-material-web .nothing-digital-time,
+.flavour-material-web .nothing-date-num,
+.flavour-material-web .nothing-weather-temp,
+.flavour-material-web .nothing-weather-city,
+.flavour-material-web .nothing-forecast-temp,
+.flavour-material-web .nothing-sys-value,
+.flavour-material-web .nothing-media-title,
+.flavour-material-web .nothing-todo-text,
+.flavour-material-web .nothing-lyric-line-active {
+  color: #1d1b20;
+}
+.flavour-material-web .nothing-digital-ampm,
+.flavour-material-web .nothing-digital-date,
+.flavour-material-web .nothing-date-month,
+.flavour-material-web .nothing-weather-cond,
+.flavour-material-web .nothing-weather-hl,
+.flavour-material-web .nothing-weather-details,
+.flavour-material-web .nothing-forecast-day,
+.flavour-material-web .nothing-sys-title,
+.flavour-material-web .nothing-sys-label,
+.flavour-material-web .nothing-media-artist,
+.flavour-material-web .nothing-todo-header {
+  color: #49454f;
+}
+.flavour-material-web .nothing-date-day,
+.flavour-material-web .nothing-sys-value-red,
+.flavour-material-web .nothing-todo-count,
+.flavour-material-web .nothing-media-platform-lbl {
+  color: #6750a4;
+}
+.flavour-material-web .nothing-sys-row,
+.flavour-material-web .nothing-todo-row,
+.flavour-material-web .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #1d1b20;
+}
+.flavour-material-web .nothing-todo-row:hover,
+.flavour-material-web .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-material-web .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-material-web .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(103,80,164,0.24);
+  color: #1d1b20;
+}
+.flavour-material-web .nothing-media-btn-play,
+.flavour-material-web .nothing-todo-check-done,
+.flavour-material-web .nothing-todo-add-btn,
+.flavour-material-web .nothing-sys-bar-fill-accent,
+.flavour-material-web .nothing-media-progress-fill,
+.flavour-material-web .nothing-align-guide,
+.flavour-material-web .nothing-resize-handle {
+  background-color: #6750a4;
+  border-color: #6750a4;
+  color: #ffffff;
+}
+
+.flavour-shadcn-dark .nothing-widget-card,
+.flavour-shadcn-dark .nothing-widget-pill {
+  background-color: rgba(9, 9, 11, 0.96);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 12px;
+  color: #fafafa;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-shadcn-dark .nothing-widget-circle {
+  background-color: rgba(9, 9, 11, 0.96);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 12px;
+  color: #fafafa;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-shadcn-dark .nothing-digital-time,
+.flavour-shadcn-dark .nothing-date-num,
+.flavour-shadcn-dark .nothing-weather-temp,
+.flavour-shadcn-dark .nothing-weather-city,
+.flavour-shadcn-dark .nothing-forecast-temp,
+.flavour-shadcn-dark .nothing-sys-value,
+.flavour-shadcn-dark .nothing-media-title,
+.flavour-shadcn-dark .nothing-todo-text,
+.flavour-shadcn-dark .nothing-lyric-line-active {
+  color: #fafafa;
+}
+.flavour-shadcn-dark .nothing-digital-ampm,
+.flavour-shadcn-dark .nothing-digital-date,
+.flavour-shadcn-dark .nothing-date-month,
+.flavour-shadcn-dark .nothing-weather-cond,
+.flavour-shadcn-dark .nothing-weather-hl,
+.flavour-shadcn-dark .nothing-weather-details,
+.flavour-shadcn-dark .nothing-forecast-day,
+.flavour-shadcn-dark .nothing-sys-title,
+.flavour-shadcn-dark .nothing-sys-label,
+.flavour-shadcn-dark .nothing-media-artist,
+.flavour-shadcn-dark .nothing-todo-header {
+  color: #a1a1aa;
+}
+.flavour-shadcn-dark .nothing-date-day,
+.flavour-shadcn-dark .nothing-sys-value-red,
+.flavour-shadcn-dark .nothing-todo-count,
+.flavour-shadcn-dark .nothing-media-platform-lbl {
+  color: #fafafa;
+}
+.flavour-shadcn-dark .nothing-sys-row,
+.flavour-shadcn-dark .nothing-todo-row,
+.flavour-shadcn-dark .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #fafafa;
+}
+.flavour-shadcn-dark .nothing-todo-row:hover,
+.flavour-shadcn-dark .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-shadcn-dark .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-shadcn-dark .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255,255,255,0.16);
+  color: #fafafa;
+}
+.flavour-shadcn-dark .nothing-media-btn-play,
+.flavour-shadcn-dark .nothing-todo-check-done,
+.flavour-shadcn-dark .nothing-todo-add-btn,
+.flavour-shadcn-dark .nothing-sys-bar-fill-accent,
+.flavour-shadcn-dark .nothing-media-progress-fill,
+.flavour-shadcn-dark .nothing-align-guide,
+.flavour-shadcn-dark .nothing-resize-handle {
+  background-color: #fafafa;
+  border-color: #fafafa;
+  color: #09090b;
+}
+
+.flavour-daisyui-synthwave .nothing-widget-card,
+.flavour-daisyui-synthwave .nothing-widget-pill {
+  background-color: rgba(26, 16, 61, 0.95);
+  border: 1px solid rgba(231,121,193,0.42);
+  border-radius: 20px;
+  color: #f9f7fd;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-daisyui-synthwave .nothing-widget-circle {
+  background-color: rgba(26, 16, 61, 0.95);
+  border: 1px solid rgba(231,121,193,0.42);
+  border-radius: 999px;
+  color: #f9f7fd;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-daisyui-synthwave .nothing-digital-time,
+.flavour-daisyui-synthwave .nothing-date-num,
+.flavour-daisyui-synthwave .nothing-weather-temp,
+.flavour-daisyui-synthwave .nothing-weather-city,
+.flavour-daisyui-synthwave .nothing-forecast-temp,
+.flavour-daisyui-synthwave .nothing-sys-value,
+.flavour-daisyui-synthwave .nothing-media-title,
+.flavour-daisyui-synthwave .nothing-todo-text,
+.flavour-daisyui-synthwave .nothing-lyric-line-active {
+  color: #f9f7fd;
+}
+.flavour-daisyui-synthwave .nothing-digital-ampm,
+.flavour-daisyui-synthwave .nothing-digital-date,
+.flavour-daisyui-synthwave .nothing-date-month,
+.flavour-daisyui-synthwave .nothing-weather-cond,
+.flavour-daisyui-synthwave .nothing-weather-hl,
+.flavour-daisyui-synthwave .nothing-weather-details,
+.flavour-daisyui-synthwave .nothing-forecast-day,
+.flavour-daisyui-synthwave .nothing-sys-title,
+.flavour-daisyui-synthwave .nothing-sys-label,
+.flavour-daisyui-synthwave .nothing-media-artist,
+.flavour-daisyui-synthwave .nothing-todo-header {
+  color: #c792ea;
+}
+.flavour-daisyui-synthwave .nothing-date-day,
+.flavour-daisyui-synthwave .nothing-sys-value-red,
+.flavour-daisyui-synthwave .nothing-todo-count,
+.flavour-daisyui-synthwave .nothing-media-platform-lbl {
+  color: #e779c1;
+}
+.flavour-daisyui-synthwave .nothing-sys-row,
+.flavour-daisyui-synthwave .nothing-todo-row,
+.flavour-daisyui-synthwave .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f9f7fd;
+}
+.flavour-daisyui-synthwave .nothing-todo-row:hover,
+.flavour-daisyui-synthwave .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-daisyui-synthwave .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-daisyui-synthwave .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(231,121,193,0.42);
+  color: #f9f7fd;
+}
+.flavour-daisyui-synthwave .nothing-media-btn-play,
+.flavour-daisyui-synthwave .nothing-todo-check-done,
+.flavour-daisyui-synthwave .nothing-todo-add-btn,
+.flavour-daisyui-synthwave .nothing-sys-bar-fill-accent,
+.flavour-daisyui-synthwave .nothing-media-progress-fill,
+.flavour-daisyui-synthwave .nothing-align-guide,
+.flavour-daisyui-synthwave .nothing-resize-handle {
+  background-color: #e779c1;
+  border-color: #e779c1;
+  color: #1a103d;
+}
+
+.flavour-daisyui-cyberpunk .nothing-widget-card,
+.flavour-daisyui-cyberpunk .nothing-widget-pill {
+  background-color: rgba(255, 238, 0, 0.97);
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-daisyui-cyberpunk .nothing-widget-circle {
+  background-color: rgba(255, 238, 0, 0.97);
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-daisyui-cyberpunk .nothing-digital-time,
+.flavour-daisyui-cyberpunk .nothing-date-num,
+.flavour-daisyui-cyberpunk .nothing-weather-temp,
+.flavour-daisyui-cyberpunk .nothing-weather-city,
+.flavour-daisyui-cyberpunk .nothing-forecast-temp,
+.flavour-daisyui-cyberpunk .nothing-sys-value,
+.flavour-daisyui-cyberpunk .nothing-media-title,
+.flavour-daisyui-cyberpunk .nothing-todo-text,
+.flavour-daisyui-cyberpunk .nothing-lyric-line-active {
+  color: #111111;
+}
+.flavour-daisyui-cyberpunk .nothing-digital-ampm,
+.flavour-daisyui-cyberpunk .nothing-digital-date,
+.flavour-daisyui-cyberpunk .nothing-date-month,
+.flavour-daisyui-cyberpunk .nothing-weather-cond,
+.flavour-daisyui-cyberpunk .nothing-weather-hl,
+.flavour-daisyui-cyberpunk .nothing-weather-details,
+.flavour-daisyui-cyberpunk .nothing-forecast-day,
+.flavour-daisyui-cyberpunk .nothing-sys-title,
+.flavour-daisyui-cyberpunk .nothing-sys-label,
+.flavour-daisyui-cyberpunk .nothing-media-artist,
+.flavour-daisyui-cyberpunk .nothing-todo-header {
+  color: #444400;
+}
+.flavour-daisyui-cyberpunk .nothing-date-day,
+.flavour-daisyui-cyberpunk .nothing-sys-value-red,
+.flavour-daisyui-cyberpunk .nothing-todo-count,
+.flavour-daisyui-cyberpunk .nothing-media-platform-lbl {
+  color: #ff7598;
+}
+.flavour-daisyui-cyberpunk .nothing-sys-row,
+.flavour-daisyui-cyberpunk .nothing-todo-row,
+.flavour-daisyui-cyberpunk .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #111111;
+}
+.flavour-daisyui-cyberpunk .nothing-todo-row:hover,
+.flavour-daisyui-cyberpunk .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-daisyui-cyberpunk .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-daisyui-cyberpunk .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: #111111;
+  color: #111111;
+}
+.flavour-daisyui-cyberpunk .nothing-media-btn-play,
+.flavour-daisyui-cyberpunk .nothing-todo-check-done,
+.flavour-daisyui-cyberpunk .nothing-todo-add-btn,
+.flavour-daisyui-cyberpunk .nothing-sys-bar-fill-accent,
+.flavour-daisyui-cyberpunk .nothing-media-progress-fill,
+.flavour-daisyui-cyberpunk .nothing-align-guide,
+.flavour-daisyui-cyberpunk .nothing-resize-handle {
+  background-color: #ff7598;
+  border-color: #ff7598;
+  color: #111111;
+}
+
+.flavour-daisyui-retro .nothing-widget-card,
+.flavour-daisyui-retro .nothing-widget-pill {
+  background-color: rgba(228, 216, 180, 0.97);
+  border: 1px solid rgba(40,36,37,0.28);
+  border-radius: 14px;
+  color: #282425;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-daisyui-retro .nothing-widget-circle {
+  background-color: rgba(228, 216, 180, 0.97);
+  border: 1px solid rgba(40,36,37,0.28);
+  border-radius: 14px;
+  color: #282425;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-daisyui-retro .nothing-digital-time,
+.flavour-daisyui-retro .nothing-date-num,
+.flavour-daisyui-retro .nothing-weather-temp,
+.flavour-daisyui-retro .nothing-weather-city,
+.flavour-daisyui-retro .nothing-forecast-temp,
+.flavour-daisyui-retro .nothing-sys-value,
+.flavour-daisyui-retro .nothing-media-title,
+.flavour-daisyui-retro .nothing-todo-text,
+.flavour-daisyui-retro .nothing-lyric-line-active {
+  color: #282425;
+}
+.flavour-daisyui-retro .nothing-digital-ampm,
+.flavour-daisyui-retro .nothing-digital-date,
+.flavour-daisyui-retro .nothing-date-month,
+.flavour-daisyui-retro .nothing-weather-cond,
+.flavour-daisyui-retro .nothing-weather-hl,
+.flavour-daisyui-retro .nothing-weather-details,
+.flavour-daisyui-retro .nothing-forecast-day,
+.flavour-daisyui-retro .nothing-sys-title,
+.flavour-daisyui-retro .nothing-sys-label,
+.flavour-daisyui-retro .nothing-media-artist,
+.flavour-daisyui-retro .nothing-todo-header {
+  color: #6b6257;
+}
+.flavour-daisyui-retro .nothing-date-day,
+.flavour-daisyui-retro .nothing-sys-value-red,
+.flavour-daisyui-retro .nothing-todo-count,
+.flavour-daisyui-retro .nothing-media-platform-lbl {
+  color: #ef9995;
+}
+.flavour-daisyui-retro .nothing-sys-row,
+.flavour-daisyui-retro .nothing-todo-row,
+.flavour-daisyui-retro .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #282425;
+}
+.flavour-daisyui-retro .nothing-todo-row:hover,
+.flavour-daisyui-retro .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-daisyui-retro .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-daisyui-retro .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(40,36,37,0.28);
+  color: #282425;
+}
+.flavour-daisyui-retro .nothing-media-btn-play,
+.flavour-daisyui-retro .nothing-todo-check-done,
+.flavour-daisyui-retro .nothing-todo-add-btn,
+.flavour-daisyui-retro .nothing-sys-bar-fill-accent,
+.flavour-daisyui-retro .nothing-media-progress-fill,
+.flavour-daisyui-retro .nothing-align-guide,
+.flavour-daisyui-retro .nothing-resize-handle {
+  background-color: #ef9995;
+  border-color: #ef9995;
+  color: #282425;
+}
+
+.flavour-win98 .nothing-widget-card,
+.flavour-win98 .nothing-widget-pill {
+  background-color: rgba(192, 192, 192, 0.98);
+  border: 2px solid #ffffff;
+  border-radius: 0px;
+  color: #000000;
+  box-shadow: 2px 2px 0px #000000;
+}
+.flavour-win98 .nothing-widget-circle {
+  background-color: rgba(192, 192, 192, 0.98);
+  border: 2px solid #ffffff;
+  border-radius: 2px;
+  color: #000000;
+  box-shadow: 2px 2px 0px #000000;
+}
+.flavour-win98 .nothing-digital-time,
+.flavour-win98 .nothing-date-num,
+.flavour-win98 .nothing-weather-temp,
+.flavour-win98 .nothing-weather-city,
+.flavour-win98 .nothing-forecast-temp,
+.flavour-win98 .nothing-sys-value,
+.flavour-win98 .nothing-media-title,
+.flavour-win98 .nothing-todo-text,
+.flavour-win98 .nothing-lyric-line-active {
+  color: #000000;
+}
+.flavour-win98 .nothing-digital-ampm,
+.flavour-win98 .nothing-digital-date,
+.flavour-win98 .nothing-date-month,
+.flavour-win98 .nothing-weather-cond,
+.flavour-win98 .nothing-weather-hl,
+.flavour-win98 .nothing-weather-details,
+.flavour-win98 .nothing-forecast-day,
+.flavour-win98 .nothing-sys-title,
+.flavour-win98 .nothing-sys-label,
+.flavour-win98 .nothing-media-artist,
+.flavour-win98 .nothing-todo-header {
+  color: #404040;
+}
+.flavour-win98 .nothing-date-day,
+.flavour-win98 .nothing-sys-value-red,
+.flavour-win98 .nothing-todo-count,
+.flavour-win98 .nothing-media-platform-lbl {
+  color: #000080;
+}
+.flavour-win98 .nothing-sys-row,
+.flavour-win98 .nothing-todo-row,
+.flavour-win98 .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #000000;
+}
+.flavour-win98 .nothing-todo-row:hover,
+.flavour-win98 .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-win98 .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-win98 .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: #ffffff;
+  color: #000000;
+}
+.flavour-win98 .nothing-media-btn-play,
+.flavour-win98 .nothing-todo-check-done,
+.flavour-win98 .nothing-todo-add-btn,
+.flavour-win98 .nothing-sys-bar-fill-accent,
+.flavour-win98 .nothing-media-progress-fill,
+.flavour-win98 .nothing-align-guide,
+.flavour-win98 .nothing-resize-handle {
+  background-color: #000080;
+  border-color: #000080;
+  color: #ffffff;
+}
+
+.flavour-winxp .nothing-widget-card,
+.flavour-winxp .nothing-widget-pill {
+  background-color: rgba(236, 233, 216, 0.98);
+  border: 2px solid #0054e3;
+  border-radius: 8px;
+  color: #000000;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-winxp .nothing-widget-circle {
+  background-color: rgba(236, 233, 216, 0.98);
+  border: 2px solid #0054e3;
+  border-radius: 8px;
+  color: #000000;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-winxp .nothing-digital-time,
+.flavour-winxp .nothing-date-num,
+.flavour-winxp .nothing-weather-temp,
+.flavour-winxp .nothing-weather-city,
+.flavour-winxp .nothing-forecast-temp,
+.flavour-winxp .nothing-sys-value,
+.flavour-winxp .nothing-media-title,
+.flavour-winxp .nothing-todo-text,
+.flavour-winxp .nothing-lyric-line-active {
+  color: #000000;
+}
+.flavour-winxp .nothing-digital-ampm,
+.flavour-winxp .nothing-digital-date,
+.flavour-winxp .nothing-date-month,
+.flavour-winxp .nothing-weather-cond,
+.flavour-winxp .nothing-weather-hl,
+.flavour-winxp .nothing-weather-details,
+.flavour-winxp .nothing-forecast-day,
+.flavour-winxp .nothing-sys-title,
+.flavour-winxp .nothing-sys-label,
+.flavour-winxp .nothing-media-artist,
+.flavour-winxp .nothing-todo-header {
+  color: #555555;
+}
+.flavour-winxp .nothing-date-day,
+.flavour-winxp .nothing-sys-value-red,
+.flavour-winxp .nothing-todo-count,
+.flavour-winxp .nothing-media-platform-lbl {
+  color: #0054e3;
+}
+.flavour-winxp .nothing-sys-row,
+.flavour-winxp .nothing-todo-row,
+.flavour-winxp .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #000000;
+}
+.flavour-winxp .nothing-todo-row:hover,
+.flavour-winxp .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-winxp .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-winxp .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: #0054e3;
+  color: #000000;
+}
+.flavour-winxp .nothing-media-btn-play,
+.flavour-winxp .nothing-todo-check-done,
+.flavour-winxp .nothing-todo-add-btn,
+.flavour-winxp .nothing-sys-bar-fill-accent,
+.flavour-winxp .nothing-media-progress-fill,
+.flavour-winxp .nothing-align-guide,
+.flavour-winxp .nothing-resize-handle {
+  background-color: #0054e3;
+  border-color: #0054e3;
+  color: #ffffff;
+}
+
+.flavour-win7 .nothing-widget-card,
+.flavour-win7 .nothing-widget-pill {
+  background-color: rgba(218, 232, 248, 0.78);
+  border: 2px solid rgba(255,255,255,0.68);
+  border-radius: 10px;
+  color: #0f172a;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-win7 .nothing-widget-circle {
+  background-color: rgba(218, 232, 248, 0.78);
+  border: 2px solid rgba(255,255,255,0.68);
+  border-radius: 10px;
+  color: #0f172a;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.flavour-win7 .nothing-digital-time,
+.flavour-win7 .nothing-date-num,
+.flavour-win7 .nothing-weather-temp,
+.flavour-win7 .nothing-weather-city,
+.flavour-win7 .nothing-forecast-temp,
+.flavour-win7 .nothing-sys-value,
+.flavour-win7 .nothing-media-title,
+.flavour-win7 .nothing-todo-text,
+.flavour-win7 .nothing-lyric-line-active {
+  color: #0f172a;
+}
+.flavour-win7 .nothing-digital-ampm,
+.flavour-win7 .nothing-digital-date,
+.flavour-win7 .nothing-date-month,
+.flavour-win7 .nothing-weather-cond,
+.flavour-win7 .nothing-weather-hl,
+.flavour-win7 .nothing-weather-details,
+.flavour-win7 .nothing-forecast-day,
+.flavour-win7 .nothing-sys-title,
+.flavour-win7 .nothing-sys-label,
+.flavour-win7 .nothing-media-artist,
+.flavour-win7 .nothing-todo-header {
+  color: #334155;
+}
+.flavour-win7 .nothing-date-day,
+.flavour-win7 .nothing-sys-value-red,
+.flavour-win7 .nothing-todo-count,
+.flavour-win7 .nothing-media-platform-lbl {
+  color: #1b6fc2;
+}
+.flavour-win7 .nothing-sys-row,
+.flavour-win7 .nothing-todo-row,
+.flavour-win7 .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #0f172a;
+}
+.flavour-win7 .nothing-todo-row:hover,
+.flavour-win7 .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-win7 .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-win7 .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(255,255,255,0.68);
+  color: #0f172a;
+}
+.flavour-win7 .nothing-media-btn-play,
+.flavour-win7 .nothing-todo-check-done,
+.flavour-win7 .nothing-todo-add-btn,
+.flavour-win7 .nothing-sys-bar-fill-accent,
+.flavour-win7 .nothing-media-progress-fill,
+.flavour-win7 .nothing-align-guide,
+.flavour-win7 .nothing-resize-handle {
+  background-color: #1b6fc2;
+  border-color: #1b6fc2;
+  color: #ffffff;
+}
+
+.flavour-nes-retro .nothing-widget-card,
+.flavour-nes-retro .nothing-widget-pill {
+  background-color: rgba(255, 255, 255, 0.98);
+  border: 3px solid #212529;
+  border-radius: 0px;
+  color: #212529;
+  box-shadow: 4px 4px 0px #212529;
+}
+.flavour-nes-retro .nothing-widget-circle {
+  background-color: rgba(255, 255, 255, 0.98);
+  border: 3px solid #212529;
+  border-radius: 2px;
+  color: #212529;
+  box-shadow: 4px 4px 0px #212529;
+}
+.flavour-nes-retro .nothing-digital-time,
+.flavour-nes-retro .nothing-date-num,
+.flavour-nes-retro .nothing-weather-temp,
+.flavour-nes-retro .nothing-weather-city,
+.flavour-nes-retro .nothing-forecast-temp,
+.flavour-nes-retro .nothing-sys-value,
+.flavour-nes-retro .nothing-media-title,
+.flavour-nes-retro .nothing-todo-text,
+.flavour-nes-retro .nothing-lyric-line-active {
+  color: #212529;
+}
+.flavour-nes-retro .nothing-digital-ampm,
+.flavour-nes-retro .nothing-digital-date,
+.flavour-nes-retro .nothing-date-month,
+.flavour-nes-retro .nothing-weather-cond,
+.flavour-nes-retro .nothing-weather-hl,
+.flavour-nes-retro .nothing-weather-details,
+.flavour-nes-retro .nothing-forecast-day,
+.flavour-nes-retro .nothing-sys-title,
+.flavour-nes-retro .nothing-sys-label,
+.flavour-nes-retro .nothing-media-artist,
+.flavour-nes-retro .nothing-todo-header {
+  color: #5c636a;
+}
+.flavour-nes-retro .nothing-date-day,
+.flavour-nes-retro .nothing-sys-value-red,
+.flavour-nes-retro .nothing-todo-count,
+.flavour-nes-retro .nothing-media-platform-lbl {
+  color: #e76e55;
+}
+.flavour-nes-retro .nothing-sys-row,
+.flavour-nes-retro .nothing-todo-row,
+.flavour-nes-retro .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #212529;
+}
+.flavour-nes-retro .nothing-todo-row:hover,
+.flavour-nes-retro .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-nes-retro .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-nes-retro .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: #212529;
+  color: #212529;
+}
+.flavour-nes-retro .nothing-media-btn-play,
+.flavour-nes-retro .nothing-todo-check-done,
+.flavour-nes-retro .nothing-todo-add-btn,
+.flavour-nes-retro .nothing-sys-bar-fill-accent,
+.flavour-nes-retro .nothing-media-progress-fill,
+.flavour-nes-retro .nothing-align-guide,
+.flavour-nes-retro .nothing-resize-handle {
+  background-color: #e76e55;
+  border-color: #e76e55;
+  color: #ffffff;
+}
+
+.flavour-system-mac .nothing-widget-card,
+.flavour-system-mac .nothing-widget-pill {
+  background-color: rgba(255, 255, 255, 0.98);
+  border: 2px solid #000000;
+  border-radius: 2px;
+  color: #000000;
+  box-shadow: 3px 3px 0px #000000;
+}
+.flavour-system-mac .nothing-widget-circle {
+  background-color: rgba(255, 255, 255, 0.98);
+  border: 2px solid #000000;
+  border-radius: 2px;
+  color: #000000;
+  box-shadow: 3px 3px 0px #000000;
+}
+.flavour-system-mac .nothing-digital-time,
+.flavour-system-mac .nothing-date-num,
+.flavour-system-mac .nothing-weather-temp,
+.flavour-system-mac .nothing-weather-city,
+.flavour-system-mac .nothing-forecast-temp,
+.flavour-system-mac .nothing-sys-value,
+.flavour-system-mac .nothing-media-title,
+.flavour-system-mac .nothing-todo-text,
+.flavour-system-mac .nothing-lyric-line-active {
+  color: #000000;
+}
+.flavour-system-mac .nothing-digital-ampm,
+.flavour-system-mac .nothing-digital-date,
+.flavour-system-mac .nothing-date-month,
+.flavour-system-mac .nothing-weather-cond,
+.flavour-system-mac .nothing-weather-hl,
+.flavour-system-mac .nothing-weather-details,
+.flavour-system-mac .nothing-forecast-day,
+.flavour-system-mac .nothing-sys-title,
+.flavour-system-mac .nothing-sys-label,
+.flavour-system-mac .nothing-media-artist,
+.flavour-system-mac .nothing-todo-header {
+  color: #444444;
+}
+.flavour-system-mac .nothing-date-day,
+.flavour-system-mac .nothing-sys-value-red,
+.flavour-system-mac .nothing-todo-count,
+.flavour-system-mac .nothing-media-platform-lbl {
+  color: #000000;
+}
+.flavour-system-mac .nothing-sys-row,
+.flavour-system-mac .nothing-todo-row,
+.flavour-system-mac .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #000000;
+}
+.flavour-system-mac .nothing-todo-row:hover,
+.flavour-system-mac .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-system-mac .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-system-mac .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: #000000;
+  color: #000000;
+}
+.flavour-system-mac .nothing-media-btn-play,
+.flavour-system-mac .nothing-todo-check-done,
+.flavour-system-mac .nothing-todo-add-btn,
+.flavour-system-mac .nothing-sys-bar-fill-accent,
+.flavour-system-mac .nothing-media-progress-fill,
+.flavour-system-mac .nothing-align-guide,
+.flavour-system-mac .nothing-resize-handle {
+  background-color: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.flavour-terminal-cli .nothing-widget-card,
+.flavour-terminal-cli .nothing-widget-pill {
+  background-color: rgba(12, 16, 14, 0.97);
+  border: 1px solid rgba(51,255,102,0.55);
+  border-radius: 4px;
+  color: #33ff66;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-terminal-cli .nothing-widget-circle {
+  background-color: rgba(12, 16, 14, 0.97);
+  border: 1px solid rgba(51,255,102,0.55);
+  border-radius: 4px;
+  color: #33ff66;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.flavour-terminal-cli .nothing-digital-time,
+.flavour-terminal-cli .nothing-date-num,
+.flavour-terminal-cli .nothing-weather-temp,
+.flavour-terminal-cli .nothing-weather-city,
+.flavour-terminal-cli .nothing-forecast-temp,
+.flavour-terminal-cli .nothing-sys-value,
+.flavour-terminal-cli .nothing-media-title,
+.flavour-terminal-cli .nothing-todo-text,
+.flavour-terminal-cli .nothing-lyric-line-active {
+  color: #33ff66;
+}
+.flavour-terminal-cli .nothing-digital-ampm,
+.flavour-terminal-cli .nothing-digital-date,
+.flavour-terminal-cli .nothing-date-month,
+.flavour-terminal-cli .nothing-weather-cond,
+.flavour-terminal-cli .nothing-weather-hl,
+.flavour-terminal-cli .nothing-weather-details,
+.flavour-terminal-cli .nothing-forecast-day,
+.flavour-terminal-cli .nothing-sys-title,
+.flavour-terminal-cli .nothing-sys-label,
+.flavour-terminal-cli .nothing-media-artist,
+.flavour-terminal-cli .nothing-todo-header {
+  color: #1fa344;
+}
+.flavour-terminal-cli .nothing-date-day,
+.flavour-terminal-cli .nothing-sys-value-red,
+.flavour-terminal-cli .nothing-todo-count,
+.flavour-terminal-cli .nothing-media-platform-lbl {
+  color: #33ff66;
+}
+.flavour-terminal-cli .nothing-sys-row,
+.flavour-terminal-cli .nothing-todo-row,
+.flavour-terminal-cli .nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #33ff66;
+}
+.flavour-terminal-cli .nothing-todo-row:hover,
+.flavour-terminal-cli .nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.flavour-terminal-cli .nothing-todo-check {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.flavour-terminal-cli .nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(51,255,102,0.55);
+  color: #33ff66;
+}
+.flavour-terminal-cli .nothing-media-btn-play,
+.flavour-terminal-cli .nothing-todo-check-done,
+.flavour-terminal-cli .nothing-todo-add-btn,
+.flavour-terminal-cli .nothing-sys-bar-fill-accent,
+.flavour-terminal-cli .nothing-media-progress-fill,
+.flavour-terminal-cli .nothing-align-guide,
+.flavour-terminal-cli .nothing-resize-handle {
+  background-color: #33ff66;
+  border-color: #33ff66;
+  color: #0a0e0c;
+}
+
+.flavour-neobrutalism .nothing-widget-card,
+.flavour-neobrutalism .nothing-widget-pill {
+  background-color: rgba(255, 244, 214, 0.99);
+  border: 3px solid #000000;
+  border-radius: 6px;
+  color: #000000;
+  box-shadow: 5px 5px 0px #000000;
+}
+.flavour-neobrutalism .nothing-widget-circle {
+  background-color: rgba(255, 244, 214, 0.99);
+  border: 3px solid #000000;
+  border-radius: 6px;
+  color: #000000;
+  box-shadow: 5px 5px 0px #000000;
+}
+.flavour-neobrutalism .nothing-digital-time,
+.flavour-neobrutalism .nothing-date-num,
+.flavour-neobrutalism .nothing-weather-temp,
+.flavour-neobrutalism .nothing-weather-city,
+.flavour-neobrutalism .nothing-forecast-temp,
+.flavour-neobrutalism .nothing-sys-value,
+.flavour-neobrutalism .nothing-media-title,
+.flavour-neobrutalism .nothing-todo-text,
+.flavour-neobrutalism .nothing-lyric-line-active {
+  color: #000000;
+}
+.flavour-neobrutalism .nothing-digital-ampm,
+.flavour-neobrutalism .nothing-digital-date,
+.flavour-neobrutalism .nothing-date-month,
+.flavour-neobrutalism .nothing-weather-cond,
+.flavour-neobrutalism .nothing-weather-hl,
+.flavour-neobrutalism .nothing-weather-details,
+.flavour-neobrutalism .nothing-forecast-day,
+.flavour-neobrutalism .nothing-sys-title,
+.flavour-neobrutalism .nothing-sys-label,
+.flavour-neobrutalism .nothing-media-artist,
+.flavour-neobrutalism .nothing-todo-header {
+  color: #333333;
+}
+.flavour-neobrutalism .nothing-date-day,
+.flavour-neobrutalism .nothing-sys-value-red,
+.flavour-neobrutalism .nothing-todo-count,
+.flavour-neobrutalism .nothing-media-platform-lbl {
+  color: #ff6b6b;
+}
+.flavour-neobrutalism .nothing-sys-row,
+.flavour-neobrutalism .nothing-todo-row,
+.flavour-neobrutalism .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #000000;
+}
+.flavour-neobrutalism .nothing-todo-row:hover,
+.flavour-neobrutalism .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.11);
+}
+.flavour-neobrutalism .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.flavour-neobrutalism .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: #000000;
+  color: #000000;
+}
+.flavour-neobrutalism .nothing-media-btn-play,
+.flavour-neobrutalism .nothing-todo-check-done,
+.flavour-neobrutalism .nothing-todo-add-btn,
+.flavour-neobrutalism .nothing-sys-bar-fill-accent,
+.flavour-neobrutalism .nothing-media-progress-fill,
+.flavour-neobrutalism .nothing-align-guide,
+.flavour-neobrutalism .nothing-resize-handle {
+  background-color: #ff6b6b;
+  border-color: #ff6b6b;
+  color: #000000;
+}

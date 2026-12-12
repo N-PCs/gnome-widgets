@@ -5,18 +5,7 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-const THEMES = [
-    {id: 'nothing-dark', name: 'Nothing Dark', badge: 'Nothing OS', style: 'dot-matrix'},
-    {id: 'nothing-light', name: 'Nothing Light', badge: 'Nothing OS', style: 'dot-matrix'},
-    {id: 'oled-black', name: 'OLED Pure Black', badge: 'Nothing OS', style: 'rounded'},
-    {id: 'nothing-glass', name: 'Nothing Glass', badge: 'Nothing OS', style: 'rounded'},
-    {id: 'monochrome', name: 'Monochrome', badge: 'Nothing OS', style: 'dot-matrix'},
-    {id: 'macos-dark', name: 'macOS Dark (Frosted)', badge: 'macOS Sequoia', style: 'macos-squircle'},
-    {id: 'macos-light', name: 'macOS Light (Frosted)', badge: 'macOS Sequoia', style: 'macos-squircle'},
-    {id: 'material-dark', name: 'Material You Dark', badge: 'Android M3', style: 'material-expressive'},
-    {id: 'material-light', name: 'Material You Light', badge: 'Android M3', style: 'material-expressive'},
-    {id: 'material-sage', name: 'Material You Sage', badge: 'Android M3', style: 'material-expressive'},
-];
+import {THEMES, THEME_CATEGORIES} from './themes.js';
 
 function bindCombo(combo, settings, key, values) {
     const current = settings.get_string(key);
@@ -58,9 +47,31 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         });
 
         const galleryGroup = new Adw.PreferencesGroup({
-            title: 'Theme Gallery & UI Previews',
-            description: 'Preview and choose between Nothing OS, macOS, and Stock Android Material You widget styles',
+            title: `Theme Gallery & UI Previews (${THEMES.length} Themes)`,
+            description: 'Preview and choose from Nothing OS, macOS, Material You, Catppuccin, Dracula, Nord, Linux DEs, Android launchers, and Retro/Web UIs',
         });
+
+        const filterBar = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 8,
+            margin_bottom: 10,
+        });
+        const themeSearch = new Gtk.SearchEntry({
+            placeholder_text: `Search ${THEMES.length} themes (e.g. Catppuccin, WhiteSur, 98.css, Dracula)...`,
+            hexpand: true,
+        });
+        filterBar.append(themeSearch);
+
+        const catScroll = new Gtk.ScrolledWindow({
+            hscrollbar_policy: Gtk.PolicyType.AUTOMATIC,
+            vscrollbar_policy: Gtk.PolicyType.NEVER,
+        });
+        const catBox = new Gtk.Box({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            spacing: 6,
+        });
+        let activeCat = 'all';
+        const catBtns = {};
 
         const flowBox = new Gtk.FlowBox({
             selection_mode: Gtk.SelectionMode.NONE,
@@ -73,6 +84,42 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
 
         const previewsDir = this.dir.get_child('assets').get_child('previews');
         const themeCards = {};
+
+        const applyGalleryFilter = () => {
+            const q = themeSearch.get_text().trim().toLowerCase();
+            for (const [id, c] of Object.entries(catBtns)) {
+                c.set_css_classes(id === activeCat ? ['suggested-action', 'pill'] : ['pill']);
+            }
+            for (const theme of THEMES) {
+                const entry = themeCards[theme.id];
+                if (!entry)
+                    continue;
+                const matchCat = activeCat === 'all' || theme.category === activeCat;
+                const matchQuery = !q || theme.name.toLowerCase().includes(q)
+                    || theme.badge.toLowerCase().includes(q)
+                    || theme.id.toLowerCase().includes(q);
+                const flowChild = entry.btn.get_parent();
+                if (flowChild)
+                    flowChild.set_visible(matchCat && matchQuery);
+            }
+        };
+
+        for (const cat of THEME_CATEGORIES) {
+            const b = new Gtk.Button({
+                label: cat.label,
+                css_classes: cat.id === 'all' ? ['suggested-action', 'pill'] : ['pill'],
+            });
+            b.connect('clicked', () => {
+                activeCat = cat.id;
+                applyGalleryFilter();
+            });
+            catBox.append(b);
+            catBtns[cat.id] = b;
+        }
+        catScroll.set_child(catBox);
+        filterBar.append(catScroll);
+        themeSearch.connect('search-changed', applyGalleryFilter);
+        galleryGroup.add(filterBar);
 
         const syncThemeCards = () => {
             const activeId = settings.get_string('flavour');

@@ -10,6 +10,7 @@ import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extension
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {MediaSyncManager, findActiveLyricIndex, formatDuration} from './media.js';
+import {THEME_MAP} from './themes.js';
 import {GnomeWidgetsTopBarManager} from './topbar.js';
 
 const POSITIONS_FILE = GLib.build_filenamev([
@@ -423,22 +424,10 @@ export default class GnomeWidgetsExtension extends Extension {
         const customAccentOn = this._settings.get_boolean('custom-accent-enabled');
         const customAccent = this._settings.get_string('custom-accent-color') || '#d71921';
 
-        const isLight = ['nothing-light', 'macos-light', 'material-light'].includes(flavour);
-        const baseBg = flavour === 'oled-black'
-            ? [0, 0, 0]
-            : flavour === 'nothing-glass'
-                ? [16, 16, 16]
-                : flavour.startsWith('macos-')
-                    ? (isLight ? [246, 247, 250] : [30, 32, 38])
-                    : flavour === 'material-dark'
-                        ? [36, 34, 42]
-                        : flavour === 'material-light'
-                            ? [247, 242, 250]
-                            : flavour === 'material-sage'
-                                ? [29, 36, 29]
-                                : (isLight ? [242, 242, 242] : [20, 20, 20]);
-
-        const effOpacity = flavour === 'nothing-glass' ? Math.min(opacity, 0.72) : opacity;
+        const theme = THEME_MAP[flavour];
+        const isLight = theme ? theme.isLight : ['nothing-light', 'macos-light', 'material-light'].includes(flavour);
+        const baseBg = theme?.bgRgb || (isLight ? [242, 242, 242] : [20, 20, 20]);
+        const effOpacity = theme && theme.bgAlpha < 0.85 ? Math.min(opacity, Math.max(0.45, theme.bgAlpha + 0.15)) : opacity;
 
         for (const [id, actor] of Object.entries(this._widgets)) {
             if (!actor)
@@ -1059,30 +1048,21 @@ export default class GnomeWidgetsExtension extends Extension {
                 const r = Math.min(cx, cy) - 6;
 
                 const flavour = this._settings.get_string('flavour') || 'nothing-dark';
+                const theme = THEME_MAP[flavour];
                 const dialStyle = this._settings.get_string('analog-dial-style') || 'ticks';
                 const showSec = this._settings.get_boolean('analog-show-seconds');
-                const isLight = ['nothing-light', 'macos-light', 'material-light'].includes(flavour);
-                const isMono = flavour === 'monochrome';
-                const isMac = flavour.startsWith('macos-');
-                const isMaterial = flavour.startsWith('material-');
+                const isLight = theme ? theme.isLight : ['nothing-light', 'macos-light', 'material-light'].includes(flavour);
+                const isMono = flavour === 'monochrome' || flavour === 'arcticons' || flavour === 'system-mac';
+                const isMac = flavour.startsWith('macos-') || flavour.startsWith('whitesur-');
+                const isMaterial = theme?.style === 'material-expressive' || flavour.startsWith('material-');
 
-                let fg = isLight ? [0.08, 0.08, 0.08] : [0.96, 0.96, 0.96];
-                let accent = [0.843, 0.098, 0.129]; // Nothing Red
+                let fg = (theme && this._parseHexRgb(theme.fg)) || (isLight ? [0.08, 0.08, 0.08] : [0.96, 0.96, 0.96]);
+                let accent = (theme && this._parseHexRgb(theme.accent)) || [0.843, 0.098, 0.129];
 
                 if (isMono) {
                     accent = fg;
-                } else if (isMac) {
-                    fg = isLight ? [0.11, 0.11, 0.12] : [0.96, 0.96, 0.97];
+                } else if (isMac && flavour.startsWith('macos-')) {
                     accent = isLight ? [1.0, 0.584, 0.0] : [1.0, 0.624, 0.039];
-                } else if (flavour === 'material-dark') {
-                    fg = [0.918, 0.867, 1.0];
-                    accent = [0.816, 0.737, 1.0];
-                } else if (flavour === 'material-light') {
-                    fg = [0.129, 0.0, 0.365];
-                    accent = [0.404, 0.314, 0.643];
-                } else if (flavour === 'material-sage') {
-                    fg = [0.847, 0.953, 0.820];
-                    accent = [0.651, 0.827, 0.612];
                 }
 
                 if (this._settings.get_boolean('custom-accent-enabled')) {

@@ -10,6 +10,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {findActiveLyricIndex, formatDuration} from './media.js';
+import {THEMES, THEME_CATEGORIES} from './themes.js';
 
 const CLIPBOARD_FILE = GLib.build_filenamev([
     GLib.get_user_config_dir(),
@@ -741,27 +742,26 @@ export class GnomeWidgetsTopBarManager {
 
         btn.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        const flavourSub = new PopupMenu.PopupSubMenuMenuItem('Theme & Flavour');
-        const flavours = [
-            ['nothing-dark', 'Nothing Dark'],
-            ['nothing-light', 'Nothing Light'],
-            ['oled-black', 'OLED Pure Black'],
-            ['nothing-glass', 'Nothing Glass'],
-            ['monochrome', 'Nothing Monochrome'],
-            ['macos-dark', 'macOS Dark (Frosted)'],
-            ['macos-light', 'macOS Light (Frosted)'],
-            ['material-dark', 'Android Material You Dark'],
-            ['material-light', 'Android Material You Light'],
-            ['material-sage', 'Android Material You Sage'],
-        ];
         const flavourItems = {};
-        for (const [id, label] of flavours) {
-            const item = new PopupMenu.PopupMenuItem(label);
-            item.connect('activate', () => this._settings.set_string('flavour', id));
-            flavourSub.menu.addMenuItem(item);
-            flavourItems[id] = item;
+        for (const cat of THEME_CATEGORIES) {
+            if (cat.id === 'all')
+                continue;
+            const catThemes = THEMES.filter(t => t.category === cat.id);
+            if (catThemes.length === 0)
+                continue;
+            const catSub = new PopupMenu.PopupSubMenuMenuItem(`Theme: ${cat.label}`);
+            for (const t of catThemes) {
+                const item = new PopupMenu.PopupMenuItem(t.name);
+                item.connect('activate', () => {
+                    this._settings.set_string('flavour', t.id);
+                    if (t.style)
+                        this._settings.set_string('widget-style', t.style);
+                });
+                catSub.menu.addMenuItem(item);
+                flavourItems[t.id] = item;
+            }
+            btn.menu.addMenuItem(catSub);
         }
-        btn.menu.addMenuItem(flavourSub);
 
         const layoutSub = new PopupMenu.PopupSubMenuMenuItem('Apply Layout Preset');
         const presets = [
