@@ -16,10 +16,17 @@ function bindCombo(combo, settings, key, values) {
         if (chosen !== undefined && settings.get_string(key) !== chosen)
             settings.set_string(key, chosen);
     });
-    settings.connect(`changed::${key}`, () => {
+    const sigId = settings.connect(`changed::${key}`, () => {
         const updated = values.indexOf(settings.get_string(key));
         if (updated >= 0 && combo.get_selected() !== updated)
             combo.set_selected(updated);
+    });
+    combo.connect('destroy', () => {
+        try {
+            settings.disconnect(sigId);
+        } catch (_e) {
+            // Ignore
+        }
     });
 }
 

@@ -9,7 +9,8 @@ import St from 'gi://St';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {MediaSyncManager, findActiveLyricIndex, formatDuration} from './media.js';
+import {MediaSyncManager} from './media.js';
+import {MediaPlayerCard} from './mediaCard.js';
 import {THEME_MAP} from './themes.js';
 import {GnomeWidgetsTopBarManager} from './topbar.js';
 
@@ -60,10 +61,7 @@ export default class GnomeWidgetsExtension extends Extension {
         this._weatherTimerId = 0;
         this._prevCpu = null;
         this._mediaState = null;
-        this._mediaLyricsOpen = false;
-        this._mediaLyricsTrackKey = '';
-        this._mediaLyricsData = null;
-        this._mediaLyricRows = [];
+        this._mediaCard = null;
         this._container = null;
         this._guideLayer = null;
         this._resizeHandle = null;
@@ -153,6 +151,11 @@ export default class GnomeWidgetsExtension extends Extension {
             this._topBar = null;
         }
 
+        if (this._mediaCard) {
+            this._mediaCard.destroy();
+            this._mediaCard = null;
+        }
+
         if (this._container) {
             this._container.destroy();
             this._container = null;
@@ -166,7 +169,6 @@ export default class GnomeWidgetsExtension extends Extension {
         this._todoListBox = null;
         this._todoEntry = null;
         this._mediaState = null;
-        this._mediaLyricRows = [];
         this._guideLayer = null;
         this._resizeHandle = null;
         this._hoveredWidget = null;
@@ -194,6 +196,9 @@ export default class GnomeWidgetsExtension extends Extension {
                 name: 'gnome-desktop-widgets',
                 reactive: false,
             });
+
+            this._mediaManager = new MediaSyncManager(this._settings, this._soupSession, this._cancellable);
+            this._mediaUnsub = this._mediaManager.subscribe(state => this._onMediaStateChanged(state));
 
             const monitor = Main.layoutManager.primaryMonitor || {x: 0, y: 0, width: 1920, height: 1080};
             const rightX = Math.max(40, monitor.width - 400);
@@ -232,9 +237,12 @@ export default class GnomeWidgetsExtension extends Extension {
                         const bgGroup = Main.layoutManager._backgroundGroup;
                         if (ext._container && bgGroup && ext._container.get_parent() === bgGroup)
                             bgGroup.remove_child(ext._container);
-                        originalMethod.apply(this, args);
-                        attachToBackground();
-                        ext._syncMonitorGeometry();
+                        try {
+                            originalMethod.apply(this, args);
+                        } finally {
+                            attachToBackground();
+                            ext._syncMonitorGeometry();
+                        }
                     };
                 }
             );
@@ -262,9 +270,6 @@ export default class GnomeWidgetsExtension extends Extension {
                     Main.screenShield.connect('active-changed', () => this._updateContainerVisibility()),
                 ]);
             }
-
-            this._mediaManager = new MediaSyncManager(this._settings, this._soupSession, this._cancellable);
-            this._mediaUnsub = this._mediaManager.subscribe(state => this._onMediaStateChanged(state));
 
             this._bindSettings();
             this._applyAllSettings();
@@ -372,7 +377,7 @@ export default class GnomeWidgetsExtension extends Extension {
         watch('media-show-progress', () => this._onMediaStateChanged(this._mediaManager?.getState()));
         watch('media-show-platform', () => this._onMediaStateChanged(this._mediaManager?.getState()));
         watch('media-platform-accent', () => this._onMediaStateChanged(this._mediaManager?.getState()));
-        watch('media-enable-lyrics', () => this._syncDesktopLyricsVisibility());
+        watch('media-enable-lyrics', () => this._onMediaStateChanged(this._mediaManager?.getState()));
         watch('media-preferred-player', () => this._mediaManager?.poll());
 
         watch('show-todo', () => this._applyWidgetVisibility());
@@ -1560,304 +1565,12 @@ export default class GnomeWidgetsExtension extends Extension {
     }
 
     _createMediaCard() {
-        const card = new St.BoxLayout({
-            style_class: 'nothing-widget-card',
-            vertical: true,
-            width: 368,
-            style: 'spacing: 10px;',
+        this._mediaCard = new MediaPlayerCard({
+            settings: this._settings,
+            mediaManager: this._mediaManager,
+            embeddedInDesktop: true,
         });
-
-        // Top row: Album art + platform badge + title/artist (tap to open lyrics!)
-        const topRowBtn = new St.Button({
-            x_expand: true,
-            style_class: 'nothing-media-header-btn',
-        });
-        const topRow = new St.BoxLayout({
-            vertical: false,
-            style: 'spacing: 10px;',
-            x_expand: true,
-        });
-
-        this._mediaArtBin = new St.Bin({
-            style_class: 'nothing-media-art-md',
-            width: 54,
-            height: 54,
-            child: new St.Icon({icon_name: 'audio-x-generic-symbolic', icon_size: 24}),
-        });
-
-        const info = new St.BoxLayout({
-            vertical: true,
-            x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER,
-            style: 'spacing: 2px;',
-        });
-
-        this._mediaPlatformRow = new St.BoxLayout({vertical: false, style: 'spacing: 5px;'});
-        this._mediaPlatformIcon = new St.Icon({
-            icon_name: 'audio-x-generic-symbolic',
-            icon_size: 13,
-        });
-        this._mediaPlatformLabel = new St.Label({
-            style_class: 'nothing-media-platform-lbl',
-            text: 'MEDIA · TAP FOR LYRICS',
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._mediaPlatformRow.add_child(this._mediaPlatformIcon);
-        this._mediaPlatformRow.add_child(this._mediaPlatformLabel);
-
-        this._mediaTitle = new St.Label({
-            style_class: 'nothing-media-title',
-            text: 'Nothing Playing',
-        });
-        this._mediaTitle.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
-        this._mediaArtist = new St.Label({
-            style_class: 'nothing-media-artist',
-            text: 'No active media player',
-        });
-        this._mediaArtist.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
-
-        info.add_child(this._mediaPlatformRow);
-        info.add_child(this._mediaTitle);
-        info.add_child(this._mediaArtist);
-
-        topRow.add_child(this._mediaArtBin);
-        topRow.add_child(info);
-        topRowBtn.set_child(topRow);
-        topRowBtn.connect('clicked', () => {
-            if (!this._settings?.get_boolean('media-enable-lyrics'))
-                return;
-            this._mediaLyricsOpen = !this._mediaLyricsOpen;
-            this._syncDesktopLyricsVisibility();
-        });
-        card.add_child(topRowBtn);
-
-        // Progress bar + time
-        this._mediaProgressWrap = new St.BoxLayout({vertical: true, style: 'spacing: 4px;'});
-        const progTrackBtn = new St.Button({
-            style_class: 'nothing-media-progress-track',
-            x_expand: true,
-        });
-        const progBg = new St.Widget({
-            style_class: 'nothing-media-progress-bg',
-            height: 4,
-            x_expand: true,
-        });
-        this._mediaProgressFill = new St.Widget({
-            style_class: 'nothing-media-progress-fill',
-            height: 4,
-            width: 0,
-        });
-        progBg.add_child(this._mediaProgressFill);
-        progTrackBtn.set_child(progBg);
-        this._mediaProgressBg = progBg;
-        progTrackBtn.connect('clicked', () => {
-            if (this._mediaState?.canSeek && this._mediaState.lengthMs > 0) {
-                const [, px] = global.get_pointer();
-                const [ax] = progBg.get_transformed_position();
-                const w = progBg.width || 1;
-                const frac = Math.max(0, Math.min(1, (px - ax) / w));
-                this._mediaManager?.seekToMs(frac * this._mediaState.lengthMs);
-            }
-        });
-        this._mediaTimeLabel = new St.Label({
-            style_class: 'nothing-topbar-muted',
-            text: '0:00 / 0:00',
-            x_align: Clutter.ActorAlign.END,
-        });
-        this._mediaProgressWrap.add_child(progTrackBtn);
-        this._mediaProgressWrap.add_child(this._mediaTimeLabel);
-        card.add_child(this._mediaProgressWrap);
-
-        // Controls row
-        const controls = new St.BoxLayout({
-            vertical: false,
-            y_align: Clutter.ActorAlign.CENTER,
-            style: 'spacing: 6px;',
-        });
-
-        this._mediaShuffleBtn = new St.Button({
-            style_class: 'nothing-topbar-mini-btn',
-            child: new St.Icon({icon_name: 'media-playlist-shuffle-symbolic', icon_size: 13}),
-        });
-        this._mediaShuffleBtn.connect('clicked', () => this._mediaManager?.toggleShuffle());
-
-        const prevBtn = new St.Button({
-            style_class: 'nothing-media-btn',
-            child: new St.Icon({icon_name: 'media-skip-backward-symbolic', icon_size: 15}),
-        });
-        prevBtn.connect('clicked', () => this._mediaManager?.callMethod('Previous'));
-
-        this._playIcon = new St.Icon({icon_name: 'media-playback-start-symbolic', icon_size: 17});
-        this._mediaPlayBtn = new St.Button({
-            style_class: 'nothing-media-btn-play',
-            child: this._playIcon,
-        });
-        this._mediaPlayBtn.connect('clicked', () => this._mediaManager?.callMethod('PlayPause'));
-
-        const nextBtn = new St.Button({
-            style_class: 'nothing-media-btn',
-            child: new St.Icon({icon_name: 'media-skip-forward-symbolic', icon_size: 15}),
-        });
-        nextBtn.connect('clicked', () => this._mediaManager?.callMethod('Next'));
-
-        this._mediaLoopBtn = new St.Button({
-            style_class: 'nothing-topbar-mini-btn',
-            child: new St.Icon({icon_name: 'media-playlist-repeat-symbolic', icon_size: 13}),
-        });
-        this._mediaLoopBtn.connect('clicked', () => this._mediaManager?.cycleLoopStatus());
-
-        const spacer = new St.Widget({x_expand: true});
-
-        this._mediaRaiseBtn = new St.Button({
-            label: 'Open',
-            style_class: 'nothing-topbar-mini-btn',
-        });
-        this._mediaRaiseBtn.connect('clicked', () => this._mediaManager?.raisePlayer());
-
-        this._mediaLyricsBtn = new St.Button({
-            label: 'Lyrics',
-            style_class: 'nothing-topbar-mini-btn',
-        });
-        this._mediaLyricsBtn.connect('clicked', () => {
-            this._mediaLyricsOpen = !this._mediaLyricsOpen;
-            this._syncDesktopLyricsVisibility();
-        });
-
-        controls.add_child(this._mediaShuffleBtn);
-        controls.add_child(prevBtn);
-        controls.add_child(this._mediaPlayBtn);
-        controls.add_child(nextBtn);
-        controls.add_child(this._mediaLoopBtn);
-        controls.add_child(spacer);
-        controls.add_child(this._mediaRaiseBtn);
-        controls.add_child(this._mediaLyricsBtn);
-        card.add_child(controls);
-
-        // Expandable Synced Lyrics Drawer
-        this._mediaLyricsWrap = new St.BoxLayout({
-            vertical: true,
-            style_class: 'nothing-lyrics-panel',
-            visible: false,
-        });
-        this._mediaLyricsScroll = new St.ScrollView({
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.AUTOMATIC,
-            style: 'max-height: 165px;',
-        });
-        this._mediaLyricsBox = new St.BoxLayout({
-            vertical: true,
-            style: 'spacing: 4px;',
-            x_expand: true,
-        });
-        this._mediaLyricsScroll.set_child(this._mediaLyricsBox);
-        this._mediaLyricsWrap.add_child(this._mediaLyricsScroll);
-        card.add_child(this._mediaLyricsWrap);
-
-        return card;
-    }
-
-    _syncDesktopLyricsVisibility() {
-        if (!this._mediaLyricsWrap)
-            return;
-        const enabled = this._settings?.get_boolean('media-enable-lyrics') ?? true;
-        const show = enabled && this._mediaLyricsOpen && Boolean(this._mediaState?.active);
-        this._mediaLyricsWrap.visible = show;
-        if (this._mediaLyricsBtn) {
-            this._mediaLyricsBtn.style_class = show
-                ? 'nothing-topbar-accent-btn'
-                : 'nothing-topbar-mini-btn';
-        }
-        if (show)
-            this._loadDesktopLyrics();
-    }
-
-    _loadDesktopLyrics() {
-        if (!this._mediaManager || !this._mediaLyricsBox || !this._mediaState)
-            return;
-        const key = this._mediaManager.getTrackKey(this._mediaState);
-        if (!key)
-            return;
-        if (this._mediaLyricsTrackKey === key && this._mediaLyricsData?.status === 'ok') {
-            this._highlightDesktopLyrics(this._mediaState.positionMs || 0);
-            return;
-        }
-        this._mediaLyricsTrackKey = key;
-        this._mediaManager.fetchLyrics(this._mediaState, res => {
-            if (!this._mediaLyricsBox || this._mediaLyricsTrackKey !== key)
-                return;
-            this._mediaLyricsData = res;
-            this._renderDesktopLyrics(res);
-        });
-    }
-
-    _renderDesktopLyrics(res) {
-        if (!this._mediaLyricsBox)
-            return;
-        this._mediaLyricsBox.destroy_all_children();
-        this._mediaLyricRows = [];
-
-        if (!res || res.status === 'loading') {
-            this._mediaLyricsBox.add_child(new St.Label({
-                text: 'Fetching lyrics...',
-                style_class: 'nothing-topbar-muted',
-            }));
-            return;
-        }
-        if (res.status !== 'ok' || !res.lines?.length) {
-            this._mediaLyricsBox.add_child(new St.Label({
-                text: 'No lyrics found for this track',
-                style_class: 'nothing-topbar-muted',
-            }));
-            return;
-        }
-
-        for (const line of res.lines) {
-            const lineBtn = new St.Button({
-                style_class: 'nothing-lyric-line-btn',
-                x_expand: true,
-                x_align: Clutter.ActorAlign.START,
-            });
-            const lbl = new St.Label({
-                text: line.text,
-                style_class: 'nothing-lyric-line',
-            });
-            lbl.clutter_text.set_line_wrap(true);
-            lineBtn.set_child(lbl);
-            if (line.timeMs !== null) {
-                lineBtn.connect('clicked', () => {
-                    this._mediaManager?.seekToMs(line.timeMs);
-                });
-            }
-            this._mediaLyricsBox.add_child(lineBtn);
-            this._mediaLyricRows.push({btn: lineBtn, lbl, timeMs: line.timeMs});
-        }
-        this._highlightDesktopLyrics(this._mediaState?.positionMs || 0);
-    }
-
-    _highlightDesktopLyrics(positionMs) {
-        if (!this._mediaLyricsData?.synced || this._mediaLyricRows.length === 0)
-            return;
-        const activeIdx = findActiveLyricIndex(this._mediaLyricsData.lines, positionMs);
-        this._mediaLyricRows.forEach((row, idx) => {
-            row.lbl.style_class = idx === activeIdx
-                ? 'nothing-lyric-line-active'
-                : idx < activeIdx
-                    ? 'nothing-lyric-line-past'
-                    : 'nothing-lyric-line';
-        });
-        if (activeIdx >= 0 && this._mediaLyricsScroll) {
-            try {
-                const adj = this._mediaLyricsScroll.get_vadjustment?.()
-                    ?? this._mediaLyricsScroll.vadjustment;
-                if (adj) {
-                    const row = this._mediaLyricRows[activeIdx].btn;
-                    const target = Math.max(0, row.y - adj.page_size * 0.35);
-                    adj.set_value(Math.min(adj.upper - adj.page_size, target));
-                }
-            } catch (_e) {
-                // Ignore scroll adjustment errors
-            }
-        }
+        return this._mediaCard.actor;
     }
 
     _startTimers() {
@@ -1880,7 +1593,7 @@ export default class GnomeWidgetsExtension extends Extension {
             if (this._mediaState?.status === 'Playing' && this._mediaManager) {
                 const live = this._mediaManager.getState();
                 this._updateLiveMediaProgress(live);
-                this._topBar?.updateMedia(live);
+                this._topBar?.updateMediaProgress(live);
             }
             return GLib.SOURCE_CONTINUE;
         }));
@@ -2022,14 +1735,16 @@ export default class GnomeWidgetsExtension extends Extension {
         try {
             const rootFile = Gio.File.new_for_path('/');
             const info = rootFile.query_filesystem_info('filesystem::size,filesystem::free', null);
-            const totalBytes = info.get_attribute_uint64('filesystem::size');
-            const freeBytes = info.get_attribute_uint64('filesystem::free');
-            if (totalBytes > 0) {
-                const usedPct = Math.round(((totalBytes - freeBytes) / totalBytes) * 100);
-                diskStr = `${usedPct}%`;
-                if (this._diskVal)
-                    this._diskVal.set_text(diskStr);
-                this._setBarPct(this._diskBarBg, this._diskBarFill, usedPct);
+            if (info.has_attribute('filesystem::size') && info.has_attribute('filesystem::free')) {
+                const totalBytes = info.get_attribute_uint64('filesystem::size');
+                const freeBytes = info.get_attribute_uint64('filesystem::free');
+                if (totalBytes > 0) {
+                    const usedPct = Math.round(((totalBytes - freeBytes) / totalBytes) * 100);
+                    diskStr = `${usedPct}%`;
+                    if (this._diskVal)
+                        this._diskVal.set_text(diskStr);
+                    this._setBarPct(this._diskBarBg, this._diskBarFill, usedPct);
+                }
             }
         } catch (_e) {
             // Ignore filesystem query error
@@ -2253,24 +1968,7 @@ export default class GnomeWidgetsExtension extends Extension {
     _updateLiveMediaProgress(state) {
         if (!state)
             return;
-        const showProg = this._settings?.get_boolean('media-show-progress') ?? true;
-        if (this._mediaProgressWrap)
-            this._mediaProgressWrap.visible = showProg && state.active;
-
-        if (this._mediaProgressFill && this._mediaProgressBg) {
-            const w = this._mediaProgressBg.width || 336;
-            const frac = state.lengthMs > 0 ? Math.max(0, Math.min(1, state.positionMs / state.lengthMs)) : 0;
-            this._mediaProgressFill.width = Math.round(w * frac);
-        }
-        if (this._mediaTimeLabel) {
-            this._mediaTimeLabel.set_text(
-                state.lengthMs > 0
-                    ? `${formatDuration(state.positionMs)} / ${formatDuration(state.lengthMs)}`
-                    : formatDuration(state.positionMs)
-            );
-        }
-        if (this._mediaLyricsOpen)
-            this._highlightDesktopLyrics(state.positionMs || 0);
+        this._mediaCard?.updateProgressOnly(state);
     }
 
     _onMediaStateChanged(state) {
@@ -2279,76 +1977,7 @@ export default class GnomeWidgetsExtension extends Extension {
         this._mediaState = state;
         this._applyWidgetVisibility();
         this._topBar?.updateMedia(state);
-
-        const showArt = this._settings?.get_boolean('media-show-art') ?? true;
-        const showPlat = this._settings?.get_boolean('media-show-platform') ?? true;
-        const usePlatAccent = this._settings?.get_boolean('media-platform-accent') ?? true;
-        const accentColor = usePlatAccent && state.platform?.color ? state.platform.color : null;
-
-        this._mediaTitle.set_text(state.title || 'Nothing Playing');
-        const subtitle = state.album ? `${state.artist} · ${state.album}` : (state.artist || 'No active media player');
-        this._mediaArtist.set_text(subtitle);
-
-        this._playIcon.set_icon_name(
-            state.status === 'Playing'
-                ? 'media-playback-pause-symbolic'
-                : 'media-playback-start-symbolic'
-        );
-
-        if (this._mediaPlatformRow)
-            this._mediaPlatformRow.visible = showPlat;
-        if (this._mediaPlatformIcon && state.platform?.gicon)
-            this._mediaPlatformIcon.gicon = state.platform.gicon;
-        if (this._mediaPlatformLabel && state.platform) {
-            const hint = this._settings?.get_boolean('media-enable-lyrics') ? ' · TAP FOR LYRICS' : '';
-            this._mediaPlatformLabel.set_text(`${state.platform.label.toUpperCase()}${hint}`);
-            this._mediaPlatformLabel.style = accentColor ? `color: ${accentColor};` : '';
-        }
-
-        if (this._mediaArtBin) {
-            this._mediaArtBin.visible = showArt;
-            if (showArt && state.artFileUrl) {
-                this._mediaArtBin.set_child(null);
-                this._mediaArtBin.style = `background-image: url("${state.artFileUrl}"); background-size: cover; background-position: center;`;
-            } else {
-                this._mediaArtBin.style = '';
-                this._mediaArtBin.set_child(new St.Icon({
-                    gicon: state.platform?.gicon || Gio.ThemedIcon.new('audio-x-generic-symbolic'),
-                    icon_size: 24,
-                }));
-            }
-        }
-
-        if (this._mediaPlayBtn)
-            this._mediaPlayBtn.style = accentColor ? `background-color: ${accentColor};` : '';
-        if (this._mediaProgressFill)
-            this._mediaProgressFill.style = accentColor ? `background-color: ${accentColor};` : '';
-
-        if (this._mediaShuffleBtn) {
-            this._mediaShuffleBtn.visible = state.shuffle !== null;
-            this._mediaShuffleBtn.style_class = state.shuffle ? 'nothing-topbar-accent-btn' : 'nothing-topbar-mini-btn';
-        }
-        if (this._mediaLoopBtn) {
-            this._mediaLoopBtn.visible = state.loopStatus !== null;
-            this._mediaLoopBtn.style_class = state.loopStatus && state.loopStatus !== 'None'
-                ? 'nothing-topbar-accent-btn'
-                : 'nothing-topbar-mini-btn';
-        }
-        if (this._mediaRaiseBtn)
-            this._mediaRaiseBtn.visible = Boolean(state.active);
-
-        this._updateLiveMediaProgress(state);
-
-        if (this._mediaLyricsOpen) {
-            if (!state.active) {
-                this._mediaLyricsOpen = false;
-                this._syncDesktopLyricsVisibility();
-            } else {
-                const key = this._mediaManager?.getTrackKey(state) || '';
-                if (key !== this._mediaLyricsTrackKey)
-                    this._loadDesktopLyrics();
-            }
-        }
+        this._mediaCard?.update(state);
     }
 
     _updateMedia() {

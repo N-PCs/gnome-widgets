@@ -9,8 +9,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {findActiveLyricIndex, formatDuration} from './media.js';
 import {THEMES, THEME_CATEGORIES} from './themes.js';
+import {MediaPlayerCard} from './mediaCard.js';
 
 const CLIPBOARD_FILE = GLib.build_filenamev([
     GLib.get_user_config_dir(),
@@ -38,16 +38,16 @@ const FALLBACK_EMOJIS = [
 ];
 
 const EMOJI_CATEGORIES = [
-    {id: 'Recent', label: '🕒', title: 'Recent'},
-    {id: 'Smileys', label: '😀', title: 'Smileys'},
-    {id: 'People', label: '👋', title: 'People'},
-    {id: 'Animals', label: '🐾', title: 'Animals'},
-    {id: 'Food', label: '🍕', title: 'Food'},
-    {id: 'Travel', label: '🚀', title: 'Travel'},
-    {id: 'Activities', label: '⚽', title: 'Activity'},
-    {id: 'Objects', label: '💡', title: 'Objects'},
-    {id: 'Symbols', label: '✨', title: 'Symbols'},
-    {id: 'Flags', label: '🏳️', title: 'Flags'},
+    {id: 'Recent', icon: 'document-open-recent-symbolic', title: 'Recent'},
+    {id: 'Smileys', title: 'Smileys'},
+    {id: 'People', title: 'People'},
+    {id: 'Animals', title: 'Animals'},
+    {id: 'Food', title: 'Food'},
+    {id: 'Travel', title: 'Travel'},
+    {id: 'Activities', title: 'Activity'},
+    {id: 'Objects', title: 'Objects'},
+    {id: 'Symbols', title: 'Symbols'},
+    {id: 'Flags', title: 'Flags'},
 ];
 
 const SKIN_TONES = [
@@ -163,10 +163,7 @@ export class GnomeWidgetsTopBarManager {
 
         this._lastStats = {cpu: '--%', ram: '--%', bat: '--', disk: '--%'};
         this._lastMedia = this._media?.getState() || {active: false, playing: false, status: 'Stopped', title: 'Nothing Playing', artist: ''};
-        this._topbarLyricsOpen = false;
-        this._topbarLyricsData = null;
-        this._topbarLyricsTrackKey = '';
-        this._topbarLyricRows = [];
+        this._mediaPopupCard = null;
         this._dragStageSignalId = 0;
         this._dropMarker = null;
         this._isInternalPlacementUpdate = false;
@@ -250,6 +247,8 @@ export class GnomeWidgetsTopBarManager {
     }
 
     _addClipboardEntry(text) {
+        if (!text || text.length > 32768)
+            text = text.slice(0, 32768);
         const limit = Math.max(5, Math.min(100, this._settings?.get_int('topbar-clipboard-limit') || 50));
         const existingIdx = this._clipboardHistory.findIndex(item => item.text === text);
         let pinned = false;
@@ -296,24 +295,10 @@ export class GnomeWidgetsTopBarManager {
         this._mediaPillIcon = null;
         this._mediaPillLabel = null;
         this._mediaPlayIcon = null;
-        this._mediaPopupArt = null;
-        this._mediaPopupTitle = null;
-        this._mediaPopupArtist = null;
-        this._mediaPopupPlatform = null;
-        this._mediaPopupPlatformIcon = null;
-        this._mediaPopupProgressFill = null;
-        this._mediaPopupProgressTrack = null;
-        this._mediaPopupTime = null;
-        this._mediaPopupPlayIcon = null;
-        this._mediaPopupShuffleBtn = null;
-        this._mediaPopupLoopBtn = null;
-        this._mediaPopupVolLabel = null;
-        this._mediaPopupPlayersRow = null;
-        this._mediaPopupLyricsWrap = null;
-        this._mediaPopupLyricsScroll = null;
-        this._mediaPopupLyricsBox = null;
-        this._mediaPopupLyricsBtn = null;
-        this._topbarLyricRows = [];
+        if (this._mediaPopupCard) {
+            this._mediaPopupCard.destroy();
+            this._mediaPopupCard = null;
+        }
         this._syncHubState = null;
         this._renderClipboardList = null;
         this._renderShellPresets = null;
@@ -1079,8 +1064,8 @@ export class GnomeWidgetsTopBarManager {
 
                 if (meta.type === 'url') {
                     const openBtn = new St.Button({
-                        label: '↗',
                         style_class: 'nothing-topbar-icon-btn',
+                        child: new St.Icon({icon_name: 'send-to-symbolic', icon_size: 13}),
                     });
                     openBtn.connect('clicked', () => {
                         try {
@@ -1094,8 +1079,8 @@ export class GnomeWidgetsTopBarManager {
                 }
 
                 const trimBtn = new St.Button({
-                    label: '✂',
                     style_class: 'nothing-topbar-icon-btn',
+                    child: new St.Icon({icon_name: 'edit-cut-symbolic', icon_size: 13}),
                 });
                 trimBtn.connect('clicked', () => {
                     this._copyToClipboard(entry.text.trim());
@@ -1107,8 +1092,11 @@ export class GnomeWidgetsTopBarManager {
 
                 if (entry.text.length > 62 || entry.text.includes('\n')) {
                     const expBtn = new St.Button({
-                        label: isExpanded ? '▴' : '▾',
                         style_class: 'nothing-topbar-icon-btn',
+                        child: new St.Icon({
+                            icon_name: isExpanded ? 'pan-up-symbolic' : 'pan-down-symbolic',
+                            icon_size: 13,
+                        }),
                     });
                     expBtn.connect('clicked', () => {
                         if (isExpanded)
@@ -1121,8 +1109,11 @@ export class GnomeWidgetsTopBarManager {
                 }
 
                 const pinBtn = new St.Button({
-                    label: entry.pinned ? '★' : '☆',
                     style_class: entry.pinned ? 'nothing-topbar-pin-active' : 'nothing-topbar-icon-btn',
+                    child: new St.Icon({
+                        icon_name: entry.pinned ? 'starred-symbolic' : 'non-starred-symbolic',
+                        icon_size: 13,
+                    }),
                 });
                 pinBtn.connect('clicked', () => {
                     entry.pinned = !entry.pinned;
@@ -1132,8 +1123,8 @@ export class GnomeWidgetsTopBarManager {
                 mainRow.add_child(pinBtn);
 
                 const delBtn = new St.Button({
-                    label: '×',
                     style_class: 'nothing-topbar-icon-btn',
+                    child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 13}),
                 });
                 delBtn.connect('clicked', () => {
                     const idx = this._clipboardHistory.indexOf(entry);
@@ -1366,7 +1357,9 @@ export class GnomeWidgetsTopBarManager {
                     try {
                         const [, stdout, stderr] = p.communicate_utf8_finish(res);
                         const exitCode = p.get_exit_status();
-                        const combined = [stdout, stderr].filter(s => s && s.trim()).join('\n').trim();
+                        let combined = [stdout, stderr].filter(s => s && s.trim()).join('\n').trim();
+                        if (combined.length > 16000)
+                            combined = `${combined.slice(0, 16000)}\n... (output truncated)`;
                         outLabel.set_text(combined || '(no output)');
                         statusLbl.set_text(`Exit ${exitCode}`);
                     } catch (e) {
@@ -1487,10 +1480,17 @@ export class GnomeWidgetsTopBarManager {
             const catRow = new St.BoxLayout({vertical: false, style: 'spacing: 4px;'});
             for (const cat of EMOJI_CATEGORIES.slice(rowIdx, rowIdx + 5)) {
                 const b = new St.Button({
-                    label: `${cat.label} ${cat.title}`,
                     style_class: 'nothing-topbar-mini-btn',
                     x_expand: true,
                 });
+                if (cat.icon) {
+                    const rowInner = new St.BoxLayout({vertical: false, style: 'spacing: 4px;', x_align: Clutter.ActorAlign.CENTER});
+                    rowInner.add_child(new St.Icon({icon_name: cat.icon, icon_size: 12}));
+                    rowInner.add_child(new St.Label({text: cat.title, y_align: Clutter.ActorAlign.CENTER}));
+                    b.set_child(rowInner);
+                } else {
+                    b.set_label(cat.title);
+                }
                 b.connect('clicked', () => {
                     activeCat = cat.id;
                     searchEntry.set_text('');
@@ -1754,330 +1754,18 @@ export class GnomeWidgetsTopBarManager {
         }
         btn.add_child(box);
 
-        // Rich popup card with album art, platform sync, options, and lyrics
+        // Image-2 full-bleed album art card with seek slider, transport, and dynamic lyrics
         const containerItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
-        const root = new St.BoxLayout({
-            vertical: true,
-            style_class: 'nothing-topbar-popup',
-            width: 360,
-            style: 'spacing: 10px;',
+        this._mediaPopupCard = new MediaPlayerCard({
+            settings: this._settings,
+            mediaManager: this._media,
+            embeddedInDesktop: false,
+            onRaise: () => btn.menu.close(),
         });
-
-        // Header: art + metadata + platform badge (tapping opens lyrics)
-        const headerBtn = new St.Button({
-            x_expand: true,
-            style_class: 'nothing-media-header-btn',
-        });
-        const headerRow = new St.BoxLayout({vertical: false, style: 'spacing: 10px;', x_expand: true});
-
-        this._mediaPopupArt = new St.Bin({
-            style_class: 'nothing-media-art-md',
-            width: 56,
-            height: 56,
-            child: new St.Icon({icon_name: 'audio-x-generic-symbolic', icon_size: 24}),
-        });
-
-        const metaCol = new St.BoxLayout({
-            vertical: true,
-            x_expand: true,
-            y_align: Clutter.ActorAlign.CENTER,
-            style: 'spacing: 2px;',
-        });
-        const platRow = new St.BoxLayout({vertical: false, style: 'spacing: 5px;'});
-        this._mediaPopupPlatformIcon = new St.Icon({
-            icon_name: 'audio-x-generic-symbolic',
-            icon_size: 14,
-        });
-        this._mediaPopupPlatform = new St.Label({
-            text: 'MEDIA',
-            style_class: 'nothing-media-platform-lbl',
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        platRow.add_child(this._mediaPopupPlatformIcon);
-        platRow.add_child(this._mediaPopupPlatform);
-
-        this._mediaPopupTitle = new St.Label({
-            text: 'Nothing Playing',
-            style_class: 'nothing-media-title',
-        });
-        this._mediaPopupTitle.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
-        this._mediaPopupArtist = new St.Label({
-            text: 'No active media player',
-            style_class: 'nothing-media-artist',
-        });
-        this._mediaPopupArtist.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
-
-        metaCol.add_child(platRow);
-        metaCol.add_child(this._mediaPopupTitle);
-        metaCol.add_child(this._mediaPopupArtist);
-
-        headerRow.add_child(this._mediaPopupArt);
-        headerRow.add_child(metaCol);
-        headerBtn.set_child(headerRow);
-        headerBtn.connect('clicked', () => {
-            if (!this._settings?.get_boolean('media-enable-lyrics'))
-                return;
-            this._topbarLyricsOpen = !this._topbarLyricsOpen;
-            this._syncTopbarLyricsVisibility();
-        });
-        root.add_child(headerBtn);
-
-        // Progress bar + timestamps
-        const progTrack = new St.Button({
-            style_class: 'nothing-media-progress-track',
-            x_expand: true,
-        });
-        const progTrackInner = new St.Widget({
-            style_class: 'nothing-media-progress-bg',
-            height: 5,
-            x_expand: true,
-        });
-        this._mediaPopupProgressFill = new St.Widget({
-            style_class: 'nothing-media-progress-fill',
-            height: 5,
-            width: 0,
-        });
-        progTrackInner.add_child(this._mediaPopupProgressFill);
-        progTrack.set_child(progTrackInner);
-        this._mediaPopupProgressTrack = progTrackInner;
-        progTrack.connect('clicked', () => {
-            // Seek forward 15s on click if clickable without coordinate lookup, or toggle lyrics
-            if (this._lastMedia?.canSeek && this._lastMedia.lengthMs > 0) {
-                const [, px] = global.get_pointer();
-                const [ax] = progTrackInner.get_transformed_position();
-                const w = progTrackInner.width || 1;
-                const frac = Math.max(0, Math.min(1, (px - ax) / w));
-                this._media?.seekToMs(frac * this._lastMedia.lengthMs);
-            }
-        });
-
-        this._mediaPopupTime = new St.Label({
-            text: '0:00 / 0:00',
-            style_class: 'nothing-topbar-muted',
-            x_align: Clutter.ActorAlign.END,
-        });
-        root.add_child(progTrack);
-        root.add_child(this._mediaPopupTime);
-
-        // Controls row: Shuffle, Prev, Play, Next, Loop
-        const ctrlRow = new St.BoxLayout({
-            vertical: false,
-            style: 'spacing: 8px;',
-            x_align: Clutter.ActorAlign.CENTER,
-        });
-        this._mediaPopupShuffleBtn = new St.Button({
-            style_class: 'nothing-topbar-mini-btn',
-            child: new St.Icon({icon_name: 'media-playlist-shuffle-symbolic', icon_size: 14}),
-        });
-        this._mediaPopupShuffleBtn.connect('clicked', () => this._media?.toggleShuffle());
-
-        const popPrev = new St.Button({
-            style_class: 'nothing-media-btn',
-            child: new St.Icon({icon_name: 'media-skip-backward-symbolic', icon_size: 15}),
-        });
-        popPrev.connect('clicked', () => this._media?.callMethod('Previous'));
-
-        this._mediaPopupPlayIcon = new St.Icon({icon_name: 'media-playback-start-symbolic', icon_size: 17});
-        const popPlay = new St.Button({
-            style_class: 'nothing-media-btn-play',
-            child: this._mediaPopupPlayIcon,
-        });
-        popPlay.connect('clicked', () => this._media?.callMethod('PlayPause'));
-
-        const popNext = new St.Button({
-            style_class: 'nothing-media-btn',
-            child: new St.Icon({icon_name: 'media-skip-forward-symbolic', icon_size: 15}),
-        });
-        popNext.connect('clicked', () => this._media?.callMethod('Next'));
-
-        this._mediaPopupLoopBtn = new St.Button({
-            style_class: 'nothing-topbar-mini-btn',
-            child: new St.Icon({icon_name: 'media-playlist-repeat-symbolic', icon_size: 14}),
-        });
-        this._mediaPopupLoopBtn.connect('clicked', () => this._media?.cycleLoopStatus());
-
-        ctrlRow.add_child(this._mediaPopupShuffleBtn);
-        ctrlRow.add_child(popPrev);
-        ctrlRow.add_child(popPlay);
-        ctrlRow.add_child(popNext);
-        ctrlRow.add_child(this._mediaPopupLoopBtn);
-        root.add_child(ctrlRow);
-
-        // Extra actions row: Volume, Open App, Lyrics toggle
-        const extraRow = new St.BoxLayout({vertical: false, style: 'spacing: 6px;'});
-        const volDownBtn = new St.Button({label: '🔉−', style_class: 'nothing-topbar-mini-btn'});
-        volDownBtn.connect('clicked', () => this._media?.adjustVolume(-0.1));
-        this._mediaPopupVolLabel = new St.Label({
-            text: '--%',
-            y_align: Clutter.ActorAlign.CENTER,
-            style_class: 'nothing-topbar-muted',
-        });
-        const volUpBtn = new St.Button({label: '🔊+', style_class: 'nothing-topbar-mini-btn'});
-        volUpBtn.connect('clicked', () => this._media?.adjustVolume(0.1));
-
-        const raiseBtn = new St.Button({
-            label: 'Open App',
-            style_class: 'nothing-topbar-mini-btn',
-            x_expand: true,
-        });
-        raiseBtn.connect('clicked', () => {
-            this._media?.raisePlayer();
-            btn.menu.close();
-        });
-
-        this._mediaPopupLyricsBtn = new St.Button({
-            label: 'Lyrics',
-            style_class: 'nothing-topbar-mini-btn',
-        });
-        this._mediaPopupLyricsBtn.connect('clicked', () => {
-            this._topbarLyricsOpen = !this._topbarLyricsOpen;
-            this._syncTopbarLyricsVisibility();
-        });
-
-        extraRow.add_child(volDownBtn);
-        extraRow.add_child(this._mediaPopupVolLabel);
-        extraRow.add_child(volUpBtn);
-        extraRow.add_child(raiseBtn);
-        extraRow.add_child(this._mediaPopupLyricsBtn);
-        root.add_child(extraRow);
-
-        // Multi-player switcher row
-        this._mediaPopupPlayersRow = new St.BoxLayout({
-            vertical: false,
-            style: 'spacing: 4px;',
-            visible: false,
-        });
-        root.add_child(this._mediaPopupPlayersRow);
-
-        // Expandable Synced Lyrics container
-        this._mediaPopupLyricsWrap = new St.BoxLayout({
-            vertical: true,
-            style_class: 'nothing-lyrics-panel',
-            visible: false,
-        });
-        this._mediaPopupLyricsScroll = new St.ScrollView({
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.AUTOMATIC,
-            style: 'max-height: 190px;',
-        });
-        this._mediaPopupLyricsBox = new St.BoxLayout({
-            vertical: true,
-            style: 'spacing: 4px;',
-            x_expand: true,
-        });
-        this._mediaPopupLyricsScroll.set_child(this._mediaPopupLyricsBox);
-        this._mediaPopupLyricsWrap.add_child(this._mediaPopupLyricsScroll);
-        root.add_child(this._mediaPopupLyricsWrap);
-
-        containerItem.add_child(root);
+        containerItem.add_child(this._mediaPopupCard.actor);
         btn.menu.addMenuItem(containerItem);
 
         return btn;
-    }
-
-    _syncTopbarLyricsVisibility() {
-        if (!this._mediaPopupLyricsWrap)
-            return;
-        const enabled = this._settings?.get_boolean('media-enable-lyrics') ?? true;
-        const show = enabled && this._topbarLyricsOpen && Boolean(this._lastMedia?.active);
-        this._mediaPopupLyricsWrap.visible = show;
-        if (this._mediaPopupLyricsBtn) {
-            this._mediaPopupLyricsBtn.style_class = show
-                ? 'nothing-topbar-accent-btn'
-                : 'nothing-topbar-mini-btn';
-        }
-        if (show)
-            this._loadTopbarLyrics();
-    }
-
-    _loadTopbarLyrics() {
-        if (!this._media || !this._mediaPopupLyricsBox)
-            return;
-        const state = this._lastMedia;
-        const key = this._media.getTrackKey(state);
-        if (!key)
-            return;
-        if (this._topbarLyricsTrackKey === key && this._topbarLyricsData?.status === 'ok') {
-            this._highlightTopbarLyrics(state.positionMs || 0);
-            return;
-        }
-        this._topbarLyricsTrackKey = key;
-        this._media.fetchLyrics(state, res => {
-            if (!this._mediaPopupLyricsBox || this._topbarLyricsTrackKey !== key)
-                return;
-            this._topbarLyricsData = res;
-            this._renderTopbarLyrics(res);
-        });
-    }
-
-    _renderTopbarLyrics(res) {
-        if (!this._mediaPopupLyricsBox)
-            return;
-        this._mediaPopupLyricsBox.destroy_all_children();
-        this._topbarLyricRows = [];
-
-        if (!res || res.status === 'loading') {
-            this._mediaPopupLyricsBox.add_child(new St.Label({
-                text: 'Fetching lyrics...',
-                style_class: 'nothing-topbar-muted',
-            }));
-            return;
-        }
-        if (res.status !== 'ok' || !res.lines?.length) {
-            this._mediaPopupLyricsBox.add_child(new St.Label({
-                text: 'Lyrics not available for this track',
-                style_class: 'nothing-topbar-muted',
-            }));
-            return;
-        }
-
-        for (const line of res.lines) {
-            const lineBtn = new St.Button({
-                style_class: 'nothing-lyric-line-btn',
-                x_expand: true,
-                x_align: Clutter.ActorAlign.START,
-            });
-            const lbl = new St.Label({
-                text: line.text,
-                style_class: 'nothing-lyric-line',
-            });
-            lbl.clutter_text.set_line_wrap(true);
-            lineBtn.set_child(lbl);
-            if (line.timeMs !== null) {
-                lineBtn.connect('clicked', () => {
-                    this._media?.seekToMs(line.timeMs);
-                });
-            }
-            this._mediaPopupLyricsBox.add_child(lineBtn);
-            this._topbarLyricRows.push({btn: lineBtn, lbl, timeMs: line.timeMs});
-        }
-        this._highlightTopbarLyrics(this._lastMedia?.positionMs || 0);
-    }
-
-    _highlightTopbarLyrics(positionMs) {
-        if (!this._topbarLyricsData?.synced || this._topbarLyricRows.length === 0)
-            return;
-        const activeIdx = findActiveLyricIndex(this._topbarLyricsData.lines, positionMs);
-        this._topbarLyricRows.forEach((row, idx) => {
-            row.lbl.style_class = idx === activeIdx
-                ? 'nothing-lyric-line-active'
-                : idx < activeIdx
-                    ? 'nothing-lyric-line-past'
-                    : 'nothing-lyric-line';
-        });
-        if (activeIdx >= 0 && this._mediaPopupLyricsScroll) {
-            try {
-                const adj = this._mediaPopupLyricsScroll.get_vadjustment?.()
-                    ?? this._mediaPopupLyricsScroll.vadjustment;
-                if (adj) {
-                    const row = this._topbarLyricRows[activeIdx].btn;
-                    const target = Math.max(0, row.y - adj.page_size * 0.35);
-                    adj.set_value(Math.min(adj.upper - adj.page_size, target));
-                }
-            } catch (_e) {
-                // Ignore scroll adjustment errors
-            }
-        }
     }
 
     updateStats(stats) {
@@ -2098,6 +1786,13 @@ export class GnomeWidgetsTopBarManager {
             this._sysPopupBat.label.set_text(`Battery: ${stats.bat}`);
         if (this._sysPopupDisk && stats.disk)
             this._sysPopupDisk.label.set_text(`Disk (/): ${stats.disk}`);
+    }
+
+    updateMediaProgress(media) {
+        if (!media)
+            return;
+        this._lastMedia = media;
+        this._mediaPopupCard?.updateProgressOnly(media);
     }
 
     updateMedia(media) {
@@ -2128,95 +1823,8 @@ export class GnomeWidgetsTopBarManager {
             : 'media-playback-start-symbolic';
         if (this._mediaPlayIcon)
             this._mediaPlayIcon.set_icon_name(playIconName);
-        if (this._mediaPopupPlayIcon)
-            this._mediaPopupPlayIcon.set_icon_name(playIconName);
 
-        if (this._mediaPopupTitle)
-            this._mediaPopupTitle.label?.set_text?.(media.title) ?? this._mediaPopupTitle.set_text(media.title || 'Nothing Playing');
-        if (this._mediaPopupArtist) {
-            const subtitle = media.album ? `${media.artist} · ${media.album}` : (media.artist || 'No active media player');
-            this._mediaPopupArtist.set_text(subtitle);
-        }
-
-        if (this._mediaPopupPlatform && media.platform) {
-            this._mediaPopupPlatform.set_text(`${media.platform.label.toUpperCase()} · TAP FOR LYRICS`);
-            this._mediaPopupPlatform.style = `color: ${media.platform.color};`;
-        }
-        if (this._mediaPopupPlatformIcon && media.platform?.gicon)
-            this._mediaPopupPlatformIcon.gicon = media.platform.gicon;
-
-        if (this._mediaPopupArt) {
-            if (media.artFileUrl) {
-                this._mediaPopupArt.set_child(null);
-                this._mediaPopupArt.style = `background-image: url("${media.artFileUrl}"); background-size: cover; background-position: center;`;
-            } else {
-                this._mediaPopupArt.style = '';
-                this._mediaPopupArt.set_child(new St.Icon({
-                    gicon: media.platform?.gicon || Gio.ThemedIcon.new('audio-x-generic-symbolic'),
-                    icon_size: 26,
-                }));
-            }
-        }
-
-        if (this._mediaPopupProgressFill && this._mediaPopupProgressTrack) {
-            const trackW = this._mediaPopupProgressTrack.width || 320;
-            const frac = media.lengthMs > 0 ? Math.max(0, Math.min(1, media.positionMs / media.lengthMs)) : 0;
-            this._mediaPopupProgressFill.width = Math.round(trackW * frac);
-            if (media.platform?.color)
-                this._mediaPopupProgressFill.style = `background-color: ${media.platform.color};`;
-        }
-        if (this._mediaPopupTime) {
-            this._mediaPopupTime.set_text(
-                media.lengthMs > 0
-                    ? `${formatDuration(media.positionMs)} / ${formatDuration(media.lengthMs)}`
-                    : formatDuration(media.positionMs)
-            );
-        }
-
-        if (this._mediaPopupShuffleBtn) {
-            this._mediaPopupShuffleBtn.visible = media.shuffle !== null;
-            this._mediaPopupShuffleBtn.style_class = media.shuffle
-                ? 'nothing-topbar-accent-btn'
-                : 'nothing-topbar-mini-btn';
-        }
-        if (this._mediaPopupLoopBtn) {
-            this._mediaPopupLoopBtn.visible = media.loopStatus !== null;
-            this._mediaPopupLoopBtn.style_class = media.loopStatus && media.loopStatus !== 'None'
-                ? 'nothing-topbar-accent-btn'
-                : 'nothing-topbar-mini-btn';
-        }
-        if (this._mediaPopupVolLabel) {
-            this._mediaPopupVolLabel.set_text(
-                media.volume !== null ? `${Math.round(media.volume * 100)}%` : '--%'
-            );
-        }
-
-        if (this._mediaPopupPlayersRow) {
-            this._mediaPopupPlayersRow.destroy_all_children();
-            const players = media.players || [];
-            if (players.length > 1) {
-                this._mediaPopupPlayersRow.visible = true;
-                for (const p of players.slice(0, 4)) {
-                    const isCur = p.busName === media.busName;
-                    const pBtn = new St.Button({
-                        label: p.label,
-                        style_class: isCur ? 'nothing-topbar-accent-btn' : 'nothing-topbar-mini-btn',
-                    });
-                    pBtn.connect('clicked', () => this._media?.selectPlayer(p.busName));
-                    this._mediaPopupPlayersRow.add_child(pBtn);
-                }
-            } else {
-                this._mediaPopupPlayersRow.visible = false;
-            }
-        }
-
-        if (this._topbarLyricsOpen) {
-            const key = this._media?.getTrackKey(media) || '';
-            if (key !== this._topbarLyricsTrackKey)
-                this._loadTopbarLyrics();
-            else
-                this._highlightTopbarLyrics(media.positionMs || 0);
-        }
+        this._mediaPopupCard?.update(media);
     }
 
     destroy() {

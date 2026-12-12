@@ -707,29 +707,34 @@ export class MediaSyncManager {
         this.setPlayerProperty('Volume', new GLib.Variant('d', next), s.busName);
     }
 
+    seekByMs(deltaMs) {
+        const cur = this.getState();
+        if (!cur.active)
+            return;
+        const maxMs = cur.lengthMs > 0 ? cur.lengthMs : Number.MAX_SAFE_INTEGER;
+        const target = Math.max(0, Math.min(maxMs, (cur.positionMs || 0) + deltaMs));
+        this.seekToMs(target);
+    }
+
     seekToMs(targetMs) {
-        const s = this._activeState;
+        const s = this.getState();
         if (!s.busName || !s.canSeek)
             return;
-        const targetUs = Math.max(0, Math.round(targetMs * 1000));
-        if (s.trackId) {
-            Gio.DBus.session.call(
-                s.busName,
-                '/org/mpris/MediaPlayer2',
-                'org.mpris.MediaPlayer2.Player',
-                'SetPosition',
-                new GLib.Variant('(ox)', [s.trackId, targetUs]),
-                null,
-                Gio.DBusCallFlags.NONE,
-                -1,
-                this._cancellable,
-                () => {
-                    if (!this._cancellable?.is_cancelled())
-                        this.poll();
-                }
-            );
-        } else {
-            const offsetUs = targetUs - Math.round((s.positionMs || 0) * 1000);
+        const clampedMs = s.lengthMs > 0
+            ? Math.max(0, Math.min(s.lengthMs, Math.round(targetMs)))
+            : Math.max(0, Math.round(targetMs));
+        const targetUs = clampedMs * 1000;
+        const offsetUs = targetUs - Math.round((s.positionMs || 0) * 1000);
+
+        // Optimistic immediate UI update so scrubber & timer respond without waiting for D-Bus poll
+        this._activeState = {
+            ...this._activeState,
+            positionMs: clampedMs,
+            positionUpdatedAt: Date.now(),
+        };
+        this._notify();
+
+        const doRelativeSeek = () => {
             Gio.DBus.session.call(
                 s.busName,
                 '/org/mpris/MediaPlayer2',
@@ -745,6 +750,31 @@ export class MediaSyncManager {
                         this.poll();
                 }
             );
+        };
+
+        if (s.trackId && s.trackId.startsWith('/')) {
+            Gio.DBus.session.call(
+                s.busName,
+                '/org/mpris/MediaPlayer2',
+                'org.mpris.MediaPlayer2.Player',
+                'SetPosition',
+                new GLib.Variant('(ox)', [s.trackId, targetUs]),
+                null,
+                Gio.DBusCallFlags.NONE,
+                -1,
+                this._cancellable,
+                (conn, res) => {
+                    try {
+                        conn.call_finish(res);
+                        if (!this._cancellable?.is_cancelled())
+                            this.poll();
+                    } catch (_e) {
+                        doRelativeSeek();
+                    }
+                }
+            );
+        } else {
+            doRelativeSeek();
         }
     }
 
