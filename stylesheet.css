@@ -787,3 +787,167 @@
 .nothing-topbar-emoji-btn:hover {
   background-color: rgba(215, 25, 33, 0.28);
 }
+
+
+/* Digital Date Subtitle & Weather Details */
+.nothing-digital-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9e9e9e;
+  margin-top: 2px;
+}
+
+.nothing-weather-details {
+  font-size: 11px;
+  color: #a8a8a8;
+}
+
+.flavour-nothing-light .nothing-digital-date,
+.flavour-macos-light .nothing-digital-date,
+.flavour-material-light .nothing-digital-date,
+.flavour-nothing-light .nothing-weather-details,
+.flavour-macos-light .nothing-weather-details,
+.flavour-material-light .nothing-weather-details {
+  color: #55555d;
+}
+
+/* System Mini Progress Bars */
+.nothing-sys-bar-bg {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.nothing-sys-bar-fill {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+}
+
+.nothing-sys-bar-fill-accent {
+  background-color: #d71921;
+  border-radius: 999px;
+}
+
+.flavour-nothing-light .nothing-sys-bar-bg,
+.flavour-macos-light .nothing-sys-bar-bg,
+.flavour-material-light .nothing-sys-bar-bg {
+  background-color: rgba(0, 0, 0, 0.10);
+}
+
+.flavour-nothing-light .nothing-sys-bar-fill,
+.flavour-macos-light .nothing-sys-bar-fill,
+.flavour-material-light .nothing-sys-bar-fill {
+  background-color: rgba(28, 27, 31, 0.72);
+}
+
+/* Enhanced Media Player, Album Art, Platform Sync & Lyrics */
+.nothing-media-header-btn {
+  border-radius: 14px;
+  padding: 4px;
+}
+
+.nothing-media-header-btn:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.nothing-media-art-md {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+}
+
+.nothing-media-platform-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #d71921;
+}
+
+.nothing-media-progress-track {
+  padding: 4px 0;
+}
+
+.nothing-media-progress-bg {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.nothing-media-progress-fill {
+  background-color: #d71921;
+  border-radius: 999px;
+}
+
+.nothing-lyrics-panel {
+  background-color: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.nothing-lyric-line-btn {
+  border-radius: 8px;
+  padding: 3px 6px;
+}
+
+.nothing-lyric-line-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nothing-lyric-line {
+  font-size: 12px;
+  color: rgba(245, 245, 245, 0.72);
+}
+
+.nothing-lyric-line-past {
+  font-size: 12px;
+  color: rgba(245, 245, 245, 0.40);
+}
+
+.nothing-lyric-line-active {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.flavour-nothing-light .nothing-lyrics-panel,
+.flavour-macos-light .nothing-lyrics-panel,
+.flavour-material-light .nothing-lyrics-panel {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.10);
+}
+
+.flavour-nothing-light .nothing-lyric-line,
+.flavour-macos-light .nothing-lyric-line,
+.flavour-material-light .nothing-lyric-line {
+  color: rgba(28, 27, 31, 0.72);
+}
+
+.flavour-nothing-light .nothing-lyric-line-active,
+.flavour-macos-light .nothing-lyric-line-active,
+.flavour-material-light .nothing-lyric-line-active {
+  color: #1c1b1f;
+}
+
+/* Clipboard Type Badges & Color Swatches */
+.nothing-clip-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  margin-left: 4px;
+}
+
+.nothing-clip-badge {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #d0d0d0;
+}
+
+/* Top Bar Drag-and-Drop Marker */
+.nothing-topbar-drop-marker {
+  background-color: #d71921;
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(215, 25, 33, 0.85);
+}

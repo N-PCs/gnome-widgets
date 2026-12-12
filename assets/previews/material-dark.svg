@@ -6,17 +6,21 @@
     </linearGradient>
   </defs>
   <rect width="260" height="148" rx="12" fill="url(#bg)"/>
+  <!-- Material You Scalloped/Pill Clock -->
   <circle cx="46" cy="46" r="30" fill="#2b2930" stroke="#d0bcff" stroke-opacity="0.28" stroke-width="1.5"/>
   <line x1="46" y1="46" x2="36" y2="33" stroke="#eaddff" stroke-width="3.2" stroke-linecap="round"/>
   <line x1="46" y1="46" x2="60" y2="41" stroke="#d0bcff" stroke-width="2.4" stroke-linecap="round"/>
   <circle cx="46" cy="46" r="3.2" fill="#d0bcff"/>
+  <!-- Pill Clock -->
   <rect x="14" y="84" width="66" height="24" rx="12" fill="#4f378b"/>
   <text x="47" y="100" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#eaddff">10:09</text>
+  <!-- Weather -->
   <rect x="88" y="16" width="156" height="58" rx="20" fill="#2b2930" stroke="#d0bcff" stroke-opacity="0.22" stroke-width="1.2"/>
   <text x="102" y="46" font-family="sans-serif" font-size="21" font-weight="700" fill="#eaddff">24°</text>
   <text x="144" y="38" font-family="sans-serif" font-size="9" font-weight="700" fill="#e6e1e5">Pixel Weather</text>
   <text x="144" y="50" font-family="sans-serif" font-size="8" fill="#cac4d0">Material You Dark</text>
   <circle cx="224" cy="36" r="7" fill="#d0bcff"/>
+  <!-- Date + Media -->
   <rect x="88" y="82" width="54" height="50" rx="20" fill="#2b2930" stroke="#d0bcff" stroke-opacity="0.22" stroke-width="1.2"/>
   <text x="99" y="96" font-family="sans-serif" font-size="7.5" font-weight="700" fill="#d0bcff">SAT</text>
   <text x="115" y="120" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="700" fill="#e6e1e5">12</text>

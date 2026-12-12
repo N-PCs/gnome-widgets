@@ -9,6 +9,30 @@
       <default>'rounded'</default>
       <summary>Widget visual style</summary>
     </key>
+    <key name="widget-opacity" type="d">
+      <default>0.93</default>
+      <summary>Background opacity multiplier for desktop widget cards</summary>
+    </key>
+    <key name="widget-corner-radius" type="i">
+      <default>0</default>
+      <summary>Custom corner radius in pixels (0 uses theme default)</summary>
+    </key>
+    <key name="custom-accent-enabled" type="b">
+      <default>false</default>
+      <summary>Override theme accent color with a custom color</summary>
+    </key>
+    <key name="custom-accent-color" type="s">
+      <default>'#d71921'</default>
+      <summary>Custom accent hex color</summary>
+    </key>
+    <key name="show-widget-borders" type="b">
+      <default>true</default>
+      <summary>Show subtle borders around desktop widget cards</summary>
+    </key>
+    <key name="show-widget-shadows" type="b">
+      <default>true</default>
+      <summary>Show drop shadows behind desktop widget cards</summary>
+    </key>
     <key name="lock-positions" type="b">
       <default>false</default>
       <summary>Lock widget positions and sizes</summary>
@@ -64,6 +88,9 @@
     <key name="digital-show-seconds" type="b">
       <default>false</default>
     </key>
+    <key name="digital-show-date" type="b">
+      <default>false</default>
+    </key>
 
     <key name="show-date" type="b">
       <default>true</default>
@@ -84,6 +111,12 @@
     <key name="weather-show-forecast" type="b">
       <default>true</default>
     </key>
+    <key name="weather-show-details" type="b">
+      <default>true</default>
+    </key>
+    <key name="weather-interval" type="i">
+      <default>30</default>
+    </key>
     <key name="weather-refresh-nonce" type="i">
       <default>0</default>
     </key>
@@ -100,6 +133,12 @@
     <key name="system-show-ram" type="b">
       <default>true</default>
     </key>
+    <key name="system-show-disk" type="b">
+      <default>false</default>
+    </key>
+    <key name="system-show-bars" type="b">
+      <default>true</default>
+    </key>
     <key name="system-interval" type="i">
       <default>3</default>
     </key>
@@ -108,7 +147,33 @@
       <default>true</default>
     </key>
     <key name="media-hide-idle" type="b">
-      <default>false</default>
+      <default>true</default>
+    </key>
+    <key name="media-visibility-mode" type="s">
+      <default>'playing'</default>
+      <summary>When to display the desktop media widget: playing, active, always</summary>
+    </key>
+    <key name="topbar-media-visibility-mode" type="s">
+      <default>'playing'</default>
+      <summary>When to display the top bar media pill: playing, active, always</summary>
+    </key>
+    <key name="media-show-art" type="b">
+      <default>true</default>
+    </key>
+    <key name="media-show-progress" type="b">
+      <default>true</default>
+    </key>
+    <key name="media-show-platform" type="b">
+      <default>true</default>
+    </key>
+    <key name="media-platform-accent" type="b">
+      <default>true</default>
+    </key>
+    <key name="media-enable-lyrics" type="b">
+      <default>true</default>
+    </key>
+    <key name="media-preferred-player" type="s">
+      <default>''</default>
     </key>
 
     <key name="show-todo" type="b">
@@ -135,16 +200,36 @@
       <summary>Show Clipboard Manager in top bar</summary>
     </key>
     <key name="topbar-clipboard-limit" type="i">
-      <default>25</default>
+      <default>50</default>
       <summary>Maximum clipboard history entries</summary>
+    </key>
+    <key name="topbar-clipboard-show-meta" type="b">
+      <default>true</default>
+      <summary>Show timestamps, type badges, and character counts in clipboard history</summary>
+    </key>
+    <key name="topbar-clipboard-auto-close" type="b">
+      <default>true</default>
+      <summary>Close clipboard popup automatically after copying an entry</summary>
     </key>
     <key name="topbar-show-shell" type="b">
       <default>true</default>
       <summary>Show Quick Shell command runner in top bar</summary>
     </key>
+    <key name="topbar-shell-timeout" type="i">
+      <default>15</default>
+      <summary>Command execution timeout in seconds</summary>
+    </key>
     <key name="topbar-show-emoji" type="b">
       <default>true</default>
       <summary>Show Emoji &amp; Symbol picker in top bar</summary>
+    </key>
+    <key name="topbar-emoji-skin-tone" type="s">
+      <default>''</default>
+      <summary>Preferred skin tone modifier index (empty, 1..5)</summary>
+    </key>
+    <key name="topbar-emoji-keep-open" type="b">
+      <default>false</default>
+      <summary>Keep emoji picker open when clicking emojis for multi-pick</summary>
     </key>
     <key name="topbar-show-sys" type="b">
       <default>true</default>
@@ -154,9 +239,25 @@
       <default>true</default>
       <summary>Show compact media player in top bar</summary>
     </key>
+    <key name="topbar-compact-mode" type="b">
+      <default>false</default>
+      <summary>Use compact icon-first mode for top bar indicators</summary>
+    </key>
     <key name="topbar-position" type="s">
       <default>'right'</default>
       <summary>Top bar placement box (left, center, right)</summary>
+    </key>
+    <key name="topbar-order" type="s">
+      <default>'["hub","shell","clipboard","emoji","sys","media"]'</default>
+      <summary>Visual left-to-right order of top bar modules</summary>
+    </key>
+    <key name="topbar-custom-placements" type="s">
+      <default>'{}'</default>
+      <summary>Per-module custom panel box and index placements from dragging</summary>
+    </key>
+    <key name="topbar-lock-drag" type="b">
+      <default>false</default>
+      <summary>Prevent dragging top bar icons to reposition or reorder them</summary>
     </key>
     <key name="topbar-shell-commands" type="s">
       <default>'[{"label":"Terminal","cmd":"(gnome-terminal || kgx || kitty || alacritty) &gt;/dev/null 2&gt;&amp;1 &amp;"},{"label":"System Info","cmd":"uname -a &amp;&amp; uptime -p"},{"label":"Disk Usage","cmd":"df -h / /home"},{"label":"Local IP","cmd":"hostname -I"}]'</default>

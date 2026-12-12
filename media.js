@@ -1,0 +1,896 @@
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
+import Soup from 'gi://Soup?version=3.0';
+
+const ART_CACHE_DIR = GLib.build_filenamev([
+    GLib.get_user_cache_dir(),
+    'gnome-widgets',
+    'art',
+]);
+
+const PLATFORM_RULES = [
+    {
+        id: 'spotify',
+        match: ['spotify'],
+        urlMatch: ['open.spotify.com'],
+        label: 'Spotify',
+        color: '#1DB954',
+        desktopIds: ['spotify.desktop', 'com.spotify.Client.desktop', 'spotify-launcher.desktop'],
+        iconNames: ['spotify-client', 'spotify', 'audio-x-generic-symbolic'],
+    },
+    {
+        id: 'ytmusic',
+        match: ['youtube music', 'ytmdesktop', 'pear-desktop'],
+        urlMatch: ['music.youtube.com'],
+        label: 'YouTube Music',
+        color: '#FF0033',
+        desktopIds: ['youtube-music.desktop', 'com.github.th_ch.youtube_music.desktop'],
+        iconNames: ['youtube-music', 'multimedia-player-symbolic', 'audio-x-generic-symbolic'],
+    },
+    {
+        id: 'youtube',
+        match: ['youtube'],
+        urlMatch: ['youtube.com', 'youtu.be'],
+        label: 'YouTube',
+        color: '#FF0000',
+        desktopIds: [],
+        iconNames: ['video-x-generic-symbolic', 'multimedia-player-symbolic'],
+    },
+    {
+        id: 'soundcloud',
+        match: ['soundcloud'],
+        urlMatch: ['soundcloud.com'],
+        label: 'SoundCloud',
+        color: '#FF5500',
+        desktopIds: [],
+        iconNames: ['audio-x-generic-symbolic'],
+    },
+    {
+        id: 'applemusic',
+        match: ['apple music', 'cider'],
+        urlMatch: ['music.apple.com'],
+        label: 'Apple Music',
+        color: '#FA243C',
+        desktopIds: ['sh.cider.Cider.desktop', 'cider.desktop'],
+        iconNames: ['audio-x-generic-symbolic'],
+    },
+    {
+        id: 'vlc',
+        match: ['vlc'],
+        urlMatch: [],
+        label: 'VLC',
+        color: '#FF8800',
+        desktopIds: ['vlc.desktop', 'org.videolan.VLC.desktop'],
+        iconNames: ['vlc', 'multimedia-player-symbolic'],
+    },
+    {
+        id: 'mpv',
+        match: ['mpv', 'haruna', 'celluloid'],
+        urlMatch: [],
+        label: 'mpv',
+        color: '#9B6BFF',
+        desktopIds: ['mpv.desktop', 'io.github.celluloid_player.Celluloid.desktop', 'org.kde.haruna.desktop'],
+        iconNames: ['mpv', 'multimedia-video-player-symbolic'],
+    },
+    {
+        id: 'firefox',
+        match: ['firefox', 'librewolf', 'zen'],
+        urlMatch: [],
+        label: 'Firefox',
+        color: '#FF7139',
+        desktopIds: ['firefox.desktop', 'org.mozilla.firefox.desktop', 'io.gitlab.librewolf-community.desktop'],
+        iconNames: ['firefox', 'web-browser-symbolic'],
+    },
+    {
+        id: 'chrome',
+        match: ['chromium', 'chrome', 'brave', 'edge', 'vivaldi'],
+        urlMatch: [],
+        label: 'Browser',
+        color: '#4285F4',
+        desktopIds: ['google-chrome.desktop', 'chromium-browser.desktop', 'brave-browser.desktop'],
+        iconNames: ['google-chrome', 'chromium', 'web-browser-symbolic'],
+    },
+    {
+        id: 'rhythmbox',
+        match: ['rhythmbox', 'amberol', 'lollypop', 'elisa', 'gapless'],
+        urlMatch: [],
+        label: 'Music',
+        color: '#E95420',
+        desktopIds: ['org.gnome.Rhythmbox3.desktop', 'io.bassi.Amberol.desktop', 'org.gnome.Lollypop.desktop'],
+        iconNames: ['org.gnome.Rhythmbox3', 'io.bassi.Amberol', 'audio-x-generic-symbolic'],
+    },
+];
+
+export function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0)
+        return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+export function parseLrcLyrics(lrcText) {
+    if (!lrcText || typeof lrcText !== 'string')
+        return [];
+    const lines = [];
+    const tagRe = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+    for (const rawLine of lrcText.split(/\r?\n/)) {
+        const timestamps = [];
+        let m;
+        tagRe.lastIndex = 0;
+        while ((m = tagRe.exec(rawLine)) !== null) {
+            const min = Number(m[1]) || 0;
+            const sec = Number(m[2]) || 0;
+            const fracStr = m[3] || '0';
+            const fracMs = fracStr.length === 3
+                ? Number(fracStr)
+                : fracStr.length === 2
+                    ? Number(fracStr) * 10
+                    : Number(fracStr) * 100;
+            timestamps.push(min * 60000 + sec * 1000 + fracMs);
+        }
+        const text = rawLine.replace(tagRe, '').trim();
+        if (timestamps.length > 0) {
+            for (const timeMs of timestamps) {
+                lines.push({
+                    timeMs,
+                    text: text || '♪',
+                });
+            }
+        }
+    }
+    lines.sort((a, b) => a.timeMs - b.timeMs);
+    return lines;
+}
+
+export function parsePlainLyrics(plainText) {
+    if (!plainText || typeof plainText !== 'string')
+        return [];
+    return plainText
+        .split(/\r?\n/)
+        .map(line => ({timeMs: null, text: line.trim() || ' '}));
+}
+
+export function findActiveLyricIndex(lines, positionMs) {
+    if (!Array.isArray(lines) || lines.length === 0)
+        return -1;
+    if (lines[0].timeMs === null)
+        return -1;
+    let active = -1;
+    for (let i = 0; i < lines.length; i++) {
+        if (lines[i].timeMs !== null && lines[i].timeMs <= positionMs + 350)
+            active = i;
+        else if (lines[i].timeMs !== null && lines[i].timeMs > positionMs + 350)
+            break;
+    }
+    return active;
+}
+
+function resolveAppGIcon(desktopEntry, rule) {
+    const appSys = Shell.AppSystem.get_default();
+    const candidates = [];
+    if (desktopEntry) {
+        candidates.push(
+            desktopEntry.endsWith('.desktop') ? desktopEntry : `${desktopEntry}.desktop`,
+            desktopEntry
+        );
+    }
+    if (rule?.desktopIds)
+        candidates.push(...rule.desktopIds);
+
+    for (const id of candidates) {
+        try {
+            const app = appSys?.lookup_app(id);
+            const icon = app?.get_app_info()?.get_icon();
+            if (icon)
+                return icon;
+        } catch (_e) {
+            // Ignore
+        }
+        try {
+            const info = Gio.DesktopAppInfo.new(id);
+            const icon = info?.get_icon();
+            if (icon)
+                return icon;
+        } catch (_e) {
+            // Ignore
+        }
+    }
+
+    const iconNames = rule?.iconNames?.length ? rule.iconNames : ['audio-x-generic-symbolic'];
+    return Gio.ThemedIcon.new_from_names(iconNames);
+}
+
+export function detectPlatform(busName, identity, desktopEntry, trackUrl) {
+    const haystack = `${busName || ''} ${identity || ''} ${desktopEntry || ''}`.toLowerCase();
+    const urlLower = (trackUrl || '').toLowerCase();
+
+    let matched = null;
+    if (urlLower) {
+        for (const rule of PLATFORM_RULES) {
+            if (rule.urlMatch.some(u => urlLower.includes(u))) {
+                matched = rule;
+                break;
+            }
+        }
+    }
+    if (!matched) {
+        for (const rule of PLATFORM_RULES) {
+            if (rule.match.some(m => haystack.includes(m))) {
+                matched = rule;
+                break;
+            }
+        }
+    }
+
+    const label = matched?.label
+        || (identity ? String(identity).trim() : null)
+        || String(busName || '').replace('org.mpris.MediaPlayer2.', '').split('.')[0]
+        || 'Media';
+
+    const gicon = resolveAppGIcon(desktopEntry, matched);
+    return {
+        id: matched?.id || 'generic',
+        label,
+        color: matched?.color || '#d71921',
+        gicon,
+    };
+}
+
+function unpack(variant, fallback = null) {
+    try {
+        return variant !== undefined && variant !== null ? variant.deep_unpack() : fallback;
+    } catch (_e) {
+        return fallback;
+    }
+}
+
+export class MediaSyncManager {
+    constructor(settings, soupSession, cancellable) {
+        this._settings = settings;
+        this._soup = soupSession;
+        this._cancellable = cancellable;
+        this._listeners = new Set();
+        this._artCache = new Map();
+        this._artInflight = new Set();
+        this._lyricsCache = new Map();
+        this._lyricsInflight = new Set();
+
+        this._players = [];
+        this._activeState = {
+            active: false,
+            playing: false,
+            busName: null,
+            status: 'Stopped',
+            title: 'Nothing Playing',
+            artist: 'No active media player',
+            album: '',
+            artUrl: '',
+            artFileUrl: '',
+            trackId: '',
+            trackUrl: '',
+            lengthMs: 0,
+            positionMs: 0,
+            positionUpdatedAt: 0,
+            canSeek: false,
+            canControl: false,
+            canRaise: false,
+            shuffle: null,
+            loopStatus: null,
+            volume: null,
+            embeddedLyrics: '',
+            platform: {
+                id: 'generic',
+                label: 'Media',
+                color: '#d71921',
+                gicon: Gio.ThemedIcon.new('audio-x-generic-symbolic'),
+            },
+            players: [],
+        };
+
+        try {
+            GLib.mkdir_with_parents(ART_CACHE_DIR, 0o755);
+        } catch (_e) {
+            // Ignore
+        }
+    }
+
+    subscribe(fn) {
+        this._listeners.add(fn);
+        return () => this._listeners.delete(fn);
+    }
+
+    _notify() {
+        const snapshot = this.getState();
+        for (const fn of this._listeners) {
+            try {
+                fn(snapshot);
+            } catch (_e) {
+                // Ignore listener error
+            }
+        }
+    }
+
+    getState() {
+        const s = this._activeState;
+        let positionMs = s.positionMs || 0;
+        if (s.status === 'Playing' && s.positionUpdatedAt > 0) {
+            const elapsed = Date.now() - s.positionUpdatedAt;
+            positionMs = s.lengthMs > 0
+                ? Math.min(s.lengthMs, positionMs + elapsed)
+                : positionMs + elapsed;
+        }
+        return {
+            ...s,
+            positionMs,
+        };
+    }
+
+    getTrackKey(state = this._activeState) {
+        if (!state || !state.active)
+            return '';
+        return `${state.artist || ''}::${state.title || ''}`.trim().toLowerCase();
+    }
+
+    poll() {
+        if (!this._cancellable || this._cancellable.is_cancelled())
+            return;
+
+        Gio.DBus.session.call(
+            'org.freedesktop.DBus',
+            '/org/freedesktop/DBus',
+            'org.freedesktop.DBus',
+            'ListNames',
+            null,
+            new GLib.VariantType('(as)'),
+            Gio.DBusCallFlags.NONE,
+            -1,
+            this._cancellable,
+            (conn, res) => {
+                if (!this._cancellable || this._cancellable.is_cancelled())
+                    return;
+                try {
+                    const [names] = conn.call_finish(res).deep_unpack();
+                    const busNames = names.filter(n => n.startsWith('org.mpris.MediaPlayer2.'));
+                    if (busNames.length === 0) {
+                        this._setNoMedia();
+                        return;
+                    }
+                    this._fetchAllPlayers(conn, busNames);
+                } catch (_e) {
+                    // Ignore transient DBus errors
+                }
+            }
+        );
+    }
+
+    _setNoMedia() {
+        this._players = [];
+        this._activeState = {
+            ...this._activeState,
+            active: false,
+            playing: false,
+            busName: null,
+            status: 'Stopped',
+            title: 'Nothing Playing',
+            artist: 'No active media player',
+            album: '',
+            artUrl: '',
+            artFileUrl: '',
+            trackId: '',
+            trackUrl: '',
+            lengthMs: 0,
+            positionMs: 0,
+            positionUpdatedAt: 0,
+            canSeek: false,
+            canControl: false,
+            canRaise: false,
+            shuffle: null,
+            loopStatus: null,
+            volume: null,
+            embeddedLyrics: '',
+            players: [],
+        };
+        this._notify();
+    }
+
+    _fetchAllPlayers(conn, busNames) {
+        const results = [];
+        let remaining = busNames.length;
+
+        const finishOne = info => {
+            if (info)
+                results.push(info);
+            remaining -= 1;
+            if (remaining === 0)
+                this._applyPlayers(results);
+        };
+
+        for (const busName of busNames) {
+            this._fetchSinglePlayer(conn, busName, finishOne);
+        }
+    }
+
+    _fetchSinglePlayer(conn, busName, done) {
+        let rootProps = null;
+        let playerProps = null;
+        let pending = 2;
+
+        const maybeDone = () => {
+            pending -= 1;
+            if (pending > 0)
+                return;
+            if (!playerProps) {
+                done(null);
+                return;
+            }
+            const identity = unpack(rootProps?.Identity, '');
+            const desktopEntry = unpack(rootProps?.DesktopEntry, '');
+            const canRaise = Boolean(unpack(rootProps?.CanRaise, false));
+
+            const status = String(unpack(playerProps.PlaybackStatus, 'Stopped'));
+            const meta = unpack(playerProps.Metadata, {});
+            const title = String(unpack(meta['xesam:title'], '') || identity || 'Media');
+            const artistRaw = unpack(meta['xesam:artist'], []);
+            const artist = Array.isArray(artistRaw) && artistRaw.length > 0
+                ? artistRaw.filter(Boolean).join(', ')
+                : String(unpack(meta['xesam:albumArtist'], '') || identity || '');
+            const album = String(unpack(meta['xesam:album'], '') || '');
+            const artUrl = String(unpack(meta['mpris:artUrl'], '') || '');
+            const trackId = String(unpack(meta['mpris:trackid'], '') || '');
+            const trackUrl = String(unpack(meta['xesam:url'], '') || '');
+            const embeddedLyrics = String(unpack(meta['xesam:asText'], '') || '');
+            const lengthUs = Number(unpack(meta['mpris:length'], 0)) || 0;
+            const positionUs = Number(unpack(playerProps.Position, 0)) || 0;
+
+            const canSeek = Boolean(unpack(playerProps.CanSeek, false));
+            const canControl = Boolean(unpack(playerProps.CanControl, true));
+            const shuffle = playerProps.Shuffle !== undefined ? Boolean(unpack(playerProps.Shuffle, false)) : null;
+            const loopStatus = playerProps.LoopStatus !== undefined ? String(unpack(playerProps.LoopStatus, 'None')) : null;
+            const volume = playerProps.Volume !== undefined ? Number(unpack(playerProps.Volume, 1.0)) : null;
+
+            const platform = detectPlatform(busName, identity, desktopEntry, trackUrl);
+
+            done({
+                busName,
+                identity: identity || platform.label,
+                desktopEntry,
+                canRaise,
+                status,
+                playing: status === 'Playing',
+                title,
+                artist: artist || platform.label,
+                album,
+                artUrl,
+                trackId,
+                trackUrl,
+                embeddedLyrics,
+                lengthMs: Math.max(0, Math.round(lengthUs / 1000)),
+                positionMs: Math.max(0, Math.round(positionUs / 1000)),
+                positionUpdatedAt: Date.now(),
+                canSeek,
+                canControl,
+                shuffle,
+                loopStatus,
+                volume,
+                platform,
+            });
+        };
+
+        conn.call(
+            busName,
+            '/org/mpris/MediaPlayer2',
+            'org.freedesktop.DBus.Properties',
+            'GetAll',
+            new GLib.Variant('(s)', ['org.mpris.MediaPlayer2']),
+            new GLib.VariantType('(a{sv})'),
+            Gio.DBusCallFlags.NONE,
+            -1,
+            this._cancellable,
+            (c, r) => {
+                try {
+                    const [p] = c.call_finish(r).deep_unpack();
+                    rootProps = p;
+                } catch (_e) {
+                    rootProps = {};
+                }
+                maybeDone();
+            }
+        );
+
+        conn.call(
+            busName,
+            '/org/mpris/MediaPlayer2',
+            'org.freedesktop.DBus.Properties',
+            'GetAll',
+            new GLib.Variant('(s)', ['org.mpris.MediaPlayer2.Player']),
+            new GLib.VariantType('(a{sv})'),
+            Gio.DBusCallFlags.NONE,
+            -1,
+            this._cancellable,
+            (c, r) => {
+                try {
+                    const [p] = c.call_finish(r).deep_unpack();
+                    playerProps = p;
+                } catch (_e) {
+                    playerProps = null;
+                }
+                maybeDone();
+            }
+        );
+    }
+
+    _applyPlayers(players) {
+        if (players.length === 0) {
+            this._setNoMedia();
+            return;
+        }
+
+        const preferred = this._settings?.get_string('media-preferred-player') || '';
+        const score = p => {
+            let s = 0;
+            if (p.status === 'Playing')
+                s += 100;
+            else if (p.status === 'Paused')
+                s += 40;
+            if (preferred && p.busName === preferred)
+                s += 30;
+            if (p.platform.id === 'spotify')
+                s += 10;
+            return s;
+        };
+
+        players.sort((a, b) => score(b) - score(a));
+        this._players = players;
+        const chosen = players[0];
+
+        const artFileUrl = this._resolveCachedArt(chosen.artUrl);
+        this._activeState = {
+            ...chosen,
+            active: chosen.status === 'Playing' || chosen.status === 'Paused',
+            artFileUrl,
+            players: players.map(p => ({
+                busName: p.busName,
+                label: p.platform.label,
+                title: p.title,
+                status: p.status,
+                platform: p.platform,
+            })),
+        };
+
+        this._notify();
+
+        if (chosen.artUrl && !artFileUrl)
+            this._downloadArt(chosen.artUrl);
+    }
+
+    _resolveCachedArt(artUrl) {
+        if (!artUrl)
+            return '';
+        if (artUrl.startsWith('file://') || artUrl.startsWith('/'))
+            return artUrl.startsWith('file://') ? artUrl : `file://${artUrl}`;
+        if (this._artCache.has(artUrl))
+            return this._artCache.get(artUrl);
+
+        const hash = GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, artUrl, -1);
+        const path = GLib.build_filenamev([ART_CACHE_DIR, `${hash}.img`]);
+        if (GLib.file_test(path, GLib.FileTest.EXISTS)) {
+            const fileUrl = `file://${path}`;
+            this._artCache.set(artUrl, fileUrl);
+            return fileUrl;
+        }
+        return '';
+    }
+
+    _downloadArt(artUrl) {
+        if (!this._soup || !this._cancellable || this._cancellable.is_cancelled())
+            return;
+        if (!artUrl.startsWith('http://') && !artUrl.startsWith('https://'))
+            return;
+        if (this._artInflight.has(artUrl))
+            return;
+        this._artInflight.add(artUrl);
+
+        const msg = Soup.Message.new('GET', artUrl);
+        this._soup.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, this._cancellable, (session, res) => {
+            this._artInflight.delete(artUrl);
+            if (!this._cancellable || this._cancellable.is_cancelled())
+                return;
+            try {
+                const bytes = session.send_and_read_finish(res);
+                const data = bytes?.get_data();
+                if (!data || data.length === 0)
+                    return;
+                const hash = GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, artUrl, -1);
+                const path = GLib.build_filenamev([ART_CACHE_DIR, `${hash}.img`]);
+                GLib.file_set_contents(path, data);
+                const fileUrl = `file://${path}`;
+                this._artCache.set(artUrl, fileUrl);
+                if (this._activeState.artUrl === artUrl) {
+                    this._activeState = {...this._activeState, artFileUrl: fileUrl};
+                    this._notify();
+                }
+            } catch (_e) {
+                // Ignore art download errors
+            }
+        });
+    }
+
+    selectPlayer(busName) {
+        if (!this._settings || !busName)
+            return;
+        this._settings.set_string('media-preferred-player', busName);
+        this.poll();
+    }
+
+    callMethod(method, busName = this._activeState.busName) {
+        if (!busName || !this._cancellable || this._cancellable.is_cancelled())
+            return;
+        Gio.DBus.session.call(
+            busName,
+            '/org/mpris/MediaPlayer2',
+            'org.mpris.MediaPlayer2.Player',
+            method,
+            null,
+            null,
+            Gio.DBusCallFlags.NONE,
+            -1,
+            this._cancellable,
+            () => {
+                if (!this._cancellable?.is_cancelled())
+                    this.poll();
+            }
+        );
+    }
+
+    raisePlayer(busName = this._activeState.busName) {
+        if (!busName || !this._cancellable || this._cancellable.is_cancelled())
+            return;
+        Gio.DBus.session.call(
+            busName,
+            '/org/mpris/MediaPlayer2',
+            'org.mpris.MediaPlayer2',
+            'Raise',
+            null,
+            null,
+            Gio.DBusCallFlags.NONE,
+            -1,
+            this._cancellable,
+            () => {}
+        );
+    }
+
+    setPlayerProperty(prop, variantValue, busName = this._activeState.busName) {
+        if (!busName || !this._cancellable || this._cancellable.is_cancelled())
+            return;
+        Gio.DBus.session.call(
+            busName,
+            '/org/mpris/MediaPlayer2',
+            'org.freedesktop.DBus.Properties',
+            'Set',
+            new GLib.Variant('(ssv)', ['org.mpris.MediaPlayer2.Player', prop, variantValue]),
+            null,
+            Gio.DBusCallFlags.NONE,
+            -1,
+            this._cancellable,
+            () => {
+                if (!this._cancellable?.is_cancelled())
+                    this.poll();
+            }
+        );
+    }
+
+    toggleShuffle() {
+        const s = this._activeState;
+        if (s.shuffle === null || !s.busName)
+            return;
+        this.setPlayerProperty('Shuffle', new GLib.Variant('b', !s.shuffle), s.busName);
+    }
+
+    cycleLoopStatus() {
+        const s = this._activeState;
+        if (s.loopStatus === null || !s.busName)
+            return;
+        const order = ['None', 'Playlist', 'Track'];
+        const next = order[(order.indexOf(s.loopStatus) + 1) % order.length];
+        this.setPlayerProperty('LoopStatus', new GLib.Variant('s', next), s.busName);
+    }
+
+    adjustVolume(delta) {
+        const s = this._activeState;
+        if (s.volume === null || !s.busName)
+            return;
+        const next = Math.max(0, Math.min(1, Math.round((s.volume + delta) * 20) / 20));
+        this.setPlayerProperty('Volume', new GLib.Variant('d', next), s.busName);
+    }
+
+    seekToMs(targetMs) {
+        const s = this._activeState;
+        if (!s.busName || !s.canSeek)
+            return;
+        const targetUs = Math.max(0, Math.round(targetMs * 1000));
+        if (s.trackId) {
+            Gio.DBus.session.call(
+                s.busName,
+                '/org/mpris/MediaPlayer2',
+                'org.mpris.MediaPlayer2.Player',
+                'SetPosition',
+                new GLib.Variant('(ox)', [s.trackId, targetUs]),
+                null,
+                Gio.DBusCallFlags.NONE,
+                -1,
+                this._cancellable,
+                () => {
+                    if (!this._cancellable?.is_cancelled())
+                        this.poll();
+                }
+            );
+        } else {
+            const offsetUs = targetUs - Math.round((s.positionMs || 0) * 1000);
+            Gio.DBus.session.call(
+                s.busName,
+                '/org/mpris/MediaPlayer2',
+                'org.mpris.MediaPlayer2.Player',
+                'Seek',
+                new GLib.Variant('(x)', [offsetUs]),
+                null,
+                Gio.DBusCallFlags.NONE,
+                -1,
+                this._cancellable,
+                () => {
+                    if (!this._cancellable?.is_cancelled())
+                        this.poll();
+                }
+            );
+        }
+    }
+
+    fetchLyrics(state, callback) {
+        const key = this.getTrackKey(state);
+        if (!key) {
+            callback({status: 'empty', synced: false, lines: []});
+            return;
+        }
+
+        if (state.embeddedLyrics) {
+            const lrc = parseLrcLyrics(state.embeddedLyrics);
+            if (lrc.length > 0) {
+                const res = {status: 'ok', synced: true, lines: lrc, source: 'Embedded'};
+                this._lyricsCache.set(key, res);
+                callback(res);
+                return;
+            }
+            const plain = parsePlainLyrics(state.embeddedLyrics);
+            if (plain.length > 0) {
+                const res = {status: 'ok', synced: false, lines: plain, source: 'Embedded'};
+                this._lyricsCache.set(key, res);
+                callback(res);
+                return;
+            }
+        }
+
+        if (this._lyricsCache.has(key)) {
+            callback(this._lyricsCache.get(key));
+            return;
+        }
+
+        if (!this._soup || !this._cancellable || this._cancellable.is_cancelled()) {
+            callback({status: 'error', synced: false, lines: []});
+            return;
+        }
+
+        if (this._lyricsInflight.has(key)) {
+            callback({status: 'loading', synced: false, lines: []});
+            return;
+        }
+
+        this._lyricsInflight.add(key);
+        callback({status: 'loading', synced: false, lines: []});
+
+        const cleanTitle = String(state.title || '')
+            .replace(/\s*\([^)]*(remaster|live|feat\.|ft\.|version|edit|radio|official|video|audio)[^)]*\)/gi, '')
+            .replace(/\s*\[[^\]]*\]/g, '')
+            .trim();
+        const cleanArtist = String(state.artist || '').split(',')[0].trim();
+
+        const queryParts = [
+            `track_name=${encodeURIComponent(cleanTitle || state.title || '')}`,
+            `artist_name=${encodeURIComponent(cleanArtist || '')}`,
+        ];
+        if (state.album)
+            queryParts.push(`album_name=${encodeURIComponent(state.album)}`);
+        if (state.lengthMs > 0)
+            queryParts.push(`duration=${encodeURIComponent(String(Math.round(state.lengthMs / 1000)))}`);
+
+        const getUrl = `https://lrclib.net/api/get?${queryParts.join('&')}`;
+        this._httpGetJson(getUrl, data => {
+            if (data && (data.syncedLyrics || data.plainLyrics)) {
+                this._finishLyricsFetch(key, data, callback);
+                return;
+            }
+            const searchQ = encodeURIComponent(`${cleanArtist} ${cleanTitle}`.trim());
+            this._httpGetJson(`https://lrclib.net/api/search?q=${searchQ}`, arr => {
+                if (Array.isArray(arr) && arr.length > 0) {
+                    const best = arr.find(x => x.syncedLyrics) || arr.find(x => x.plainLyrics);
+                    if (best) {
+                        this._finishLyricsFetch(key, best, callback);
+                        return;
+                    }
+                }
+                this._lyricsInflight.delete(key);
+                const miss = {status: 'not-found', synced: false, lines: []};
+                this._lyricsCache.set(key, miss);
+                callback(miss);
+            });
+        });
+    }
+
+    _finishLyricsFetch(key, data, callback) {
+        this._lyricsInflight.delete(key);
+        if (data.syncedLyrics) {
+            const lines = parseLrcLyrics(data.syncedLyrics);
+            if (lines.length > 0) {
+                const res = {status: 'ok', synced: true, lines, source: 'LRCLIB Synced'};
+                this._lyricsCache.set(key, res);
+                callback(res);
+                return;
+            }
+        }
+        if (data.plainLyrics) {
+            const lines = parsePlainLyrics(data.plainLyrics);
+            if (lines.length > 0) {
+                const res = {status: 'ok', synced: false, lines, source: 'LRCLIB'};
+                this._lyricsCache.set(key, res);
+                callback(res);
+                return;
+            }
+        }
+        const miss = {status: 'not-found', synced: false, lines: []};
+        this._lyricsCache.set(key, miss);
+        callback(miss);
+    }
+
+    _httpGetJson(url, cb) {
+        if (!this._soup || !this._cancellable || this._cancellable.is_cancelled()) {
+            cb(null);
+            return;
+        }
+        const msg = Soup.Message.new('GET', url);
+        msg.request_headers.append('User-Agent', 'GNOME-Widgets/3.0');
+        this._soup.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, this._cancellable, (session, res) => {
+            if (!this._cancellable || this._cancellable.is_cancelled()) {
+                cb(null);
+                return;
+            }
+            try {
+                if (msg.status_code !== 200) {
+                    cb(null);
+                    return;
+                }
+                const bytes = session.send_and_read_finish(res);
+                const raw = bytes?.get_data();
+                if (!raw) {
+                    cb(null);
+                    return;
+                }
+                cb(JSON.parse(new TextDecoder().decode(raw)));
+            } catch (_e) {
+                cb(null);
+            }
+        });
+    }
+
+    destroy() {
+        this._listeners.clear();
+        this._artCache.clear();
+        this._artInflight.clear();
+        this._lyricsCache.clear();
+        this._lyricsInflight.clear();
+        this._settings = null;
+        this._soup = null;
+        this._cancellable = null;
+    }
+}

@@ -1,4 +1,5 @@
 import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
@@ -182,6 +183,79 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         });
         bindCombo(shapeCombo, settings, 'widget-style', shapeValues);
         styleGroup.add(shapeCombo);
+
+        const opacityRow = new Adw.ActionRow({
+            title: 'Card Background Opacity',
+            subtitle: 'Adjust transparency of desktop widget cards',
+        });
+        const opacityAdj = new Gtk.Adjustment({
+            lower: 0.25,
+            upper: 1.0,
+            step_increment: 0.05,
+            page_increment: 0.1,
+            value: settings.get_double('widget-opacity'),
+        });
+        const opacitySlider = new Gtk.Scale({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            adjustment: opacityAdj,
+            digits: 2,
+            draw_value: true,
+            value_pos: Gtk.PositionType.LEFT,
+            hexpand: true,
+            width_request: 180,
+            valign: Gtk.Align.CENTER,
+        });
+        opacityAdj.connect('value-changed', () => {
+            const v = Math.round(opacityAdj.get_value() * 100) / 100;
+            if (Math.abs(settings.get_double('widget-opacity') - v) > 0.001)
+                settings.set_double('widget-opacity', v);
+        });
+        opacityRow.add_suffix(opacitySlider);
+        styleGroup.add(opacityRow);
+
+        const radiusRow = new Adw.SpinRow({
+            title: 'Custom Corner Radius (px)',
+            subtitle: 'Set 0 to use the active theme default, or 8–36px',
+            adjustment: new Gtk.Adjustment({
+                lower: 0,
+                upper: 36,
+                step_increment: 2,
+                value: settings.get_int('widget-corner-radius'),
+            }),
+        });
+        settings.bind('widget-corner-radius', radiusRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        styleGroup.add(radiusRow);
+
+        addSwitch(
+            styleGroup,
+            settings,
+            'custom-accent-enabled',
+            'Use Custom Accent Color',
+            'Override the theme accent color on clocks, system card, and badges'
+        );
+
+        const accentRow = new Adw.ActionRow({
+            title: 'Custom Accent Color',
+            subtitle: 'Pick any accent color for your widgets',
+        });
+        if (Gtk.ColorDialog && Gtk.ColorDialogButton) {
+            const dialog = new Gtk.ColorDialog({with_alpha: false});
+            const colorBtn = new Gtk.ColorDialogButton({dialog, valign: Gtk.Align.CENTER});
+            const rgba = new Gdk.RGBA();
+            if (rgba.parse(settings.get_string('custom-accent-color') || '#d71921'))
+                colorBtn.set_rgba(rgba);
+            colorBtn.connect('notify::rgba', () => {
+                const c = colorBtn.get_rgba();
+                const toHex = n => Math.round(Math.max(0, Math.min(1, n)) * 255).toString(16).padStart(2, '0');
+                const hex = `#${toHex(c.red)}${toHex(c.green)}${toHex(c.blue)}`;
+                settings.set_string('custom-accent-color', hex);
+            });
+            accentRow.add_suffix(colorBtn);
+        }
+        styleGroup.add(accentRow);
+
+        addSwitch(styleGroup, settings, 'show-widget-borders', 'Show Card Borders');
+        addSwitch(styleGroup, settings, 'show-widget-shadows', 'Show Card Shadows');
 
         appearancePage.add(styleGroup);
 
@@ -367,6 +441,19 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         weatherGroup.add(unitCombo);
 
         addSwitch(weatherGroup, settings, 'weather-show-forecast', 'Show 3-Day Mini Forecast');
+        addSwitch(weatherGroup, settings, 'weather-show-details', 'Show Feels Like, Humidity & Wind');
+
+        const weatherIntRow = new Adw.SpinRow({
+            title: 'Weather Refresh Interval (minutes)',
+            adjustment: new Gtk.Adjustment({
+                lower: 10,
+                upper: 180,
+                step_increment: 5,
+                value: settings.get_int('weather-interval'),
+            }),
+        });
+        settings.bind('weather-interval', weatherIntRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        weatherGroup.add(weatherIntRow);
 
         const refreshRow = new Adw.ActionRow({
             title: 'Refresh Weather Now',
@@ -387,17 +474,41 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         weatherMediaPage.add(weatherGroup);
 
         const mediaGroup = new Adw.PreferencesGroup({
-            title: 'Media Player (MPRIS)',
-            description: 'Controls Spotify, Firefox, Chrome, VLC, and other media players',
+            title: 'Media Player (MPRIS Sync & Lyrics)',
+            description: 'Syncs with Spotify, YouTube, Chrome, Firefox, VLC, and mpv',
         });
         addSwitch(mediaGroup, settings, 'show-media', 'Show Media Player Widget');
-        addSwitch(
-            mediaGroup,
-            settings,
-            'media-hide-idle',
-            'Auto-Hide When Idle',
-            'Only display the media card while an MPRIS player is active'
-        );
+
+        const mediaVisValues = ['playing', 'active', 'always'];
+        const mediaVisCombo = new Adw.ComboRow({
+            title: 'Desktop Media Widget Visibility',
+            subtitle: 'Control when the desktop media card is shown',
+            model: Gtk.StringList.new([
+                'Only When Playing',
+                'When Player Open (Playing or Paused)',
+                'Always Visible',
+            ]),
+        });
+        bindCombo(mediaVisCombo, settings, 'media-visibility-mode', mediaVisValues);
+        mediaGroup.add(mediaVisCombo);
+
+        const topMediaVisCombo = new Adw.ComboRow({
+            title: 'Top Bar Media Pill Visibility',
+            subtitle: 'Control when the top bar media pill appears',
+            model: Gtk.StringList.new([
+                'Only When Playing',
+                'When Player Open (Playing or Paused)',
+                'Always Visible',
+            ]),
+        });
+        bindCombo(topMediaVisCombo, settings, 'topbar-media-visibility-mode', mediaVisValues);
+        mediaGroup.add(topMediaVisCombo);
+
+        addSwitch(mediaGroup, settings, 'media-show-art', 'Show Album Art / Song Icon');
+        addSwitch(mediaGroup, settings, 'media-show-platform', 'Show Platform Badge & App Icon');
+        addSwitch(mediaGroup, settings, 'media-platform-accent', 'Sync Accent Color to Platform (e.g. Spotify Green)');
+        addSwitch(mediaGroup, settings, 'media-show-progress', 'Show Progress Bar & Seek');
+        addSwitch(mediaGroup, settings, 'media-enable-lyrics', 'Enable Synced Lyrics When Tapped');
         weatherMediaPage.add(mediaGroup);
 
         window.add(weatherMediaPage);
@@ -422,10 +533,10 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         bindCombo(analogSizeCombo, settings, 'analog-size', analogSizeValues);
         analogGroup.add(analogSizeCombo);
 
-        const dialValues = ['ticks', 'dots', 'minimal'];
+        const dialValues = ['ticks', 'dots', 'numbers', 'minimal'];
         const dialCombo = new Adw.ComboRow({
             title: 'Dial Style',
-            model: Gtk.StringList.new(['Classic Ticks', 'Dot Matrix Ring', 'Minimal Clean']),
+            model: Gtk.StringList.new(['Classic Ticks', 'Dot Matrix Ring', 'Numbers (1–12)', 'Minimal Clean']),
         });
         bindCombo(dialCombo, settings, 'analog-dial-style', dialValues);
         analogGroup.add(dialCombo);
@@ -435,6 +546,7 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         addSwitch(digitalGroup, settings, 'show-digital', 'Show Digital Clock');
         addSwitch(digitalGroup, settings, 'digital-24h', 'Use 24-Hour Format');
         addSwitch(digitalGroup, settings, 'digital-show-seconds', 'Show Seconds');
+        addSwitch(digitalGroup, settings, 'digital-show-date', 'Show Date Subtitle');
         widgetsPage.add(digitalGroup);
 
         const dateGroup = new Adw.PreferencesGroup({title: 'Date Card'});
@@ -447,6 +559,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         addSwitch(sysGroup, settings, 'system-show-bat', 'Show Battery');
         addSwitch(sysGroup, settings, 'system-show-cpu', 'Show CPU Usage');
         addSwitch(sysGroup, settings, 'system-show-ram', 'Show RAM Usage');
+        addSwitch(sysGroup, settings, 'system-show-disk', 'Show Root Disk Usage');
+        addSwitch(sysGroup, settings, 'system-show-bars', 'Show Usage Progress Bars');
 
         const intervalRow = new Adw.SpinRow({
             title: 'Update Interval (seconds)',
@@ -639,10 +753,170 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         });
         bindCombo(posCombo, settings, 'topbar-position', posValues);
         topBarModulesGroup.add(posCombo);
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-compact-mode',
+            'Compact Top Bar Pills',
+            'Show icon-only / ultra-compact labels in the top bar'
+        );
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-lock-drag',
+            'Lock Top Bar Dragging',
+            'Drag any top bar icon directly on the panel to move or reorder it unless locked'
+        );
+
+        const resetTopLayoutRow = new Adw.ActionRow({
+            title: 'Reset Top Bar Order & Placements',
+            subtitle: 'Restore default module order and clear custom dragged positions',
+        });
+        const resetTopLayoutBtn = new Gtk.Button({
+            label: 'Reset',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['destructive-action'],
+        });
+        resetTopLayoutBtn.connect('clicked', () => {
+            settings.set_string('topbar-order', JSON.stringify(['hub', 'shell', 'clipboard', 'emoji', 'sys', 'media']));
+            settings.set_string('topbar-custom-placements', '{}');
+        });
+        resetTopLayoutRow.add_suffix(resetTopLayoutBtn);
+        topBarModulesGroup.add(resetTopLayoutRow);
         topBarPage.add(topBarModulesGroup);
 
+        const topBarOrderGroup = new Adw.PreferencesGroup({
+            title: 'Top Bar Module Order & Placement',
+            description: 'Reorder icons left-to-right or place any module in Left, Center, or Right panel box (or drag directly on the top bar)',
+        });
+        const MODULE_LABELS = {
+            hub: 'GNOME Widgets Hub',
+            shell: 'Quick Shell',
+            clipboard: 'Clipboard Manager',
+            emoji: 'Emoji & Symbols',
+            sys: 'System Monitor Pill',
+            media: 'Media Player Pill',
+        };
+        const DEFAULT_ORDER = ['hub', 'shell', 'clipboard', 'emoji', 'sys', 'media'];
+        const loadOrder = () => {
+            try {
+                const parsed = JSON.parse(settings.get_string('topbar-order'));
+                if (Array.isArray(parsed)) {
+                    const valid = parsed.filter(id => DEFAULT_ORDER.includes(id));
+                    for (const id of DEFAULT_ORDER) {
+                        if (!valid.includes(id))
+                            valid.push(id);
+                    }
+                    return valid;
+                }
+            } catch (_e) {
+                // Fallback
+            }
+            return [...DEFAULT_ORDER];
+        };
+        const loadPlacements = () => {
+            try {
+                const parsed = JSON.parse(settings.get_string('topbar-custom-placements'));
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+            } catch (_e) {
+                return {};
+            }
+        };
+
+        let renderedOrderRows = [];
+        const rebuildOrderRows = () => {
+            for (const r of renderedOrderRows)
+                topBarOrderGroup.remove(r);
+            renderedOrderRows = [];
+
+            const order = loadOrder();
+            const placements = loadPlacements();
+            const boxChoices = ['default', 'left', 'center', 'right'];
+            const boxLabels = ['Default', 'Left', 'Center', 'Right'];
+
+            order.forEach((id, idx) => {
+                const custom = placements[id];
+                const subtitle = custom && custom.box
+                    ? `Placed in ${custom.box} box (slot ${(Number(custom.index) || 0) + 1})`
+                    : `Follows default (${settings.get_string('topbar-position')})`;
+                const row = new Adw.ActionRow({
+                    title: MODULE_LABELS[id] || id,
+                    subtitle,
+                });
+
+                const boxDrop = new Gtk.DropDown({
+                    model: Gtk.StringList.new(boxLabels),
+                    valign: Gtk.Align.CENTER,
+                });
+                const curBoxIdx = custom && boxChoices.includes(custom.box) ? boxChoices.indexOf(custom.box) : 0;
+                boxDrop.set_selected(curBoxIdx);
+                boxDrop.connect('notify::selected', () => {
+                    const chosen = boxChoices[boxDrop.get_selected()];
+                    const nextPlacements = loadPlacements();
+                    if (chosen === 'default') {
+                        delete nextPlacements[id];
+                    } else {
+                        const curOrder = loadOrder();
+                        nextPlacements[id] = {box: chosen, index: curOrder.indexOf(id)};
+                    }
+                    settings.set_string('topbar-custom-placements', JSON.stringify(nextPlacements));
+                });
+
+                const moveOrder = (fromIdx, toIdx) => {
+                    const cur = loadOrder();
+                    const aId = cur[fromIdx];
+                    const bId = cur[toIdx];
+                    if (!aId || !bId)
+                        return;
+                    [cur[fromIdx], cur[toIdx]] = [cur[toIdx], cur[fromIdx]];
+                    settings.set_string('topbar-order', JSON.stringify(cur));
+
+                    const nextP = loadPlacements();
+                    if (nextP[aId] && nextP[bId] && nextP[aId].box === nextP[bId].box) {
+                        const tmpIdx = nextP[aId].index;
+                        nextP[aId].index = nextP[bId].index;
+                        nextP[bId].index = tmpIdx;
+                        settings.set_string('topbar-custom-placements', JSON.stringify(nextP));
+                    }
+                };
+
+                const upBtn = new Gtk.Button({
+                    icon_name: 'go-up-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                    sensitive: idx > 0,
+                });
+                upBtn.connect('clicked', () => moveOrder(idx, idx - 1));
+
+                const downBtn = new Gtk.Button({
+                    icon_name: 'go-down-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                    sensitive: idx < order.length - 1,
+                });
+                downBtn.connect('clicked', () => moveOrder(idx, idx + 1));
+
+                row.add_suffix(boxDrop);
+                row.add_suffix(upBtn);
+                row.add_suffix(downBtn);
+                topBarOrderGroup.add(row);
+                renderedOrderRows.push(row);
+            });
+        };
+        rebuildOrderRows();
+        const orderSigId = settings.connect('changed::topbar-order', rebuildOrderRows);
+        const placeSigId = settings.connect('changed::topbar-custom-placements', rebuildOrderRows);
+        const topPosSigId = settings.connect('changed::topbar-position', rebuildOrderRows);
+        window.connect('close-request', () => {
+            settings.disconnect(orderSigId);
+            settings.disconnect(placeSigId);
+            settings.disconnect(topPosSigId);
+            return false;
+        });
+        topBarPage.add(topBarOrderGroup);
+
         const topBarOptsGroup = new Adw.PreferencesGroup({
-            title: 'Clipboard & Quick Shell Options',
+            title: 'Clipboard, Emoji & Quick Shell Options',
         });
         const clipLimitRow = new Adw.SpinRow({
             title: 'Clipboard History Limit',
@@ -655,6 +929,21 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         });
         settings.bind('topbar-clipboard-limit', clipLimitRow, 'value', Gio.SettingsBindFlags.DEFAULT);
         topBarOptsGroup.add(clipLimitRow);
+        addSwitch(topBarOptsGroup, settings, 'topbar-clipboard-show-meta', 'Show Clipboard Type Badges & Timestamps');
+        addSwitch(topBarOptsGroup, settings, 'topbar-clipboard-auto-close', 'Auto-Close Clipboard Menu After Copy');
+        addSwitch(topBarOptsGroup, settings, 'topbar-emoji-keep-open', 'Keep Emoji Picker Open (Multi-Pick)');
+
+        const shellTimeoutRow = new Adw.SpinRow({
+            title: 'Quick Shell Command Timeout (seconds)',
+            adjustment: new Gtk.Adjustment({
+                lower: 5,
+                upper: 120,
+                step_increment: 5,
+                value: settings.get_int('topbar-shell-timeout'),
+            }),
+        });
+        settings.bind('topbar-shell-timeout', shellTimeoutRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        topBarOptsGroup.add(shellTimeoutRow);
 
         const loadShellCmds = () => {
             try {
@@ -688,7 +977,7 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
 
         const shellListGroup = new Adw.PreferencesGroup({
             title: 'Saved Quick Shell Commands',
-            description: 'Shown as 1-click buttons inside the Quick Shell popup (up to 4)',
+            description: 'Shown as 1-click buttons inside the Quick Shell popup',
         });
         let renderedCmdRows = [];
         const rebuildShellRows = () => {
