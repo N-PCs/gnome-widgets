@@ -4701,3 +4701,10 @@
   color: #111111;
   background-color: #ffffff;
 }
+
+.nothing-clip-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}

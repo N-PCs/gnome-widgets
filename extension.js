@@ -271,6 +271,32 @@ export default class GnomeWidgetsExtension extends Extension {
                 ]);
             }
 
+            this._signals.push([
+                global.display,
+                global.display.connect('window-created', (_display, win) => {
+                    const wm = (win.get_wm_class() || '').toLowerCase();
+                    const title = win.get_title() || '';
+                    if (!wm.includes('widgetsterminal') && title !== 'GNOME Widgets Drop-Down Terminal')
+                        return;
+                    const placeWin = () => {
+                        if (!this._container)
+                            return GLib.SOURCE_REMOVE;
+                        const mon = Main.layoutManager.primaryMonitor || {x: 0, y: 0, width: 1920, height: 1080};
+                        const panelH = Main.panel?.height || 30;
+                        const targetH = Math.round(mon.height * 0.48);
+                        try {
+                            win.make_above();
+                            win.stick();
+                            win.move_resize_frame(true, mon.x, mon.y + panelH, mon.width, targetH);
+                        } catch (_e) {
+                            // Ignore transient Wayland placement errors
+                        }
+                        return GLib.SOURCE_REMOVE;
+                    };
+                    GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, placeWin);
+                }),
+            ]);
+
             this._bindSettings();
             this._applyAllSettings();
             this._updateContainerVisibility();

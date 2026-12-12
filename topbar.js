@@ -17,10 +17,20 @@ const CLIPBOARD_FILE = GLib.build_filenamev([
     'gnome-widgets-clipboard.json',
 ]);
 
+const CLIPBOARD_CACHE_DIR = GLib.build_filenamev([
+    GLib.get_user_cache_dir(),
+    'gnome-widgets',
+    'clipboard',
+]);
+
 const EMOJI_RECENT_FILE = GLib.build_filenamev([
     GLib.get_user_config_dir(),
     'gnome-widgets-emojis.json',
 ]);
+
+const CLIP_TEXT_MIMES = ['text/plain;charset=utf-8', 'UTF8_STRING', 'text/plain', 'STRING'];
+const CLIP_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/jxl', 'image/gif', 'image/svg+xml'];
+const CLIP_FILE_MIMES = ['x-special/gnome-copied-files', 'text/uri-list'];
 
 const FALLBACK_EMOJIS = [
     {c: '😀', k: 'grinning face smile happy', g: 'Smileys'},
@@ -106,8 +116,37 @@ function writeJsonFile(path, data) {
     }
 }
 
-function detectClipType(text) {
-    const t = text.trim();
+function classifyFilePath(rawUri) {
+    const clean = decodeURIComponent(String(rawUri || '').replace(/^file:\/\//i, ''));
+    const base = GLib.path_get_basename(clean) || clean;
+    const ext = base.includes('.') ? base.split('.').pop().toLowerCase() : '';
+    const isDir = GLib.file_test(clean, GLib.FileTest.IS_DIR);
+    if (isDir)
+        return {base, clean, badge: 'DIR', icon: 'folder-symbolic', fileType: 'folder'};
+    if (ext === 'pdf')
+        return {base, clean, badge: 'PDF', icon: 'x-office-document-symbolic', fileType: 'pdf'};
+    if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'bmp', 'avif', 'jxl'].includes(ext))
+        return {base, clean, badge: ext.toUpperCase(), icon: 'image-x-generic-symbolic', fileType: 'image'};
+    if (['txt', 'md', 'log', 'json', 'yaml', 'yml', 'toml', 'ini', 'csv', 'py', 'js', 'ts', 'c', 'cpp', 'h', 'sh'].includes(ext))
+        return {base, clean, badge: ext.toUpperCase() || 'TXT', icon: 'text-x-generic-symbolic', fileType: 'text'};
+    if (['mp4', 'mkv', 'webm', 'mov', 'avi'].includes(ext))
+        return {base, clean, badge: 'VID', icon: 'video-x-generic-symbolic', fileType: 'video'};
+    if (['mp3', 'flac', 'wav', 'ogg', 'm4a', 'opus'].includes(ext))
+        return {base, clean, badge: 'AUD', icon: 'audio-x-generic-symbolic', fileType: 'audio'};
+    if (['zip', 'tar', 'gz', 'xz', '7z', 'rar', 'zst'].includes(ext))
+        return {base, clean, badge: 'ZIP', icon: 'package-x-generic-symbolic', fileType: 'archive'};
+    return {base, clean, badge: ext ? ext.toUpperCase().slice(0, 5) : 'FILE', icon: 'x-office-document-symbolic', fileType: 'file'};
+}
+
+function detectClipType(entryOrText) {
+    if (entryOrText && typeof entryOrText === 'object') {
+        if (entryOrText.kind === 'image')
+            return {type: 'image', badge: 'IMAGE'};
+        if (entryOrText.kind === 'file')
+            return {type: 'file', badge: entryOrText.badge || 'FILE'};
+        return detectClipType(entryOrText.text || '');
+    }
+    const t = String(entryOrText || '').trim();
     if (/^https?:\/\/\S+$/i.test(t))
         return {type: 'url', badge: 'URL'};
     if (/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t) || /^rgba?\(\s*\d+/i.test(t))
@@ -153,9 +192,16 @@ export class GnomeWidgetsTopBarManager {
         this._shellHistoryIdx = -1;
         this._emojiLibrary = loadEmojiLibrary(extension);
 
+        try {
+            GLib.mkdir_with_parents(CLIPBOARD_CACHE_DIR, 0o755);
+        } catch (_e) {
+            // Ignore
+        }
+
         this._clipboardHistory = readJsonFile(CLIPBOARD_FILE, []);
         if (!Array.isArray(this._clipboardHistory))
             this._clipboardHistory = [];
+        this._prevClipChecksum = null;
 
         this._recentEmojis = readJsonFile(EMOJI_RECENT_FILE, ['👍', '🔥', '❤️', '😂', '✨', '🚀', '✅', '🎉', '🙏', '💯', '👀', '😎', '🥳', '💡']);
         if (!Array.isArray(this._recentEmojis))
@@ -220,18 +266,159 @@ export class GnomeWidgetsTopBarManager {
         try {
             const selection = global.display.get_selection();
             if (selection) {
-                this._selectionSignalId = selection.connect('owner-changed', (_sel, type) => {
+                this._selectionSignalId = selection.connect('owner-changed', (_sel, type, source) => {
                     if (type === Meta.SelectionType.SELECTION_CLIPBOARD)
-                        this._captureClipboard();
+                        this._captureClipboard(source);
                 });
             }
         } catch (_e) {
             // Fallback to capture on menu open
         }
-        this._captureClipboard();
+        this._captureClipboard(null);
     }
 
-    _captureClipboard() {
+    _readSelectionBytes(selectionSource, mimeType, cb) {
+        try {
+            selectionSource.read_async(mimeType, null, (src, res) => {
+                try {
+                    const input = src.read_finish(res);
+                    const out = Gio.MemoryOutputStream.new_resizable();
+                    out.splice_async(
+                        input,
+                        Gio.OutputStreamSpliceFlags.CLOSE_SOURCE | Gio.OutputStreamSpliceFlags.CLOSE_TARGET,
+                        GLib.PRIORITY_DEFAULT,
+                        null,
+                        (o, r) => {
+                            try {
+                                o.splice_finish(r);
+                                cb(o.steal_as_bytes());
+                            } catch (_e) {
+                                cb(null);
+                            }
+                        }
+                    );
+                } catch (_e) {
+                    cb(null);
+                }
+            });
+        } catch (_e) {
+            cb(null);
+        }
+    }
+
+    _captureClipboard(selectionSource = null) {
+        if (!this._settings)
+            return;
+        if (selectionSource) {
+            try {
+                const mimes = selectionSource.get_mimetypes() || [];
+                if (mimes.includes('x-kde-passwordManagerHint'))
+                    return;
+
+                const imgMime = CLIP_IMAGE_MIMES.find(m => mimes.includes(m))
+                    || mimes.find(m => m.startsWith('image/'));
+                const fileMime = CLIP_FILE_MIMES.find(m => mimes.includes(m));
+                const textMime = CLIP_TEXT_MIMES.find(m => mimes.includes(m));
+
+                if (fileMime) {
+                    this._readSelectionBytes(selectionSource, fileMime, gbytes => {
+                        if (!this._settings || !gbytes)
+                            return;
+                        const raw = new TextDecoder().decode(gbytes.get_data() || new Uint8Array()).trim();
+                        if (!raw)
+                            return;
+                        const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                        let operation = 'copy';
+                        let uris = lines;
+                        if (lines[0] && (lines[0].toLowerCase() === 'copy' || lines[0].toLowerCase() === 'cut')) {
+                            operation = lines[0].toLowerCase();
+                            uris = lines.slice(1);
+                        }
+                        if (uris.length === 0)
+                            return;
+                        const normalized = uris.map(u => (u.startsWith('file://') ? u : `file://${u}`));
+                        const metas = normalized.map(u => classifyFilePath(u));
+                        const display = metas.length === 1
+                            ? metas[0].base
+                            : `${metas[0].base} (+${metas.length - 1} more)`;
+                        const checksum = GLib.compute_checksum_for_string(GLib.ChecksumType.MD5, normalized.join('\n'), -1);
+                        if (checksum && checksum === this._prevClipChecksum)
+                            return;
+                        this._prevClipChecksum = checksum;
+
+                        let previewSnippet = '';
+                        if (metas.length === 1 && metas[0].fileType === 'text' && GLib.file_test(metas[0].clean, GLib.FileTest.IS_REGULAR)) {
+                            try {
+                                const [ok, txtBytes] = GLib.file_get_contents(metas[0].clean);
+                                if (ok && txtBytes)
+                                    previewSnippet = new TextDecoder().decode(txtBytes.slice(0, 600)).trim();
+                            } catch (_e) {
+                                // Ignore unreadable text preview
+                            }
+                        }
+
+                        this._addClipboardItem({
+                            kind: 'file',
+                            paths: normalized,
+                            operation,
+                            badge: metas.length === 1 ? metas[0].badge : `${metas.length} FILES`,
+                            icon: metas[0].icon,
+                            subtitle: metas.length === 1 ? metas[0].clean : normalized.map(u => classifyFilePath(u).base).join(', '),
+                            previewSnippet,
+                            checksum,
+                            text: display,
+                        });
+                    });
+                    return;
+                }
+
+                if (imgMime) {
+                    this._readSelectionBytes(selectionSource, imgMime, gbytes => {
+                        if (!this._settings || !gbytes)
+                            return;
+                        const data = gbytes.get_data();
+                        if (!data || data.length === 0)
+                            return;
+                        const checksum = GLib.compute_checksum_for_bytes(GLib.ChecksumType.MD5, gbytes);
+                        if (!checksum || checksum === this._prevClipChecksum)
+                            return;
+                        this._prevClipChecksum = checksum;
+                        const ext = imgMime.split('/')[1]?.split(';')[0]?.replace('jpeg', 'jpg') || 'png';
+                        const imgPath = GLib.build_filenamev([CLIPBOARD_CACHE_DIR, `${checksum}.${ext}`]);
+                        try {
+                            GLib.file_set_contents(imgPath, data);
+                        } catch (_e) {
+                            return;
+                        }
+                        const kb = Math.max(1, Math.round(data.length / 1024));
+                        this._addClipboardItem({
+                            kind: 'image',
+                            mime: imgMime,
+                            imagePath: imgPath,
+                            sizeLabel: `${kb} KB`,
+                            checksum,
+                            text: `Copied Image (${ext.toUpperCase()} · ${kb} KB)`,
+                        });
+                    });
+                    return;
+                }
+
+                if (textMime) {
+                    this._readSelectionBytes(selectionSource, textMime, gbytes => {
+                        if (!this._settings || !gbytes)
+                            return;
+                        const text = new TextDecoder().decode(gbytes.get_data() || new Uint8Array());
+                        if (!text || !text.trim())
+                            return;
+                        this._addClipboardEntry(text);
+                    });
+                    return;
+                }
+            } catch (_e) {
+                // Fall back to get_text
+            }
+        }
+
         try {
             const clipboard = St.Clipboard.get_default();
             clipboard.get_text(St.ClipboardType.CLIPBOARD, (_cb, text) => {
@@ -249,14 +436,25 @@ export class GnomeWidgetsTopBarManager {
     _addClipboardEntry(text) {
         if (!text || text.length > 32768)
             text = text.slice(0, 32768);
+        const checksum = GLib.compute_checksum_for_string(GLib.ChecksumType.MD5, text, -1);
+        this._prevClipChecksum = checksum;
+        this._addClipboardItem({kind: 'text', text, checksum});
+    }
+
+    _addClipboardItem(newItem) {
         const limit = Math.max(5, Math.min(100, this._settings?.get_int('topbar-clipboard-limit') || 50));
-        const existingIdx = this._clipboardHistory.findIndex(item => item.text === text);
+        const matchFn = item => {
+            if (newItem.checksum && item.checksum)
+                return item.checksum === newItem.checksum && (item.kind || 'text') === (newItem.kind || 'text');
+            return item.text === newItem.text;
+        };
+        const existingIdx = this._clipboardHistory.findIndex(matchFn);
         let pinned = false;
         if (existingIdx >= 0) {
             pinned = Boolean(this._clipboardHistory[existingIdx].pinned);
             this._clipboardHistory.splice(existingIdx, 1);
         }
-        this._clipboardHistory.unshift({text, pinned, ts: Date.now()});
+        this._clipboardHistory.unshift({...newItem, pinned, ts: Date.now()});
 
         const pinnedItems = this._clipboardHistory.filter(i => i.pinned);
         const unpinnedItems = this._clipboardHistory.filter(i => !i.pinned);
@@ -267,6 +465,34 @@ export class GnomeWidgetsTopBarManager {
         ];
         writeJsonFile(CLIPBOARD_FILE, this._clipboardHistory);
         this._renderClipboardList?.();
+    }
+
+    _copyClipboardEntry(entry) {
+        const cb = St.Clipboard.get_default();
+        if (entry?.kind === 'image' && entry.imagePath) {
+            try {
+                const [ok, raw] = GLib.file_get_contents(entry.imagePath);
+                if (ok && raw) {
+                    this._prevClipChecksum = entry.checksum || null;
+                    cb.set_content(St.ClipboardType.CLIPBOARD, entry.mime || 'image/png', GLib.Bytes.new(raw));
+                    return;
+                }
+            } catch (_e) {
+                // Ignore
+            }
+        }
+        if (entry?.kind === 'file' && Array.isArray(entry.paths) && entry.paths.length > 0) {
+            try {
+                this._prevClipChecksum = entry.checksum || null;
+                const payload = `${entry.operation || 'copy'}\n${entry.paths.join('\n')}`;
+                const bytes = GLib.Bytes.new(new TextEncoder().encode(payload));
+                cb.set_content(St.ClipboardType.CLIPBOARD, 'x-special/gnome-copied-files', bytes);
+                return;
+            } catch (_e) {
+                // Fallback to text path
+            }
+        }
+        this._copyToClipboard(entry?.text || '');
     }
 
     _copyToClipboard(text) {
@@ -493,11 +719,67 @@ export class GnomeWidgetsTopBarManager {
         this._isInternalPlacementUpdate = false;
     }
 
-    _makeTopBarDraggable(moduleId, btn) {
+    _toggleDropDownTerminal() {
+        const launchFallback = () => {
+            try {
+                const scriptFile = this._ext?.dir?.get_child('dropdown_terminal.py');
+                const scriptPath = scriptFile?.get_path();
+                if (scriptPath) {
+                    const proc = Gio.Subprocess.new(
+                        ['python3', scriptPath, '--toggle'],
+                        Gio.SubprocessFlags.NONE
+                    );
+                    this._ddtermFallbackProc = proc;
+                    return;
+                }
+            } catch (_e) {
+                // Fallback to system terminal
+            }
+            try {
+                GLib.spawn_command_line_async(
+                    'sh -c "gnome-terminal || ptyxis || kgx || kitty || alacritty || konsole"'
+                );
+            } catch (_e) {
+                // Ignore
+            }
+        };
+
+        try {
+            Gio.DBus.session.call(
+                'org.gnome.Shell',
+                '/org/gnome/Shell/Extensions/ddterm',
+                'com.github.amezin.ddterm.Extension',
+                'Toggle',
+                null,
+                null,
+                Gio.DBusCallFlags.NO_AUTO_START,
+                1500,
+                null,
+                (conn, res) => {
+                    try {
+                        conn.call_finish(res);
+                    } catch (_e) {
+                        launchFallback();
+                    }
+                }
+            );
+        } catch (_e) {
+            launchFallback();
+        }
+    }
+
+    _makeTopBarDraggable(moduleId, btn, onPrimaryClick = null) {
         btn.connect('button-press-event', (_actor, event) => {
-            if (event.get_button() !== 1 || !this._settings)
+            const buttonNum = event.get_button();
+            if (buttonNum === 3 && onPrimaryClick) {
+                btn.menu?.toggle();
+                return Clutter.EVENT_STOP;
+            }
+            if (buttonNum !== 1 || !this._settings)
                 return Clutter.EVENT_PROPAGATE;
-            if (this._settings.get_boolean('topbar-lock-drag'))
+
+            const dragLocked = this._settings.get_boolean('topbar-lock-drag');
+            if (dragLocked && !onPrimaryClick)
                 return Clutter.EVENT_PROPAGATE;
 
             // Let nested action buttons (e.g. Play/Pause/Prev/Next in media pill) click normally
@@ -531,11 +813,19 @@ export class GnomeWidgetsTopBarManager {
                 if (type === Clutter.EventType.BUTTON_RELEASE && ev.get_button() === 1) {
                     const wasDragging = dragging;
                     finishDrag(wasDragging);
+                    if (!wasDragging && onPrimaryClick) {
+                        onPrimaryClick();
+                        return Clutter.EVENT_STOP;
+                    }
                     return wasDragging ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
                 }
                 if (type === Clutter.EventType.TOUCH_END) {
                     const wasDragging = dragging;
                     finishDrag(wasDragging);
+                    if (!wasDragging && onPrimaryClick) {
+                        onPrimaryClick();
+                        return Clutter.EVENT_STOP;
+                    }
                     return wasDragging ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
                 }
                 if (type === Clutter.EventType.MOTION) {
@@ -543,6 +833,8 @@ export class GnomeWidgetsTopBarManager {
                         finishDrag(false);
                         return Clutter.EVENT_PROPAGATE;
                     }
+                    if (dragLocked)
+                        return Clutter.EVENT_PROPAGATE;
                     const [curX, curY] = ev.get_coords();
                     if (!dragging && Math.abs(curX - startX) < 7 && Math.abs(curY - startY) < 7)
                         return Clutter.EVENT_PROPAGATE;
@@ -558,7 +850,7 @@ export class GnomeWidgetsTopBarManager {
                 return Clutter.EVENT_PROPAGATE;
             });
 
-            return Clutter.EVENT_PROPAGATE;
+            return onPrimaryClick ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
         });
     }
 
@@ -614,7 +906,11 @@ export class GnomeWidgetsTopBarManager {
         for (const item of defaultEntries) {
             try {
                 const indicator = item.builder();
-                this._makeTopBarDraggable(item.id, indicator);
+                this._makeTopBarDraggable(
+                    item.id,
+                    indicator,
+                    item.id === 'shell' ? () => this._toggleDropDownTerminal() : null
+                );
                 this._moduleIndicators[item.id] = indicator;
                 this._addIndicator(item.role, indicator, validDefaultBox, defaultPos);
                 defaultPos += 1;
@@ -628,7 +924,11 @@ export class GnomeWidgetsTopBarManager {
         for (const item of customEntries) {
             try {
                 const indicator = item.builder();
-                this._makeTopBarDraggable(item.id, indicator);
+                this._makeTopBarDraggable(
+                    item.id,
+                    indicator,
+                    item.id === 'shell' ? () => this._toggleDropDownTerminal() : null
+                );
                 this._moduleIndicators[item.id] = indicator;
                 const boxActor = this._getPanelBoxActor(item.box);
                 const clamped = Math.max(0, Math.min(boxActor.get_n_children(), item.index));
@@ -915,9 +1215,10 @@ export class GnomeWidgetsTopBarManager {
         const filterDefs = [
             ['all', 'All'],
             ['pinned', 'Pinned'],
+            ['file', 'Files'],
+            ['image', 'Images'],
             ['url', 'Links'],
-            ['color', 'Colors'],
-            ['code', 'Code'],
+            ['text', 'Text'],
         ];
         const filterRow = new St.BoxLayout({
             vertical: false,
@@ -995,12 +1296,16 @@ export class GnomeWidgetsTopBarManager {
             const autoClose = this._settings?.get_boolean('topbar-clipboard-auto-close') ?? true;
 
             const items = this._clipboardHistory.filter(item => {
-                if (q && !item.text.toLowerCase().includes(q))
+                const meta = detectClipType(item);
+                const hay = `${item.text || ''} ${item.subtitle || ''} ${item.previewSnippet || ''} ${meta.badge}`.toLowerCase();
+                if (q && !hay.includes(q))
                     return false;
                 if (activeFilter === 'pinned')
                     return Boolean(item.pinned);
+                if (activeFilter === 'text')
+                    return ['text', 'code', 'color'].includes(meta.type);
                 if (activeFilter !== 'all')
-                    return detectClipType(item.text).type === activeFilter;
+                    return meta.type === activeFilter;
                 return true;
             });
 
@@ -1017,17 +1322,31 @@ export class GnomeWidgetsTopBarManager {
             }
 
             for (const entry of items) {
-                const meta = detectClipType(entry.text);
-                const isExpanded = expandedSet.has(entry.text);
+                const meta = detectClipType(entry);
+                const expandKey = entry.checksum || entry.text;
+                const isExpanded = expandedSet.has(expandKey);
                 const rowWrap = new St.BoxLayout({
                     style_class: 'nothing-topbar-list-row',
                     vertical: true,
                     style: 'spacing: 4px;',
                 });
 
-                const mainRow = new St.BoxLayout({vertical: false, style: 'spacing: 4px;'});
+                const mainRow = new St.BoxLayout({vertical: false, style: 'spacing: 6px;'});
 
-                if (meta.type === 'color') {
+                if (entry.kind === 'image' && entry.imagePath && GLib.file_test(entry.imagePath, GLib.FileTest.EXISTS)) {
+                    mainRow.add_child(new St.Widget({
+                        style_class: 'nothing-clip-thumb',
+                        style: `background-image: url("file://${entry.imagePath}"); background-size: cover; background-position: center;`,
+                        y_align: Clutter.ActorAlign.CENTER,
+                    }));
+                } else if (entry.kind === 'file') {
+                    mainRow.add_child(new St.Icon({
+                        icon_name: entry.icon || 'x-office-document-symbolic',
+                        icon_size: 18,
+                        y_align: Clutter.ActorAlign.CENTER,
+                        style: 'margin-left: 4px;',
+                    }));
+                } else if (meta.type === 'color') {
                     mainRow.add_child(new St.Widget({
                         style_class: 'nothing-clip-swatch',
                         style: `background-color: ${meta.color};`,
@@ -1040,9 +1359,12 @@ export class GnomeWidgetsTopBarManager {
                     x_align: Clutter.ActorAlign.START,
                     style_class: 'nothing-topbar-item-btn',
                 });
+                const rawPreviewSource = entry.kind === 'file'
+                    ? (isExpanded ? (entry.previewSnippet || entry.subtitle || entry.text) : entry.text)
+                    : (entry.text || '');
                 const preview = isExpanded
-                    ? entry.text.trim().slice(0, 420)
-                    : entry.text.replace(/\s+/g, ' ').trim().slice(0, 62);
+                    ? rawPreviewSource.trim().slice(0, 420)
+                    : rawPreviewSource.replace(/\s+/g, ' ').trim().slice(0, 62);
                 const lbl = new St.Label({
                     text: preview || '(whitespace)',
                     y_align: Clutter.ActorAlign.CENTER,
@@ -1055,21 +1377,27 @@ export class GnomeWidgetsTopBarManager {
                 }
                 copyBtn.set_child(lbl);
                 copyBtn.connect('clicked', () => {
-                    this._copyToClipboard(entry.text);
+                    this._copyClipboardEntry(entry);
                     countLbl.set_text('Copied!');
                     if (autoClose)
                         btn.menu.close();
                 });
                 mainRow.add_child(copyBtn);
 
-                if (meta.type === 'url') {
+                if (meta.type === 'url' || entry.kind === 'file' || (entry.kind === 'image' && entry.imagePath)) {
                     const openBtn = new St.Button({
                         style_class: 'nothing-topbar-icon-btn',
                         child: new St.Icon({icon_name: 'send-to-symbolic', icon_size: 13}),
                     });
                     openBtn.connect('clicked', () => {
                         try {
-                            Gio.AppInfo.launch_default_for_uri(entry.text.trim(), null);
+                            const uri = entry.kind === 'file'
+                                ? entry.paths?.[0]
+                                : entry.kind === 'image'
+                                    ? `file://${entry.imagePath}`
+                                    : entry.text.trim();
+                            if (uri)
+                                Gio.AppInfo.launch_default_for_uri(uri, null);
                             btn.menu.close();
                         } catch (_e) {
                             // Ignore
@@ -1078,19 +1406,35 @@ export class GnomeWidgetsTopBarManager {
                     mainRow.add_child(openBtn);
                 }
 
-                const trimBtn = new St.Button({
-                    style_class: 'nothing-topbar-icon-btn',
-                    child: new St.Icon({icon_name: 'edit-cut-symbolic', icon_size: 13}),
-                });
-                trimBtn.connect('clicked', () => {
-                    this._copyToClipboard(entry.text.trim());
-                    countLbl.set_text('Copied trimmed!');
-                    if (autoClose)
-                        btn.menu.close();
-                });
-                mainRow.add_child(trimBtn);
+                if (entry.kind === 'file' && entry.subtitle) {
+                    const pathCopyBtn = new St.Button({
+                        style_class: 'nothing-topbar-icon-btn',
+                        child: new St.Icon({icon_name: 'edit-copy-symbolic', icon_size: 13}),
+                    });
+                    pathCopyBtn.connect('clicked', () => {
+                        this._copyToClipboard(entry.subtitle);
+                        countLbl.set_text('Copied path!');
+                        if (autoClose)
+                            btn.menu.close();
+                    });
+                    mainRow.add_child(pathCopyBtn);
+                } else if (!entry.kind || entry.kind === 'text') {
+                    const trimBtn = new St.Button({
+                        style_class: 'nothing-topbar-icon-btn',
+                        child: new St.Icon({icon_name: 'edit-cut-symbolic', icon_size: 13}),
+                    });
+                    trimBtn.connect('clicked', () => {
+                        this._copyToClipboard(entry.text.trim());
+                        countLbl.set_text('Copied trimmed!');
+                        if (autoClose)
+                            btn.menu.close();
+                    });
+                    mainRow.add_child(trimBtn);
+                }
 
-                if (entry.text.length > 62 || entry.text.includes('\n')) {
+                const canExpand = (entry.kind === 'file' && (entry.previewSnippet || (entry.subtitle && entry.subtitle.length > 36)))
+                    || ((entry.text || '').length > 62 || (entry.text || '').includes('\n'));
+                if (canExpand) {
                     const expBtn = new St.Button({
                         style_class: 'nothing-topbar-icon-btn',
                         child: new St.Icon({
@@ -1100,9 +1444,9 @@ export class GnomeWidgetsTopBarManager {
                     });
                     expBtn.connect('clicked', () => {
                         if (isExpanded)
-                            expandedSet.delete(entry.text);
+                            expandedSet.delete(expandKey);
                         else
-                            expandedSet.add(entry.text);
+                            expandedSet.add(expandKey);
                         this._renderClipboardList();
                     });
                     mainRow.add_child(expBtn);
@@ -1139,17 +1483,23 @@ export class GnomeWidgetsTopBarManager {
                 rowWrap.add_child(mainRow);
 
                 if (showMeta) {
-                    const lineCount = entry.text.split('\n').length;
+                    const metaInfo = entry.kind === 'image'
+                        ? (entry.sizeLabel || entry.mime || 'Image')
+                        : entry.kind === 'file'
+                            ? (entry.subtitle || '').slice(0, 44)
+                            : `${(entry.text || '').length} chars${(entry.text || '').includes('\n') ? ` · ${(entry.text || '').split('\n').length} lines` : ''}`;
                     const metaRow = new St.BoxLayout({vertical: false, style: 'spacing: 6px; padding-left: 4px;'});
                     metaRow.add_child(new St.Label({
                         text: meta.badge,
                         style_class: 'nothing-clip-badge',
                     }));
-                    metaRow.add_child(new St.Label({
-                        text: `${entry.text.length} chars${lineCount > 1 ? ` · ${lineCount} lines` : ''}`,
+                    const infoLbl = new St.Label({
+                        text: metaInfo,
                         style_class: 'nothing-topbar-muted',
                         x_expand: true,
-                    }));
+                    });
+                    infoLbl.clutter_text.set_ellipsize(Pango.EllipsizeMode.MIDDLE);
+                    metaRow.add_child(infoLbl);
                     const rel = formatRelTime(entry.ts);
                     if (rel) {
                         metaRow.add_child(new St.Label({

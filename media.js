@@ -258,6 +258,8 @@ export class MediaSyncManager {
         this._artInflight = new Set();
         this._lyricsCache = new Map();
         this._lyricsInflight = new Set();
+        this._dbusSignalIds = [];
+        this._fastRefreshIds = [];
 
         this._players = [];
         this._activeState = {
@@ -296,6 +298,93 @@ export class MediaSyncManager {
         } catch (_e) {
             // Ignore
         }
+
+        this._subscribeDbusSignals();
+    }
+
+    _subscribeDbusSignals() {
+        try {
+            const propSig = Gio.DBus.session.signal_subscribe(
+                null,
+                'org.freedesktop.DBus.Properties',
+                'PropertiesChanged',
+                '/org/mpris/MediaPlayer2',
+                'org.mpris.MediaPlayer2.Player',
+                Gio.DBusSignalFlags.NONE,
+                (_conn, _sender, _path, _iface, _signal, params) => {
+                    if (!this._cancellable || this._cancellable.is_cancelled())
+                        return;
+                    try {
+                        const [, changed] = params.deep_unpack();
+                        if (changed && Object.keys(changed).length > 0)
+                            this._scheduleFastRefresh(40);
+                    } catch (_e) {
+                        this._scheduleFastRefresh(40);
+                    }
+                }
+            );
+            const seekSig = Gio.DBus.session.signal_subscribe(
+                null,
+                'org.mpris.MediaPlayer2.Player',
+                'Seeked',
+                '/org/mpris/MediaPlayer2',
+                null,
+                Gio.DBusSignalFlags.NONE,
+                (_conn, _sender, _path, _iface, _signal, params) => {
+                    if (!this._cancellable || this._cancellable.is_cancelled())
+                        return;
+                    try {
+                        const [posUs] = params.deep_unpack();
+                        this._activeState = {
+                            ...this._activeState,
+                            positionMs: Math.max(0, Math.round(Number(posUs) / 1000)),
+                            positionUpdatedAt: Date.now(),
+                        };
+                        this._notify();
+                    } catch (_e) {
+                        // Ignore
+                    }
+                }
+            );
+            this._dbusSignalIds.push(propSig, seekSig);
+        } catch (_e) {
+            // Fallback to polling if signal subscription fails
+        }
+    }
+
+    _scheduleFastRefresh(delayMs = 80) {
+        if (!this._cancellable || this._cancellable.is_cancelled())
+            return;
+        const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delayMs, () => {
+            this._fastRefreshIds = this._fastRefreshIds.filter(x => x !== id);
+            if (!this._cancellable || this._cancellable.is_cancelled())
+                return GLib.SOURCE_REMOVE;
+            if (this._activeState.busName)
+                this._refreshActiveBus(this._activeState.busName);
+            else
+                this.poll();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._fastRefreshIds.push(id);
+    }
+
+    _refreshActiveBus(busName) {
+        if (!busName || !this._cancellable || this._cancellable.is_cancelled())
+            return;
+        this._fetchSinglePlayer(Gio.DBus.session, busName, info => {
+            if (!this._cancellable || this._cancellable.is_cancelled())
+                return;
+            if (!info) {
+                this.poll();
+                return;
+            }
+            const idx = this._players.findIndex(p => p.busName === busName);
+            if (idx >= 0)
+                this._players[idx] = info;
+            else
+                this._players.push(info);
+            this._applyPlayers(this._players);
+        });
     }
 
     subscribe(fn) {
@@ -629,6 +718,20 @@ export class MediaSyncManager {
     callMethod(method, busName = this._activeState.busName) {
         if (!busName || !this._cancellable || this._cancellable.is_cancelled())
             return;
+
+        // Instant optimistic UI state feedback
+        if (method === 'PlayPause' && this._activeState.busName === busName) {
+            const nextStatus = this._activeState.status === 'Playing' ? 'Paused' : 'Playing';
+            this._activeState = {
+                ...this._activeState,
+                status: nextStatus,
+                playing: nextStatus === 'Playing',
+                positionMs: this.getState().positionMs,
+                positionUpdatedAt: Date.now(),
+            };
+            this._notify();
+        }
+
         Gio.DBus.session.call(
             busName,
             '/org/mpris/MediaPlayer2',
@@ -640,8 +743,13 @@ export class MediaSyncManager {
             -1,
             this._cancellable,
             () => {
-                if (!this._cancellable?.is_cancelled())
-                    this.poll();
+                if (this._cancellable?.is_cancelled())
+                    return;
+                this._refreshActiveBus(busName);
+                if (method === 'Next' || method === 'Previous') {
+                    this._scheduleFastRefresh(160);
+                    this._scheduleFastRefresh(480);
+                }
             }
         );
     }
@@ -678,7 +786,7 @@ export class MediaSyncManager {
             this._cancellable,
             () => {
                 if (!this._cancellable?.is_cancelled())
-                    this.poll();
+                    this._refreshActiveBus(busName);
             }
         );
     }
@@ -687,7 +795,10 @@ export class MediaSyncManager {
         const s = this._activeState;
         if (s.shuffle === null || !s.busName)
             return;
-        this.setPlayerProperty('Shuffle', new GLib.Variant('b', !s.shuffle), s.busName);
+        const next = !s.shuffle;
+        this._activeState = {...this._activeState, shuffle: next};
+        this._notify();
+        this.setPlayerProperty('Shuffle', new GLib.Variant('b', next), s.busName);
     }
 
     cycleLoopStatus() {
@@ -696,6 +807,8 @@ export class MediaSyncManager {
             return;
         const order = ['None', 'Playlist', 'Track'];
         const next = order[(order.indexOf(s.loopStatus) + 1) % order.length];
+        this._activeState = {...this._activeState, loopStatus: next};
+        this._notify();
         this.setPlayerProperty('LoopStatus', new GLib.Variant('s', next), s.busName);
     }
 
@@ -704,6 +817,8 @@ export class MediaSyncManager {
         if (s.volume === null || !s.busName)
             return;
         const next = Math.max(0, Math.min(1, Math.round((s.volume + delta) * 20) / 20));
+        this._activeState = {...this._activeState, volume: next};
+        this._notify();
         this.setPlayerProperty('Volume', new GLib.Variant('d', next), s.busName);
     }
 
@@ -914,6 +1029,22 @@ export class MediaSyncManager {
     }
 
     destroy() {
+        for (const id of this._dbusSignalIds) {
+            try {
+                Gio.DBus.session.signal_unsubscribe(id);
+            } catch (_e) {
+                // Ignore
+            }
+        }
+        this._dbusSignalIds = [];
+        for (const id of this._fastRefreshIds) {
+            try {
+                GLib.source_remove(id);
+            } catch (_e) {
+                // Ignore
+            }
+        }
+        this._fastRefreshIds = [];
         this._listeners.clear();
         this._artCache.clear();
         this._artInflight.clear();
