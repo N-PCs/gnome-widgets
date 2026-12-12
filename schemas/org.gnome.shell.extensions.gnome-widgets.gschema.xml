@@ -159,7 +159,7 @@
       <summary>Top bar placement box (left, center, right)</summary>
     </key>
     <key name="topbar-shell-commands" type="s">
-      <default>'[{"label":"Terminal","cmd":"nohup sh -c \x27gnome-terminal || kgx || kitty || alacritty\x27 &gt;/dev/null 2&gt;&amp;1 &amp;"},{"label":"System Info","cmd":"uname -a &amp;&amp; uptime -p"},{"label":"Disk Usage","cmd":"df -h / /home"},{"label":"Local IP","cmd":"hostname -I"}]'</default>
+      <default>'[{"label":"Terminal","cmd":"(gnome-terminal || kgx || kitty || alacritty) &gt;/dev/null 2&gt;&amp;1 &amp;"},{"label":"System Info","cmd":"uname -a &amp;&amp; uptime -p"},{"label":"Disk Usage","cmd":"df -h / /home"},{"label":"Local IP","cmd":"hostname -I"}]'</default>
       <summary>Quick shell preset commands</summary>
     </key>
   </schema>
