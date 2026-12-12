@@ -1,0 +1,789 @@
+/* Base Widget Containers */
+.nothing-widget-card {
+  background-color: rgba(20, 20, 20, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 26px;
+  padding: 16px;
+  color: #f5f5f5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.nothing-widget-circle {
+  background-color: rgba(20, 20, 20, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  padding: 8px;
+  color: #f5f5f5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.nothing-widget-pill {
+  background-color: rgba(20, 20, 20, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  padding: 10px 22px;
+  color: #f5f5f5;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ================================================================
+ * Nothing OS Flavours
+ * ================================================================ */
+.flavour-oled-black .nothing-widget-card,
+.flavour-oled-black .nothing-widget-circle,
+.flavour-oled-black .nothing-widget-pill {
+  background-color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.flavour-nothing-glass .nothing-widget-card,
+.flavour-nothing-glass .nothing-widget-circle,
+.flavour-nothing-glass .nothing-widget-pill {
+  background-color: rgba(16, 16, 16, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.flavour-nothing-light .nothing-widget-card,
+.flavour-nothing-light .nothing-widget-circle,
+.flavour-nothing-light .nothing-widget-pill {
+  background-color: rgba(242, 242, 242, 0.94);
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  color: #141414;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.flavour-monochrome .nothing-widget-card,
+.flavour-monochrome .nothing-widget-circle,
+.flavour-monochrome .nothing-widget-pill {
+  background-color: rgba(20, 20, 20, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* ================================================================
+ * macOS Sonoma / Sequoia Flavours
+ * ================================================================ */
+.flavour-macos-dark .nothing-widget-card,
+.flavour-macos-dark .nothing-widget-pill {
+  background-color: rgba(30, 32, 38, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  border-radius: 22px;
+  color: #f5f5f7;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+}
+
+.flavour-macos-dark .nothing-widget-circle {
+  background-color: rgba(30, 32, 38, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  border-radius: 26px;
+  color: #f5f5f7;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+}
+
+.flavour-macos-light .nothing-widget-card,
+.flavour-macos-light .nothing-widget-pill {
+  background-color: rgba(246, 247, 250, 0.86);
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  border-radius: 22px;
+  color: #1d1d1f;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+.flavour-macos-light .nothing-widget-circle {
+  background-color: rgba(246, 247, 250, 0.88);
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  border-radius: 26px;
+  color: #1d1d1f;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+/* ================================================================
+ * Stock Android / Pixel Material You Flavours
+ * ================================================================ */
+.flavour-material-dark .nothing-widget-card,
+.flavour-material-dark .nothing-widget-circle,
+.flavour-material-dark .nothing-widget-pill {
+  background-color: rgba(36, 34, 42, 0.94);
+  border: 1px solid rgba(208, 188, 255, 0.22);
+  border-radius: 28px;
+  color: #e6e1e5;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+.flavour-material-dark .nothing-widget-circle {
+  border-radius: 999px;
+}
+
+.flavour-material-light .nothing-widget-card,
+.flavour-material-light .nothing-widget-circle,
+.flavour-material-light .nothing-widget-pill {
+  background-color: rgba(247, 242, 250, 0.96);
+  border: 1px solid rgba(103, 80, 164, 0.18);
+  border-radius: 28px;
+  color: #1c1b1f;
+  box-shadow: 0 10px 24px rgba(33, 0, 93, 0.12);
+}
+
+.flavour-material-light .nothing-widget-circle {
+  border-radius: 999px;
+}
+
+.flavour-material-sage .nothing-widget-card,
+.flavour-material-sage .nothing-widget-circle,
+.flavour-material-sage .nothing-widget-pill {
+  background-color: rgba(29, 36, 29, 0.95);
+  border: 1px solid rgba(166, 211, 156, 0.24);
+  border-radius: 28px;
+  color: #e2e3dd;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+.flavour-material-sage .nothing-widget-circle {
+  border-radius: 999px;
+}
+
+/* ================================================================
+ * Visual Styles
+ * ================================================================ */
+.style-compact .nothing-widget-card {
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.style-compact .nothing-widget-pill {
+  border-radius: 14px;
+  padding: 8px 16px;
+}
+
+.style-dot-matrix .nothing-widget-card,
+.style-dot-matrix .nothing-widget-pill {
+  font-family: "Doto", monospace;
+  letter-spacing: 1px;
+}
+
+.style-dot-matrix .nothing-date-num,
+.style-dot-matrix .nothing-weather-temp {
+  font-family: "Doto", monospace;
+  letter-spacing: 2px;
+}
+
+.style-macos-squircle .nothing-widget-card,
+.style-macos-squircle .nothing-widget-pill,
+.style-macos-squircle .nothing-digital-time,
+.style-macos-squircle .nothing-date-num,
+.style-macos-squircle .nothing-weather-temp,
+.style-macos-squircle .nothing-sys-title,
+.style-macos-squircle .nothing-sys-label,
+.style-macos-squircle .nothing-sys-value,
+.style-macos-squircle .nothing-sys-value-red,
+.style-macos-squircle .nothing-date-day,
+.style-macos-squircle .nothing-date-month,
+.style-macos-squircle .nothing-todo-header,
+.style-macos-squircle .nothing-todo-count {
+  font-family: "Inter", "SF Pro Display", sans-serif;
+  letter-spacing: -0.2px;
+}
+
+.style-macos-squircle .nothing-widget-card {
+  border-radius: 22px;
+}
+
+.style-material-expressive .nothing-widget-card {
+  border-radius: 32px;
+}
+
+.style-material-expressive .nothing-digital-time,
+.style-material-expressive .nothing-date-num,
+.style-material-expressive .nothing-weather-temp,
+.style-material-expressive .nothing-sys-title,
+.style-material-expressive .nothing-sys-label,
+.style-material-expressive .nothing-sys-value,
+.style-material-expressive .nothing-sys-value-red,
+.style-material-expressive .nothing-date-day,
+.style-material-expressive .nothing-date-month,
+.style-material-expressive .nothing-todo-header,
+.style-material-expressive .nothing-todo-count {
+  font-family: "Google Sans", "Roboto", "Cantarell", sans-serif;
+  letter-spacing: 0px;
+}
+
+/* Typography & Elements */
+.nothing-digital-time {
+  font-family: "Doto", monospace;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffffff;
+}
+
+.nothing-digital-ampm {
+  font-family: "Doto", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #9e9e9e;
+  margin-left: 6px;
+  margin-bottom: 3px;
+}
+
+.nothing-date-day {
+  font-family: serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #d71921;
+}
+
+.nothing-date-num {
+  font-family: serif;
+  font-size: 66px;
+  font-weight: 700;
+  color: #f5f5f5;
+}
+
+.nothing-date-month {
+  font-family: "Doto", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8e8e8e;
+}
+
+.nothing-weather-temp {
+  font-family: "Doto", monospace;
+  font-size: 36px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.nothing-weather-city {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.nothing-weather-cond {
+  font-size: 12px;
+  color: #9e9e9e;
+}
+
+.nothing-weather-hl {
+  font-size: 12px;
+  color: #bdbdbd;
+}
+
+.nothing-forecast-day {
+  font-size: 10px;
+  font-weight: 700;
+  color: #8e8e8e;
+}
+
+.nothing-forecast-temp {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f5f5f5;
+}
+
+.nothing-sys-title {
+  font-family: "Doto", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9e9e9e;
+  letter-spacing: 1.5px;
+}
+
+.nothing-sys-row {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 6px 10px;
+}
+
+.nothing-sys-label {
+  font-family: "Doto", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #cfcfcf;
+}
+
+.nothing-sys-value {
+  font-family: "Doto", monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.nothing-sys-value-red {
+  font-family: "Doto", monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #d71921;
+}
+
+.nothing-media-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.nothing-media-artist {
+  font-size: 12px;
+  color: #9e9e9e;
+}
+
+.nothing-media-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 8px;
+  color: #ffffff;
+}
+
+.nothing-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.nothing-media-btn-play {
+  background-color: #d71921;
+  border-radius: 999px;
+  padding: 8px;
+  color: #ffffff;
+}
+
+.nothing-media-btn-play:hover {
+  background-color: #ef2b33;
+}
+
+/* Light Flavour Overrides (Nothing Light, macOS Light, Material Light) */
+.flavour-nothing-light .nothing-digital-time,
+.flavour-nothing-light .nothing-date-num,
+.flavour-nothing-light .nothing-weather-temp,
+.flavour-nothing-light .nothing-weather-city,
+.flavour-nothing-light .nothing-forecast-temp,
+.flavour-nothing-light .nothing-sys-value,
+.flavour-nothing-light .nothing-media-title,
+.flavour-macos-light .nothing-digital-time,
+.flavour-macos-light .nothing-date-num,
+.flavour-macos-light .nothing-weather-temp,
+.flavour-macos-light .nothing-weather-city,
+.flavour-macos-light .nothing-forecast-temp,
+.flavour-macos-light .nothing-sys-value,
+.flavour-macos-light .nothing-media-title,
+.flavour-material-light .nothing-digital-time,
+.flavour-material-light .nothing-date-num,
+.flavour-material-light .nothing-weather-temp,
+.flavour-material-light .nothing-weather-city,
+.flavour-material-light .nothing-forecast-temp,
+.flavour-material-light .nothing-sys-value,
+.flavour-material-light .nothing-media-title {
+  color: #1c1b1f;
+}
+
+.flavour-nothing-light .nothing-digital-ampm,
+.flavour-nothing-light .nothing-date-month,
+.flavour-nothing-light .nothing-weather-cond,
+.flavour-nothing-light .nothing-weather-hl,
+.flavour-nothing-light .nothing-forecast-day,
+.flavour-nothing-light .nothing-sys-title,
+.flavour-nothing-light .nothing-sys-label,
+.flavour-nothing-light .nothing-media-artist,
+.flavour-macos-light .nothing-digital-ampm,
+.flavour-macos-light .nothing-date-month,
+.flavour-macos-light .nothing-weather-cond,
+.flavour-macos-light .nothing-weather-hl,
+.flavour-macos-light .nothing-forecast-day,
+.flavour-macos-light .nothing-sys-title,
+.flavour-macos-light .nothing-sys-label,
+.flavour-macos-light .nothing-media-artist,
+.flavour-material-light .nothing-digital-ampm,
+.flavour-material-light .nothing-date-month,
+.flavour-material-light .nothing-weather-cond,
+.flavour-material-light .nothing-weather-hl,
+.flavour-material-light .nothing-forecast-day,
+.flavour-material-light .nothing-sys-title,
+.flavour-material-light .nothing-sys-label,
+.flavour-material-light .nothing-media-artist {
+  color: #55555d;
+}
+
+.flavour-nothing-light .nothing-sys-row,
+.flavour-macos-light .nothing-sys-row {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.flavour-nothing-light .nothing-media-btn,
+.flavour-macos-light .nothing-media-btn {
+  background-color: rgba(0, 0, 0, 0.08);
+  color: #141414;
+}
+
+.flavour-nothing-light .nothing-media-btn:hover,
+.flavour-macos-light .nothing-media-btn:hover {
+  background-color: rgba(0, 0, 0, 0.16);
+}
+
+/* macOS Accent Overrides */
+.flavour-macos-dark .nothing-date-day { color: #ff453a; }
+.flavour-macos-light .nothing-date-day { color: #ff3b30; }
+.flavour-macos-dark .nothing-sys-value-red,
+.flavour-macos-dark .nothing-todo-count { color: #0a84ff; }
+.flavour-macos-light .nothing-sys-value-red,
+.flavour-macos-light .nothing-todo-count { color: #007aff; }
+.flavour-macos-dark .nothing-media-btn-play,
+.flavour-macos-dark .nothing-todo-check-done,
+.flavour-macos-dark .nothing-align-guide,
+.flavour-macos-dark .nothing-resize-handle {
+  background-color: #0a84ff;
+  border-color: #0a84ff;
+}
+.flavour-macos-light .nothing-media-btn-play,
+.flavour-macos-light .nothing-todo-check-done,
+.flavour-macos-light .nothing-align-guide,
+.flavour-macos-light .nothing-resize-handle {
+  background-color: #007aff;
+  border-color: #007aff;
+}
+
+/* Material You Accent & Tonal Overrides */
+.flavour-material-dark .nothing-date-day,
+.flavour-material-dark .nothing-sys-value-red,
+.flavour-material-dark .nothing-todo-count { color: #d0bcff; }
+.flavour-material-dark .nothing-sys-row,
+.flavour-material-dark .nothing-todo-row { background-color: rgba(208, 188, 255, 0.10); border-radius: 18px; }
+.flavour-material-dark .nothing-media-btn-play,
+.flavour-material-dark .nothing-todo-check-done {
+  background-color: #d0bcff;
+  border-color: #d0bcff;
+  color: #381e72;
+  border-radius: 16px;
+}
+
+.flavour-material-light .nothing-date-day,
+.flavour-material-light .nothing-sys-value-red,
+.flavour-material-light .nothing-todo-count { color: #6750a4; }
+.flavour-material-light .nothing-sys-row,
+.flavour-material-light .nothing-todo-row { background-color: rgba(103, 80, 164, 0.10); border-radius: 18px; }
+.flavour-material-light .nothing-media-btn { background-color: rgba(103, 80, 164, 0.12); color: #21005d; }
+.flavour-material-light .nothing-media-btn-play,
+.flavour-material-light .nothing-todo-check-done {
+  background-color: #6750a4;
+  border-color: #6750a4;
+  color: #ffffff;
+  border-radius: 16px;
+}
+
+.flavour-material-sage .nothing-date-day,
+.flavour-material-sage .nothing-sys-value-red,
+.flavour-material-sage .nothing-todo-count { color: #a6d39c; }
+.flavour-material-sage .nothing-sys-row,
+.flavour-material-sage .nothing-todo-row { background-color: rgba(166, 211, 156, 0.11); border-radius: 18px; }
+.flavour-material-sage .nothing-media-btn-play,
+.flavour-material-sage .nothing-todo-check-done {
+  background-color: #a6d39c;
+  border-color: #a6d39c;
+  color: #132e12;
+  border-radius: 16px;
+}
+
+/* Monochrome Flavour Overrides */
+.flavour-monochrome .nothing-date-day,
+.flavour-monochrome .nothing-sys-value-red {
+  color: #ffffff;
+}
+
+.flavour-monochrome .nothing-media-btn-play {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.flavour-monochrome .nothing-media-btn-play:hover {
+  background-color: #dcdcdc;
+}
+
+/* Digital Clock tight centered pill */
+.nothing-widget-pill {
+  padding: 10px 22px;
+}
+
+/* Daily Todo Widget */
+.nothing-todo-header {
+  font-family: "Doto", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #9e9e9e;
+}
+
+.nothing-todo-count {
+  font-family: "Doto", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #d71921;
+}
+
+.flavour-monochrome .nothing-todo-count {
+  color: #ffffff;
+}
+
+.nothing-todo-row {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 7px 10px;
+  margin-bottom: 5px;
+}
+
+.nothing-todo-row:hover {
+  background-color: rgba(255, 255, 255, 0.11);
+}
+
+.nothing-todo-check {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  margin-right: 8px;
+}
+
+.nothing-todo-check-done {
+  background-color: #d71921;
+  border-color: #d71921;
+}
+
+.flavour-monochrome .nothing-todo-check-done {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+
+.nothing-todo-text {
+  font-size: 12.5px;
+  color: #f5f5f5;
+}
+
+.nothing-todo-text-done {
+  font-size: 12.5px;
+  color: #7a7a7a;
+  text-decoration: line-through;
+}
+
+.nothing-todo-del {
+  color: #888888;
+  padding: 2px 5px;
+  border-radius: 8px;
+}
+
+.nothing-todo-del:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.nothing-todo-entry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 6px 10px;
+  color: #ffffff;
+  font-size: 12px;
+  caret-color: #ffffff;
+}
+
+.nothing-todo-entry:focus {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.nothing-todo-add-btn {
+  background-color: #ffffff;
+  color: #111111;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.nothing-todo-add-btn:hover {
+  background-color: #dcdcdc;
+}
+
+.flavour-nothing-light .nothing-todo-row,
+.flavour-macos-light .nothing-todo-row {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.flavour-nothing-light .nothing-todo-text,
+.flavour-macos-light .nothing-todo-text,
+.flavour-material-light .nothing-todo-text {
+  color: #1c1b1f;
+}
+
+.flavour-nothing-light .nothing-todo-check,
+.flavour-macos-light .nothing-todo-check,
+.flavour-material-light .nothing-todo-check {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+
+.flavour-nothing-light .nothing-todo-entry,
+.flavour-macos-light .nothing-todo-entry,
+.flavour-material-light .nothing-todo-entry {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.14);
+  color: #1c1b1f;
+}
+
+.flavour-nothing-light .nothing-todo-add-btn,
+.flavour-macos-light .nothing-todo-add-btn,
+.flavour-material-light .nothing-todo-add-btn {
+  background-color: #1c1b1f;
+  color: #ffffff;
+}
+
+/* Alignment Guides & Real-Time Resize Handle */
+.nothing-align-guide {
+  background-color: rgba(215, 25, 33, 0.78);
+}
+
+.flavour-monochrome .nothing-align-guide {
+  background-color: rgba(255, 255, 255, 0.65);
+}
+
+.nothing-resize-handle {
+  background-color: rgba(215, 25, 33, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.nothing-resize-handle:hover {
+  background-color: #ef2b33;
+}
+
+.flavour-monochrome .nothing-resize-handle {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(20, 20, 20, 0.9);
+}
+
+/* Top Bar Suite & Popup Menus */
+.nothing-panel-box {
+  spacing: 6px;
+}
+
+.nothing-panel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #d71921;
+}
+
+.nothing-panel-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nothing-panel-media-btn {
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+
+.nothing-panel-media-btn:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.nothing-topbar-popup {
+  padding: 10px 12px;
+}
+
+.nothing-topbar-entry {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: #f5f5f5;
+  font-size: 12px;
+}
+
+.nothing-topbar-entry:focus {
+  border-color: #d71921;
+}
+
+.nothing-topbar-muted {
+  font-size: 11px;
+  color: #9e9e9e;
+}
+
+.nothing-topbar-mini-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #f0f0f0;
+}
+
+.nothing-topbar-mini-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.nothing-topbar-accent-btn {
+  background-color: #d71921;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.nothing-topbar-accent-btn:hover {
+  background-color: #ef2b33;
+}
+
+.nothing-topbar-list-row {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 4px 6px;
+}
+
+.nothing-topbar-list-row:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+}
+
+.nothing-topbar-item-btn {
+  padding: 3px 4px;
+  font-size: 12px;
+  color: #f5f5f5;
+}
+
+.nothing-topbar-icon-btn {
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #9e9e9e;
+  font-weight: 700;
+}
+
+.nothing-topbar-icon-btn:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.nothing-topbar-pin-active {
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #d71921;
+  font-weight: 700;
+}
+
+.nothing-topbar-shell-out-wrap {
+  background-color: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.nothing-topbar-shell-out {
+  font-family: monospace;
+  font-size: 11px;
+  color: #e6e6e6;
+}
+
+.nothing-topbar-emoji-btn {
+  width: 38px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 19px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.nothing-topbar-emoji-btn:hover {
+  background-color: rgba(215, 25, 33, 0.28);
+}

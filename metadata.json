@@ -1,0 +1,8 @@
+{
+  "uuid": "gnome-widgets@local",
+  "name": "GNOME Widgets",
+  "description": "All-in-one desktop widgets & top bar suite for GNOME Shell (45–50) with Nothing OS, macOS, and Android Material You themes, real-time resizing, smart alignment guides, and daily utilities.",
+  "settings-schema": "org.gnome.shell.extensions.gnome-widgets",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "version-name": "3.0"
+}

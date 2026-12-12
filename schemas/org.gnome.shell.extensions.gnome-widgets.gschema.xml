@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.gnome-widgets" path="/org/gnome/shell/extensions/gnome-widgets/">
+    <key name="flavour" type="s">
+      <default>'nothing-dark'</default>
+      <summary>Widget theme flavour (Nothing OS, macOS, Material You)</summary>
+    </key>
+    <key name="widget-style" type="s">
+      <default>'rounded'</default>
+      <summary>Widget visual style</summary>
+    </key>
+    <key name="lock-positions" type="b">
+      <default>false</default>
+      <summary>Lock widget positions and sizes</summary>
+    </key>
+    <key name="reset-positions-nonce" type="i">
+      <default>0</default>
+      <summary>Incremented to reset widget positions</summary>
+    </key>
+    <key name="snap-to-align" type="b">
+      <default>true</default>
+      <summary>Snap widgets to align with other widgets and show guide lines</summary>
+    </key>
+    <key name="snap-gap" type="i">
+      <default>16</default>
+      <summary>Preferred spacing gap between aligned widgets in pixels</summary>
+    </key>
+    <key name="global-scale" type="d">
+      <default>1.0</default>
+      <summary>Global scale multiplier for all widgets</summary>
+    </key>
+    <key name="layout-preset" type="s">
+      <default>'default'</default>
+      <summary>Proportion and layout preset</summary>
+    </key>
+    <key name="apply-preset-nonce" type="i">
+      <default>0</default>
+      <summary>Incremented to apply selected layout preset</summary>
+    </key>
+    <key name="reset-sizes-nonce" type="i">
+      <default>0</default>
+      <summary>Incremented to reset per-widget scales</summary>
+    </key>
+
+    <key name="show-analog" type="b">
+      <default>true</default>
+    </key>
+    <key name="analog-show-seconds" type="b">
+      <default>true</default>
+    </key>
+    <key name="analog-size" type="s">
+      <default>'medium'</default>
+    </key>
+    <key name="analog-dial-style" type="s">
+      <default>'ticks'</default>
+    </key>
+
+    <key name="show-digital" type="b">
+      <default>true</default>
+    </key>
+    <key name="digital-24h" type="b">
+      <default>false</default>
+    </key>
+    <key name="digital-show-seconds" type="b">
+      <default>false</default>
+    </key>
+
+    <key name="show-date" type="b">
+      <default>true</default>
+    </key>
+    <key name="date-show-month" type="b">
+      <default>true</default>
+    </key>
+
+    <key name="show-weather" type="b">
+      <default>true</default>
+    </key>
+    <key name="weather-location" type="s">
+      <default>''</default>
+    </key>
+    <key name="weather-unit" type="s">
+      <default>'C'</default>
+    </key>
+    <key name="weather-show-forecast" type="b">
+      <default>true</default>
+    </key>
+    <key name="weather-refresh-nonce" type="i">
+      <default>0</default>
+    </key>
+
+    <key name="show-system" type="b">
+      <default>true</default>
+    </key>
+    <key name="system-show-bat" type="b">
+      <default>true</default>
+    </key>
+    <key name="system-show-cpu" type="b">
+      <default>true</default>
+    </key>
+    <key name="system-show-ram" type="b">
+      <default>true</default>
+    </key>
+    <key name="system-interval" type="i">
+      <default>3</default>
+    </key>
+
+    <key name="show-media" type="b">
+      <default>true</default>
+    </key>
+    <key name="media-hide-idle" type="b">
+      <default>false</default>
+    </key>
+
+    <key name="show-todo" type="b">
+      <default>true</default>
+    </key>
+    <key name="todo-hide-completed" type="b">
+      <default>false</default>
+    </key>
+    <key name="todo-items" type="s">
+      <default>'[{"text":"Review daily goals","done":false},{"text":"Check calendar &amp; messages","done":false}]'</default>
+    </key>
+
+    <key name="widgets-enabled" type="b">
+      <default>true</default>
+      <summary>Master toggle to show or hide desktop widgets</summary>
+    </key>
+
+    <key name="topbar-show-hub" type="b">
+      <default>true</default>
+      <summary>Show GNOME Widgets Hub control center in top bar</summary>
+    </key>
+    <key name="topbar-show-clipboard" type="b">
+      <default>true</default>
+      <summary>Show Clipboard Manager in top bar</summary>
+    </key>
+    <key name="topbar-clipboard-limit" type="i">
+      <default>25</default>
+      <summary>Maximum clipboard history entries</summary>
+    </key>
+    <key name="topbar-show-shell" type="b">
+      <default>true</default>
+      <summary>Show Quick Shell command runner in top bar</summary>
+    </key>
+    <key name="topbar-show-emoji" type="b">
+      <default>true</default>
+      <summary>Show Emoji &amp; Symbol picker in top bar</summary>
+    </key>
+    <key name="topbar-show-sys" type="b">
+      <default>true</default>
+      <summary>Show compact CPU/RAM monitor in top bar</summary>
+    </key>
+    <key name="topbar-show-media" type="b">
+      <default>true</default>
+      <summary>Show compact media player in top bar</summary>
+    </key>
+    <key name="topbar-position" type="s">
+      <default>'right'</default>
+      <summary>Top bar placement box (left, center, right)</summary>
+    </key>
+    <key name="topbar-shell-commands" type="s">
+      <default>'[{"label":"Terminal","cmd":"nohup sh -c \x27gnome-terminal || kgx || kitty || alacritty\x27 &gt;/dev/null 2&gt;&amp;1 &amp;"},{"label":"System Info","cmd":"uname -a &amp;&amp; uptime -p"},{"label":"Disk Usage","cmd":"df -h / /home"},{"label":"Local IP","cmd":"hostname -I"}]'</default>
+      <summary>Quick shell preset commands</summary>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,735 @@
+import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
+import Gtk from 'gi://Gtk';
+
+import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+const THEMES = [
+    {id: 'nothing-dark', name: 'Nothing Dark', badge: 'Nothing OS', style: 'dot-matrix'},
+    {id: 'nothing-light', name: 'Nothing Light', badge: 'Nothing OS', style: 'dot-matrix'},
+    {id: 'oled-black', name: 'OLED Pure Black', badge: 'Nothing OS', style: 'rounded'},
+    {id: 'nothing-glass', name: 'Nothing Glass', badge: 'Nothing OS', style: 'rounded'},
+    {id: 'monochrome', name: 'Monochrome', badge: 'Nothing OS', style: 'dot-matrix'},
+    {id: 'macos-dark', name: 'macOS Dark (Frosted)', badge: 'macOS Sequoia', style: 'macos-squircle'},
+    {id: 'macos-light', name: 'macOS Light (Frosted)', badge: 'macOS Sequoia', style: 'macos-squircle'},
+    {id: 'material-dark', name: 'Material You Dark', badge: 'Android M3', style: 'material-expressive'},
+    {id: 'material-light', name: 'Material You Light', badge: 'Android M3', style: 'material-expressive'},
+    {id: 'material-sage', name: 'Material You Sage', badge: 'Android M3', style: 'material-expressive'},
+];
+
+function bindCombo(combo, settings, key, values) {
+    const current = settings.get_string(key);
+    const idx = Math.max(0, values.indexOf(current));
+    combo.set_selected(idx);
+    combo.connect('notify::selected', () => {
+        const chosen = values[combo.get_selected()];
+        if (chosen !== undefined && settings.get_string(key) !== chosen)
+            settings.set_string(key, chosen);
+    });
+    settings.connect(`changed::${key}`, () => {
+        const updated = values.indexOf(settings.get_string(key));
+        if (updated >= 0 && combo.get_selected() !== updated)
+            combo.set_selected(updated);
+    });
+}
+
+function addSwitch(group, settings, key, title, subtitle = '') {
+    const row = new Adw.SwitchRow({
+        title,
+        subtitle,
+    });
+    settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
+    group.add(row);
+    return row;
+}
+
+export default class GnomeWidgetsPreferences extends ExtensionPreferences {
+    fillPreferencesWindow(window) {
+        const settings = this.getSettings();
+        window.set_default_size(700, 740);
+
+        // ============================================================
+        // Page 1: Appearance & Theme Gallery
+        // ============================================================
+        const appearancePage = new Adw.PreferencesPage({
+            title: 'Appearance',
+            icon_name: 'applications-graphics-symbolic',
+        });
+
+        const galleryGroup = new Adw.PreferencesGroup({
+            title: 'Theme Gallery & UI Previews',
+            description: 'Preview and choose between Nothing OS, macOS, and Stock Android Material You widget styles',
+        });
+
+        const flowBox = new Gtk.FlowBox({
+            selection_mode: Gtk.SelectionMode.NONE,
+            max_children_per_line: 2,
+            min_children_per_line: 2,
+            column_spacing: 12,
+            row_spacing: 12,
+            homogeneous: true,
+        });
+
+        const previewsDir = this.dir.get_child('assets').get_child('previews');
+        const themeCards = {};
+
+        const syncThemeCards = () => {
+            const activeId = settings.get_string('flavour');
+            for (const [id, entry] of Object.entries(themeCards)) {
+                const isActive = id === activeId;
+                entry.checkIcon.set_visible(isActive);
+                entry.btn.set_css_classes(isActive ? ['suggested-action'] : ['card']);
+            }
+        };
+
+        for (const theme of THEMES) {
+            const btn = new Gtk.Button({
+                css_classes: ['card'],
+                hexpand: true,
+            });
+            const cardBox = new Gtk.Box({
+                orientation: Gtk.Orientation.VERTICAL,
+                spacing: 6,
+                margin_top: 8,
+                margin_bottom: 8,
+                margin_start: 8,
+                margin_end: 8,
+            });
+
+            const previewFile = previewsDir.get_child(`${theme.id}.svg`);
+            const picture = Gtk.Picture.new_for_file(previewFile);
+            picture.set_content_fit(Gtk.ContentFit.CONTAIN);
+            picture.set_can_shrink(true);
+            picture.set_size_request(250, 140);
+            cardBox.append(picture);
+
+            const metaRow = new Gtk.Box({
+                orientation: Gtk.Orientation.HORIZONTAL,
+                spacing: 6,
+            });
+            const textCol = new Gtk.Box({
+                orientation: Gtk.Orientation.VERTICAL,
+                hexpand: true,
+            });
+            const titleLbl = new Gtk.Label({
+                label: theme.name,
+                xalign: 0,
+                css_classes: ['heading'],
+            });
+            const subLbl = new Gtk.Label({
+                label: theme.badge,
+                xalign: 0,
+                css_classes: ['dim-label', 'caption'],
+            });
+            textCol.append(titleLbl);
+            textCol.append(subLbl);
+
+            const checkIcon = new Gtk.Image({
+                icon_name: 'emblem-ok-symbolic',
+                valign: Gtk.Align.CENTER,
+                visible: false,
+            });
+
+            metaRow.append(textCol);
+            metaRow.append(checkIcon);
+            cardBox.append(metaRow);
+            btn.set_child(cardBox);
+
+            btn.connect('clicked', () => {
+                settings.set_string('flavour', theme.id);
+                if (theme.style)
+                    settings.set_string('widget-style', theme.style);
+            });
+
+            flowBox.append(btn);
+            themeCards[theme.id] = {btn, checkIcon};
+        }
+
+        syncThemeCards();
+        const flavourGallerySigId = settings.connect('changed::flavour', syncThemeCards);
+        window.connect('close-request', () => {
+            settings.disconnect(flavourGallerySigId);
+            return false;
+        });
+
+        galleryGroup.add(flowBox);
+        appearancePage.add(galleryGroup);
+
+        const styleGroup = new Adw.PreferencesGroup({
+            title: 'Theme & Shape Details',
+            description: 'Fine-tune the active theme flavour and widget typography/corner style',
+        });
+
+        const flavourValues = THEMES.map(t => t.id);
+        const flavourCombo = new Adw.ComboRow({
+            title: 'Active Theme Flavour',
+            model: Gtk.StringList.new(THEMES.map(t => `${t.name} — ${t.badge}`)),
+        });
+        bindCombo(flavourCombo, settings, 'flavour', flavourValues);
+        styleGroup.add(flavourCombo);
+
+        const shapeValues = ['rounded', 'dot-matrix', 'compact', 'macos-squircle', 'material-expressive'];
+        const shapeCombo = new Adw.ComboRow({
+            title: 'Widget Shape & Typography',
+            subtitle: 'Mix and match corner radii and fonts with any theme',
+            model: Gtk.StringList.new([
+                'Standard Rounded',
+                'Dot Matrix / Mono (Nothing OS)',
+                'Compact Sharp',
+                'macOS Squircle & Sans',
+                'Material You Expressive',
+            ]),
+        });
+        bindCombo(shapeCombo, settings, 'widget-style', shapeValues);
+        styleGroup.add(shapeCombo);
+
+        appearancePage.add(styleGroup);
+
+        const layoutGroup = new Adw.PreferencesGroup({
+            title: 'Desktop Placement, Alignment & Live Sizing',
+            description: 'Drag widgets on the desktop with smart snap guides, or resize in real time',
+        });
+
+        addSwitch(
+            layoutGroup,
+            settings,
+            'lock-positions',
+            'Lock Widget Positions',
+            'Prevent accidental dragging or resizing on the desktop'
+        );
+
+        addSwitch(
+            layoutGroup,
+            settings,
+            'snap-to-align',
+            'Snap & Alignment Guides',
+            'Show guide lines and snap edges, centers, and spacing while dragging'
+        );
+
+        const gapRow = new Adw.SpinRow({
+            title: 'Preferred Spacing Gap (px)',
+            subtitle: 'Consistent gap used by snap guides and layout presets',
+            adjustment: new Gtk.Adjustment({
+                lower: 4,
+                upper: 48,
+                step_increment: 2,
+                value: settings.get_int('snap-gap'),
+            }),
+        });
+        settings.bind('snap-gap', gapRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        layoutGroup.add(gapRow);
+
+        const presetValues = ['default', 'left-stack', 'right-stack', 'centered'];
+        const presetCombo = new Adw.ComboRow({
+            title: 'Proportion & Layout Preset',
+            subtitle: 'Arrange all widgets into a balanced proportional layout',
+            model: Gtk.StringList.new([
+                'Default Split (Left & Right)',
+                'Left Stack',
+                'Right Stack',
+                'Centered Grid',
+            ]),
+        });
+        bindCombo(presetCombo, settings, 'layout-preset', presetValues);
+        const applyPresetBtn = new Gtk.Button({
+            label: 'Apply',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['suggested-action'],
+        });
+        applyPresetBtn.connect('clicked', () => {
+            settings.set_int('apply-preset-nonce', settings.get_int('apply-preset-nonce') + 1);
+        });
+        presetCombo.add_suffix(applyPresetBtn);
+        layoutGroup.add(presetCombo);
+
+        const scaleRow = new Adw.ActionRow({
+            title: 'Global Widget Scale',
+            subtitle: 'Resize all widgets in real time (or drag any corner grip on desktop)',
+        });
+        const scaleAdj = new Gtk.Adjustment({
+            lower: 0.65,
+            upper: 1.60,
+            step_increment: 0.05,
+            page_increment: 0.1,
+            value: settings.get_double('global-scale'),
+        });
+        const scaleSlider = new Gtk.Scale({
+            orientation: Gtk.Orientation.HORIZONTAL,
+            adjustment: scaleAdj,
+            digits: 2,
+            draw_value: true,
+            value_pos: Gtk.PositionType.LEFT,
+            hexpand: true,
+            width_request: 180,
+            valign: Gtk.Align.CENTER,
+        });
+        scaleAdj.connect('value-changed', () => {
+            const v = Math.round(scaleAdj.get_value() * 100) / 100;
+            if (Math.abs(settings.get_double('global-scale') - v) > 0.001)
+                settings.set_double('global-scale', v);
+        });
+        const scaleSigId = settings.connect('changed::global-scale', () => {
+            const v = settings.get_double('global-scale');
+            if (Math.abs(scaleAdj.get_value() - v) > 0.001)
+                scaleAdj.set_value(v);
+        });
+        window.connect('close-request', () => {
+            settings.disconnect(scaleSigId);
+            return false;
+        });
+        scaleRow.add_suffix(scaleSlider);
+        layoutGroup.add(scaleRow);
+
+        const resetSizesRow = new Adw.ActionRow({
+            title: 'Reset Widget Sizes',
+            subtitle: 'Restore global scale and all per-widget corner resizes to 1.0x',
+        });
+        const resetSizesBtn = new Gtk.Button({
+            label: 'Reset Sizes',
+            valign: Gtk.Align.CENTER,
+        });
+        resetSizesBtn.connect('clicked', () => {
+            settings.set_int('reset-sizes-nonce', settings.get_int('reset-sizes-nonce') + 1);
+        });
+        resetSizesRow.add_suffix(resetSizesBtn);
+        layoutGroup.add(resetSizesRow);
+
+        const resetRow = new Adw.ActionRow({
+            title: 'Reset Widget Positions',
+            subtitle: 'Restore all widgets to their default grid layout',
+        });
+        const resetBtn = new Gtk.Button({
+            label: 'Reset',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['destructive-action'],
+        });
+        resetBtn.connect('clicked', () => {
+            settings.set_int('reset-positions-nonce', settings.get_int('reset-positions-nonce') + 1);
+        });
+        resetRow.add_suffix(resetBtn);
+        layoutGroup.add(resetRow);
+
+        appearancePage.add(layoutGroup);
+
+        const visibilityGroup = new Adw.PreferencesGroup({
+            title: 'Enabled Widgets',
+            description: 'Turn desktop widgets on or off individually or all at once',
+        });
+        addSwitch(
+            visibilityGroup,
+            settings,
+            'widgets-enabled',
+            'Show Desktop Widgets',
+            'Master switch for all desktop widgets'
+        );
+        addSwitch(visibilityGroup, settings, 'show-analog', 'Analog Clock');
+        addSwitch(visibilityGroup, settings, 'show-digital', 'Digital Clock');
+        addSwitch(visibilityGroup, settings, 'show-date', 'Date Card');
+        addSwitch(visibilityGroup, settings, 'show-system', 'System Monitor');
+        addSwitch(visibilityGroup, settings, 'show-weather', 'Weather');
+        addSwitch(visibilityGroup, settings, 'show-media', 'Media Player');
+        addSwitch(visibilityGroup, settings, 'show-todo', 'Daily Tasks');
+        appearancePage.add(visibilityGroup);
+
+        window.add(appearancePage);
+
+        // ============================================================
+        // Page 2: Weather & Media
+        // ============================================================
+        const weatherMediaPage = new Adw.PreferencesPage({
+            title: 'Weather & Media',
+            icon_name: 'weather-few-clouds-symbolic',
+        });
+
+        const weatherGroup = new Adw.PreferencesGroup({
+            title: 'Weather Widget',
+            description: 'Set a custom city or leave blank to auto-detect from IP',
+        });
+
+        addSwitch(weatherGroup, settings, 'show-weather', 'Show Weather Widget');
+
+        const locRow = new Adw.EntryRow({
+            title: 'Location (City, e.g. Tokyo, London, New Delhi)',
+            show_apply_button: true,
+        });
+        locRow.set_text(settings.get_string('weather-location'));
+        locRow.connect('apply', () => {
+            settings.set_string('weather-location', locRow.get_text().trim());
+        });
+        weatherGroup.add(locRow);
+
+        const unitValues = ['C', 'F'];
+        const unitCombo = new Adw.ComboRow({
+            title: 'Temperature Unit',
+            model: Gtk.StringList.new(['Celsius (°C)', 'Fahrenheit (°F)']),
+        });
+        bindCombo(unitCombo, settings, 'weather-unit', unitValues);
+        weatherGroup.add(unitCombo);
+
+        addSwitch(weatherGroup, settings, 'weather-show-forecast', 'Show 3-Day Mini Forecast');
+
+        const refreshRow = new Adw.ActionRow({
+            title: 'Refresh Weather Now',
+            subtitle: 'Immediately fetch latest weather for the configured location',
+        });
+        const refreshBtn = new Gtk.Button({
+            label: 'Refresh',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['suggested-action'],
+        });
+        refreshBtn.connect('clicked', () => {
+            settings.set_string('weather-location', locRow.get_text().trim());
+            settings.set_int('weather-refresh-nonce', settings.get_int('weather-refresh-nonce') + 1);
+        });
+        refreshRow.add_suffix(refreshBtn);
+        weatherGroup.add(refreshRow);
+
+        weatherMediaPage.add(weatherGroup);
+
+        const mediaGroup = new Adw.PreferencesGroup({
+            title: 'Media Player (MPRIS)',
+            description: 'Controls Spotify, Firefox, Chrome, VLC, and other media players',
+        });
+        addSwitch(mediaGroup, settings, 'show-media', 'Show Media Player Widget');
+        addSwitch(
+            mediaGroup,
+            settings,
+            'media-hide-idle',
+            'Auto-Hide When Idle',
+            'Only display the media card while an MPRIS player is active'
+        );
+        weatherMediaPage.add(mediaGroup);
+
+        window.add(weatherMediaPage);
+
+        // ============================================================
+        // Page 3: Clocks, Date & System
+        // ============================================================
+        const widgetsPage = new Adw.PreferencesPage({
+            title: 'Clocks & System',
+            icon_name: 'preferences-system-time-symbolic',
+        });
+
+        const analogGroup = new Adw.PreferencesGroup({title: 'Analog Clock'});
+        addSwitch(analogGroup, settings, 'show-analog', 'Show Analog Clock');
+        addSwitch(analogGroup, settings, 'analog-show-seconds', 'Show Second Hand');
+
+        const analogSizeValues = ['small', 'medium', 'large'];
+        const analogSizeCombo = new Adw.ComboRow({
+            title: 'Clock Size',
+            model: Gtk.StringList.new(['Small (156px)', 'Medium (186px)', 'Large (220px)']),
+        });
+        bindCombo(analogSizeCombo, settings, 'analog-size', analogSizeValues);
+        analogGroup.add(analogSizeCombo);
+
+        const dialValues = ['ticks', 'dots', 'minimal'];
+        const dialCombo = new Adw.ComboRow({
+            title: 'Dial Style',
+            model: Gtk.StringList.new(['Classic Ticks', 'Dot Matrix Ring', 'Minimal Clean']),
+        });
+        bindCombo(dialCombo, settings, 'analog-dial-style', dialValues);
+        analogGroup.add(dialCombo);
+        widgetsPage.add(analogGroup);
+
+        const digitalGroup = new Adw.PreferencesGroup({title: 'Digital Clock'});
+        addSwitch(digitalGroup, settings, 'show-digital', 'Show Digital Clock');
+        addSwitch(digitalGroup, settings, 'digital-24h', 'Use 24-Hour Format');
+        addSwitch(digitalGroup, settings, 'digital-show-seconds', 'Show Seconds');
+        widgetsPage.add(digitalGroup);
+
+        const dateGroup = new Adw.PreferencesGroup({title: 'Date Card'});
+        addSwitch(dateGroup, settings, 'show-date', 'Show Date Card');
+        addSwitch(dateGroup, settings, 'date-show-month', 'Show Month Label');
+        widgetsPage.add(dateGroup);
+
+        const sysGroup = new Adw.PreferencesGroup({title: 'System Monitor'});
+        addSwitch(sysGroup, settings, 'show-system', 'Show System Monitor Card');
+        addSwitch(sysGroup, settings, 'system-show-bat', 'Show Battery');
+        addSwitch(sysGroup, settings, 'system-show-cpu', 'Show CPU Usage');
+        addSwitch(sysGroup, settings, 'system-show-ram', 'Show RAM Usage');
+
+        const intervalRow = new Adw.SpinRow({
+            title: 'Update Interval (seconds)',
+            adjustment: new Gtk.Adjustment({
+                lower: 1,
+                upper: 10,
+                step_increment: 1,
+                value: settings.get_int('system-interval'),
+            }),
+        });
+        settings.bind('system-interval', intervalRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        sysGroup.add(intervalRow);
+        widgetsPage.add(sysGroup);
+
+        window.add(widgetsPage);
+
+        // ============================================================
+        // Page 4: Daily Tasks / Todo
+        // ============================================================
+        const todoPage = new Adw.PreferencesPage({
+            title: 'Daily Tasks',
+            icon_name: 'emblem-ok-symbolic',
+        });
+
+        const todoSettingsGroup = new Adw.PreferencesGroup({
+            title: 'Todo Widget Options',
+            description: 'Add and manage your daily tasks directly on your desktop or here',
+        });
+        addSwitch(todoSettingsGroup, settings, 'show-todo', 'Show Todo Widget');
+        addSwitch(todoSettingsGroup, settings, 'todo-hide-completed', 'Hide Completed Tasks');
+
+        const addTaskRow = new Adw.EntryRow({
+            title: 'Add New Task',
+            show_apply_button: true,
+        });
+        const loadItems = () => {
+            try {
+                const parsed = JSON.parse(settings.get_string('todo-items'));
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_e) {
+                return [];
+            }
+        };
+        const saveItems = items => settings.set_string('todo-items', JSON.stringify(items));
+
+        addTaskRow.connect('apply', () => {
+            const txt = addTaskRow.get_text().trim();
+            if (!txt)
+                return;
+            const items = loadItems();
+            items.push({text: txt, done: false});
+            addTaskRow.set_text('');
+            saveItems(items);
+        });
+        todoSettingsGroup.add(addTaskRow);
+
+        const clearDoneRow = new Adw.ActionRow({
+            title: 'Clear Completed Tasks',
+            subtitle: 'Remove all checked tasks from the list',
+        });
+        const clearDoneBtn = new Gtk.Button({
+            label: 'Clear Done',
+            valign: Gtk.Align.CENTER,
+        });
+        clearDoneBtn.connect('clicked', () => {
+            saveItems(loadItems().filter(i => i && !i.done));
+        });
+        clearDoneRow.add_suffix(clearDoneBtn);
+        todoSettingsGroup.add(clearDoneRow);
+        todoPage.add(todoSettingsGroup);
+
+        const todoListGroup = new Adw.PreferencesGroup({title: "Today's Tasks"});
+        let renderedRows = [];
+        const rebuildTodoRows = () => {
+            for (const r of renderedRows)
+                todoListGroup.remove(r);
+            renderedRows = [];
+
+            const items = loadItems();
+            if (items.length === 0) {
+                const emptyRow = new Adw.ActionRow({
+                    title: 'No tasks yet',
+                    subtitle: 'Type a task above and press Apply',
+                });
+                todoListGroup.add(emptyRow);
+                renderedRows.push(emptyRow);
+                return;
+            }
+
+            items.forEach((item, idx) => {
+                const row = new Adw.ActionRow({title: item.text || ''});
+                const check = new Gtk.CheckButton({
+                    active: Boolean(item.done),
+                    valign: Gtk.Align.CENTER,
+                });
+                check.connect('toggled', () => {
+                    const current = loadItems();
+                    if (current[idx]) {
+                        current[idx].done = check.get_active();
+                        saveItems(current);
+                    }
+                });
+                const delBtn = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                });
+                delBtn.connect('clicked', () => {
+                    const current = loadItems();
+                    current.splice(idx, 1);
+                    saveItems(current);
+                });
+                row.add_prefix(check);
+                row.add_suffix(delBtn);
+                todoListGroup.add(row);
+                renderedRows.push(row);
+            });
+        };
+
+        rebuildTodoRows();
+        const todoSigId = settings.connect('changed::todo-items', rebuildTodoRows);
+        window.connect('close-request', () => {
+            settings.disconnect(todoSigId);
+            return false;
+        });
+
+        todoPage.add(todoListGroup);
+        window.add(todoPage);
+
+        // ============================================================
+        // Page 5: Top Bar Suite
+        // ============================================================
+        const topBarPage = new Adw.PreferencesPage({
+            title: 'Top Bar Suite',
+            icon_name: 'view-app-grid-symbolic',
+        });
+
+        const topBarModulesGroup = new Adw.PreferencesGroup({
+            title: 'Top Bar Utilities',
+            description: 'All-in-one top bar modules managed by GNOME Widgets',
+        });
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-show-hub',
+            'GNOME Widgets Hub (Control Center)',
+            'Quick menu to switch themes, presets, scale, and toggle modules'
+        );
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-show-clipboard',
+            'Clipboard Manager',
+            'Searchable clipboard history with pin and quick copy'
+        );
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-show-shell',
+            'Quick Shell Access',
+            'Run bash commands and preset actions directly from the top bar'
+        );
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-show-emoji',
+            'Emoji & Symbol Picker',
+            'Searchable emoji and symbol grid with recent history'
+        );
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-show-sys',
+            'System Monitor Pill',
+            'Compact live CPU & RAM indicator with uptime & battery popup'
+        );
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-show-media',
+            'Media Player Pill',
+            'Compact MPRIS track title and inline playback controls'
+        );
+
+        const posValues = ['left', 'center', 'right'];
+        const posCombo = new Adw.ComboRow({
+            title: 'Top Bar Placement',
+            subtitle: 'Choose where the GNOME Widgets Suite icons appear on the panel',
+            model: Gtk.StringList.new(['Left', 'Center', 'Right']),
+        });
+        bindCombo(posCombo, settings, 'topbar-position', posValues);
+        topBarModulesGroup.add(posCombo);
+        topBarPage.add(topBarModulesGroup);
+
+        const topBarOptsGroup = new Adw.PreferencesGroup({
+            title: 'Clipboard & Quick Shell Options',
+        });
+        const clipLimitRow = new Adw.SpinRow({
+            title: 'Clipboard History Limit',
+            adjustment: new Gtk.Adjustment({
+                lower: 5,
+                upper: 100,
+                step_increment: 5,
+                value: settings.get_int('topbar-clipboard-limit'),
+            }),
+        });
+        settings.bind('topbar-clipboard-limit', clipLimitRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        topBarOptsGroup.add(clipLimitRow);
+
+        const loadShellCmds = () => {
+            try {
+                const parsed = JSON.parse(settings.get_string('topbar-shell-commands'));
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_e) {
+                return [];
+            }
+        };
+        const saveShellCmds = cmds => settings.set_string('topbar-shell-commands', JSON.stringify(cmds));
+
+        const newCmdLabelRow = new Adw.EntryRow({title: 'New Quick Command Label (e.g. Git Status)'});
+        const newCmdExecRow = new Adw.EntryRow({
+            title: 'Shell Command (e.g. git status)',
+            show_apply_button: true,
+        });
+        newCmdExecRow.connect('apply', () => {
+            const label = newCmdLabelRow.get_text().trim();
+            const cmd = newCmdExecRow.get_text().trim();
+            if (!label || !cmd)
+                return;
+            const list = loadShellCmds();
+            list.push({label, cmd});
+            newCmdLabelRow.set_text('');
+            newCmdExecRow.set_text('');
+            saveShellCmds(list);
+        });
+        topBarOptsGroup.add(newCmdLabelRow);
+        topBarOptsGroup.add(newCmdExecRow);
+        topBarPage.add(topBarOptsGroup);
+
+        const shellListGroup = new Adw.PreferencesGroup({
+            title: 'Saved Quick Shell Commands',
+            description: 'Shown as 1-click buttons inside the Quick Shell popup (up to 4)',
+        });
+        let renderedCmdRows = [];
+        const rebuildShellRows = () => {
+            for (const r of renderedCmdRows)
+                shellListGroup.remove(r);
+            renderedCmdRows = [];
+            const cmds = loadShellCmds();
+            if (cmds.length === 0) {
+                const empty = new Adw.ActionRow({title: 'No quick commands configured'});
+                shellListGroup.add(empty);
+                renderedCmdRows.push(empty);
+                return;
+            }
+            cmds.forEach((entry, idx) => {
+                const row = new Adw.ActionRow({
+                    title: entry.label || '',
+                    subtitle: entry.cmd || '',
+                });
+                const del = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                });
+                del.connect('clicked', () => {
+                    const current = loadShellCmds();
+                    current.splice(idx, 1);
+                    saveShellCmds(current);
+                });
+                row.add_suffix(del);
+                shellListGroup.add(row);
+                renderedCmdRows.push(row);
+            });
+        };
+        rebuildShellRows();
+        const shellSigId = settings.connect('changed::topbar-shell-commands', rebuildShellRows);
+        window.connect('close-request', () => {
+            settings.disconnect(shellSigId);
+            return false;
+        });
+        topBarPage.add(shellListGroup);
+
+        window.add(topBarPage);
+    }
+}

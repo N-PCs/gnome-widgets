@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="148" viewBox="0 0 260 148">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e5ddf7"/>
+      <stop offset="100%" stop-color="#d7e3fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="260" height="148" rx="12" fill="url(#bg)"/>
+  <circle cx="46" cy="46" r="30" fill="#fef7ff" stroke="#6750a4" stroke-opacity="0.22" stroke-width="1.5"/>
+  <line x1="46" y1="46" x2="36" y2="33" stroke="#21005d" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="46" y1="46" x2="60" y2="41" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="46" cy="46" r="3.2" fill="#6750a4"/>
+  <rect x="14" y="84" width="66" height="24" rx="12" fill="#eaddff"/>
+  <text x="47" y="100" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#21005d">10:09</text>
+  <rect x="88" y="16" width="156" height="58" rx="20" fill="#fef7ff" stroke="#6750a4" stroke-opacity="0.20" stroke-width="1.2"/>
+  <text x="102" y="46" font-family="sans-serif" font-size="21" font-weight="700" fill="#21005d">24°</text>
+  <text x="144" y="38" font-family="sans-serif" font-size="9" font-weight="700" fill="#1c1b1f">Pixel Weather</text>
+  <text x="144" y="50" font-family="sans-serif" font-size="8" fill="#49454f">Material You Light</text>
+  <circle cx="224" cy="36" r="7" fill="#6750a4"/>
+  <rect x="88" y="82" width="54" height="50" rx="20" fill="#fef7ff" stroke="#6750a4" stroke-opacity="0.20" stroke-width="1.2"/>
+  <text x="99" y="96" font-family="sans-serif" font-size="7.5" font-weight="700" fill="#6750a4">SAT</text>
+  <text x="115" y="120" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="700" fill="#1c1b1f">12</text>
+  <rect x="148" y="82" width="96" height="50" rx="20" fill="#fef7ff" stroke="#6750a4" stroke-opacity="0.20" stroke-width="1.2"/>
+  <text x="158" y="100" font-family="sans-serif" font-size="9" font-weight="700" fill="#1c1b1f">Android M3</text>
+  <text x="158" y="112" font-family="sans-serif" font-size="7.5" fill="#49454f">Tonal Violet</text>
+  <rect x="214" y="105" width="22" height="20" rx="8" fill="#6750a4"/>
+  <polygon points="223,111 223,119 229,115" fill="#ffffff"/>
+</svg>
