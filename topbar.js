@@ -769,7 +769,11 @@ export class GnomeWidgetsTopBarManager {
     }
 
     _makeTopBarDraggable(moduleId, btn, onPrimaryClick = null) {
-        btn.connect('button-press-event', (_actor, event) => {
+        btn.connect('captured-event', (_actor, event) => {
+            const evType = event.type();
+            if (evType !== Clutter.EventType.BUTTON_PRESS)
+                return Clutter.EVENT_PROPAGATE;
+
             const buttonNum = event.get_button();
             if (buttonNum === 3 && onPrimaryClick) {
                 btn.menu?.toggle();
@@ -790,59 +794,78 @@ export class GnomeWidgetsTopBarManager {
                 src = src.get_parent();
             }
 
+            // If another panel menu is currently open, let normal click close it
+            const activeMenu = Main.panel.menuManager?.activeMenu;
+            if (activeMenu && activeMenu !== btn.menu)
+                activeMenu.close(false);
+
             this._clearTopBarDrag();
             const [startX, startY] = event.get_coords();
             let dragging = false;
             let lastTarget = null;
+            let shiftHeld = Boolean(event.get_state() & Clutter.ModifierType.SHIFT_MASK);
 
             const finishDrag = applyDrop => {
                 this._clearTopBarDrag();
                 btn.opacity = 255;
                 if (applyDrop && lastTarget && btn.container) {
-                    const oldParent = btn.container.get_parent();
-                    if (oldParent)
-                        oldParent.remove_child(btn.container);
-                    const clamped = Math.max(0, Math.min(lastTarget.boxActor.get_n_children(), lastTarget.targetIndex));
-                    lastTarget.boxActor.insert_child_at_index(btn.container, clamped);
+                    if (shiftHeld) {
+                        // Move all active gnome-widgets indicators together in visual order
+                        const order = this._getTopBarOrder();
+                        const movers = order
+                            .map(id => this._moduleIndicators?.[id]?.container)
+                            .filter(c => Boolean(c));
+                        for (const c of movers) {
+                            c.get_parent()?.remove_child(c);
+                        }
+                        let insertIdx = Math.max(0, Math.min(lastTarget.boxActor.get_n_children(), lastTarget.targetIndex));
+                        for (const c of movers) {
+                            lastTarget.boxActor.insert_child_at_index(c, Math.min(lastTarget.boxActor.get_n_children(), insertIdx));
+                            insertIdx += 1;
+                        }
+                    } else {
+                        const oldParent = btn.container.get_parent();
+                        if (oldParent)
+                            oldParent.remove_child(btn.container);
+                        const clamped = Math.max(0, Math.min(lastTarget.boxActor.get_n_children(), lastTarget.targetIndex));
+                        lastTarget.boxActor.insert_child_at_index(btn.container, clamped);
+                    }
                     this._persistPanelPlacements();
                 }
             };
 
             this._dragStageSignalId = global.stage.connect('captured-event', (_stage, ev) => {
                 const type = ev.type();
-                if (type === Clutter.EventType.BUTTON_RELEASE && ev.get_button() === 1) {
-                    const wasDragging = dragging;
-                    finishDrag(wasDragging);
-                    if (!wasDragging && onPrimaryClick) {
-                        onPrimaryClick();
-                        return Clutter.EVENT_STOP;
-                    }
-                    return wasDragging ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
+                if (type === Clutter.EventType.KEY_PRESS && ev.get_key_symbol() === Clutter.KEY_Escape) {
+                    finishDrag(false);
+                    return Clutter.EVENT_STOP;
                 }
-                if (type === Clutter.EventType.TOUCH_END) {
+                if (
+                    (type === Clutter.EventType.BUTTON_RELEASE && ev.get_button() === 1)
+                    || type === Clutter.EventType.TOUCH_END
+                ) {
                     const wasDragging = dragging;
                     finishDrag(wasDragging);
-                    if (!wasDragging && onPrimaryClick) {
-                        onPrimaryClick();
-                        return Clutter.EVENT_STOP;
+                    if (!wasDragging) {
+                        if (onPrimaryClick)
+                            onPrimaryClick();
+                        else
+                            btn.menu?.toggle();
                     }
-                    return wasDragging ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
+                    return Clutter.EVENT_STOP;
                 }
                 if (type === Clutter.EventType.MOTION) {
-                    if ((ev.get_state() & Clutter.ModifierType.BUTTON1_MASK) === 0) {
-                        finishDrag(false);
-                        return Clutter.EVENT_PROPAGATE;
-                    }
                     if (dragLocked)
                         return Clutter.EVENT_PROPAGATE;
                     const [curX, curY] = ev.get_coords();
-                    if (!dragging && Math.abs(curX - startX) < 7 && Math.abs(curY - startY) < 7)
-                        return Clutter.EVENT_PROPAGATE;
+                    if (!dragging && Math.abs(curX - startX) < 6 && Math.abs(curY - startY) < 6)
+                        return Clutter.EVENT_STOP;
                     if (!dragging) {
                         dragging = true;
                         btn.menu?.close(false);
                         btn.opacity = 145;
                     }
+                    shiftHeld = shiftHeld || Boolean(ev.get_state() & Clutter.ModifierType.SHIFT_MASK);
                     lastTarget = this._computePanelDropTarget(curX, btn.container);
                     this._showDropMarker(lastTarget.markerX, lastTarget.panelY, lastTarget.panelH);
                     return Clutter.EVENT_STOP;
@@ -850,7 +873,8 @@ export class GnomeWidgetsTopBarManager {
                 return Clutter.EVENT_PROPAGATE;
             });
 
-            return onPrimaryClick ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
+            // Suppress PanelMenu.Button's immediate press-open so drag works cleanly
+            return Clutter.EVENT_STOP;
         });
     }
 

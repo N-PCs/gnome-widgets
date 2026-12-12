@@ -9,6 +9,12 @@ const ART_CACHE_DIR = GLib.build_filenamev([
     'art',
 ]);
 
+const LYRICS_CACHE_DIR = GLib.build_filenamev([
+    GLib.get_user_cache_dir(),
+    'gnome-widgets',
+    'lyrics',
+]);
+
 const PLATFORM_RULES = [
     {
         id: 'spotify',
@@ -257,7 +263,9 @@ export class MediaSyncManager {
         this._artCache = new Map();
         this._artInflight = new Set();
         this._lyricsCache = new Map();
-        this._lyricsInflight = new Set();
+        this._lyricsInflight = new Map();
+        this._lastPrefetchKey = '';
+        this._lyricsSoup = new Soup.Session({timeout: 5});
         this._dbusSignalIds = [];
         this._fastRefreshIds = [];
 
@@ -295,6 +303,7 @@ export class MediaSyncManager {
 
         try {
             GLib.mkdir_with_parents(ART_CACHE_DIR, 0o755);
+            GLib.mkdir_with_parents(LYRICS_CACHE_DIR, 0o755);
         } catch (_e) {
             // Ignore
         }
@@ -654,6 +663,15 @@ export class MediaSyncManager {
 
         if (chosen.artUrl && !artFileUrl)
             this._downloadArt(chosen.artUrl);
+
+        // Background-prefetch lyrics as soon as a track starts so tapping Lyrics is instant
+        if (this._activeState.active && this._settings?.get_boolean('media-enable-lyrics')) {
+            const key = this.getTrackKey(this._activeState);
+            if (key && key !== this._lastPrefetchKey) {
+                this._lastPrefetchKey = key;
+                this.fetchLyrics(this._activeState, () => {});
+            }
+        }
     }
 
     _resolveCachedArt(artUrl) {
@@ -893,6 +911,55 @@ export class MediaSyncManager {
         }
     }
 
+    _lyricsCachePath(key) {
+        const hash = GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, key, -1);
+        return GLib.build_filenamev([LYRICS_CACHE_DIR, `${hash}.json`]);
+    }
+
+    _readLyricsDiskCache(key) {
+        try {
+            const path = this._lyricsCachePath(key);
+            if (!GLib.file_test(path, GLib.FileTest.EXISTS))
+                return null;
+            const [ok, bytes] = GLib.file_get_contents(path);
+            if (ok && bytes) {
+                const parsed = JSON.parse(new TextDecoder().decode(bytes));
+                if (parsed && parsed.status === 'ok' && Array.isArray(parsed.lines) && parsed.lines.length > 0)
+                    return parsed;
+            }
+        } catch (_e) {
+            // Ignore corrupt cache
+        }
+        return null;
+    }
+
+    _writeLyricsDiskCache(key, res) {
+        if (!res || res.status !== 'ok')
+            return;
+        try {
+            GLib.file_set_contents(this._lyricsCachePath(key), JSON.stringify(res));
+        } catch (_e) {
+            // Ignore write errors
+        }
+    }
+
+    _resolveInflightLyrics(key, res) {
+        const waiters = this._lyricsInflight.get(key);
+        this._lyricsInflight.delete(key);
+        this._lyricsCache.set(key, res);
+        if (res.status === 'ok')
+            this._writeLyricsDiskCache(key, res);
+        if (waiters) {
+            for (const fn of waiters) {
+                try {
+                    fn(res);
+                } catch (_e) {
+                    // Ignore callback error
+                }
+            }
+        }
+    }
+
     fetchLyrics(state, callback) {
         const key = this.getTrackKey(state);
         if (!key) {
@@ -922,22 +989,31 @@ export class MediaSyncManager {
             return;
         }
 
-        if (!this._soup || !this._cancellable || this._cancellable.is_cancelled()) {
+        const diskHit = this._readLyricsDiskCache(key);
+        if (diskHit) {
+            this._lyricsCache.set(key, diskHit);
+            callback(diskHit);
+            return;
+        }
+
+        if (!this._lyricsSoup || !this._cancellable || this._cancellable.is_cancelled()) {
             callback({status: 'error', synced: false, lines: []});
             return;
         }
 
         if (this._lyricsInflight.has(key)) {
+            this._lyricsInflight.get(key).add(callback);
             callback({status: 'loading', synced: false, lines: []});
             return;
         }
 
-        this._lyricsInflight.add(key);
+        this._lyricsInflight.set(key, new Set([callback]));
         callback({status: 'loading', synced: false, lines: []});
 
         const cleanTitle = String(state.title || '')
-            .replace(/\s*\([^)]*(remaster|live|feat\.|ft\.|version|edit|radio|official|video|audio)[^)]*\)/gi, '')
+            .replace(/\s*\([^)]*(remaster|live|feat\.|ft\.|with\s|version|edit|radio|official|video|audio)[^)]*\)/gi, '')
             .replace(/\s*\[[^\]]*\]/g, '')
+            .replace(/\s+-\s+.*(remaster|live|version|edit|radio|acoustic|mono|stereo|deluxe).*$/gi, '')
             .trim();
         const cleanArtist = String(state.artist || '').split(',')[0].trim();
 
@@ -951,61 +1027,101 @@ export class MediaSyncManager {
             queryParts.push(`duration=${encodeURIComponent(String(Math.round(state.lengthMs / 1000)))}`);
 
         const getUrl = `https://lrclib.net/api/get?${queryParts.join('&')}`;
-        this._httpGetJson(getUrl, data => {
-            if (data && (data.syncedLyrics || data.plainLyrics)) {
-                this._finishLyricsFetch(key, data, callback);
+        const searchQ = encodeURIComponent(`${cleanArtist} ${cleanTitle}`.trim());
+        const searchUrl = `https://lrclib.net/api/search?q=${searchQ}`;
+
+        let settled = false;
+        let pendingCalls = 2;
+        let searchStarted = false;
+        let raceTimerId = 0;
+
+        const finishWithPayload = data => {
+            if (settled)
                 return;
+            settled = true;
+            if (raceTimerId) {
+                GLib.source_remove(raceTimerId);
+                raceTimerId = 0;
             }
-            const searchQ = encodeURIComponent(`${cleanArtist} ${cleanTitle}`.trim());
-            this._httpGetJson(`https://lrclib.net/api/search?q=${searchQ}`, arr => {
+            this._finishLyricsFetch(key, data);
+        };
+
+        const maybeMiss = () => {
+            pendingCalls -= 1;
+            if (!settled && pendingCalls <= 0) {
+                settled = true;
+                if (raceTimerId) {
+                    GLib.source_remove(raceTimerId);
+                    raceTimerId = 0;
+                }
+                this._resolveInflightLyrics(key, {status: 'not-found', synced: false, lines: []});
+            }
+        };
+
+        const runSearch = () => {
+            if (searchStarted || settled)
+                return;
+            searchStarted = true;
+            this._httpGetJson(searchUrl, arr => {
+                if (settled)
+                    return;
                 if (Array.isArray(arr) && arr.length > 0) {
                     const best = arr.find(x => x.syncedLyrics) || arr.find(x => x.plainLyrics);
                     if (best) {
-                        this._finishLyricsFetch(key, best, callback);
+                        finishWithPayload(best);
                         return;
                     }
                 }
-                this._lyricsInflight.delete(key);
-                const miss = {status: 'not-found', synced: false, lines: []};
-                this._lyricsCache.set(key, miss);
-                callback(miss);
+                maybeMiss();
             });
+        };
+
+        // If /api/get doesn't reply within 700ms, fire /api/search in parallel so fastest valid match wins
+        raceTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 700, () => {
+            raceTimerId = 0;
+            runSearch();
+            return GLib.SOURCE_REMOVE;
+        });
+
+        this._httpGetJson(getUrl, data => {
+            if (settled)
+                return;
+            if (data && (data.syncedLyrics || data.plainLyrics)) {
+                finishWithPayload(data);
+                return;
+            }
+            if (!searchStarted)
+                runSearch();
+            maybeMiss();
         });
     }
 
-    _finishLyricsFetch(key, data, callback) {
-        this._lyricsInflight.delete(key);
-        if (data.syncedLyrics) {
+    _finishLyricsFetch(key, data) {
+        if (data?.syncedLyrics) {
             const lines = parseLrcLyrics(data.syncedLyrics);
             if (lines.length > 0) {
-                const res = {status: 'ok', synced: true, lines, source: 'LRCLIB Synced'};
-                this._lyricsCache.set(key, res);
-                callback(res);
+                this._resolveInflightLyrics(key, {status: 'ok', synced: true, lines, source: 'LRCLIB Synced'});
                 return;
             }
         }
-        if (data.plainLyrics) {
+        if (data?.plainLyrics) {
             const lines = parsePlainLyrics(data.plainLyrics);
             if (lines.length > 0) {
-                const res = {status: 'ok', synced: false, lines, source: 'LRCLIB'};
-                this._lyricsCache.set(key, res);
-                callback(res);
+                this._resolveInflightLyrics(key, {status: 'ok', synced: false, lines, source: 'LRCLIB'});
                 return;
             }
         }
-        const miss = {status: 'not-found', synced: false, lines: []};
-        this._lyricsCache.set(key, miss);
-        callback(miss);
+        this._resolveInflightLyrics(key, {status: 'not-found', synced: false, lines: []});
     }
 
     _httpGetJson(url, cb) {
-        if (!this._soup || !this._cancellable || this._cancellable.is_cancelled()) {
+        if (!this._lyricsSoup || !this._cancellable || this._cancellable.is_cancelled()) {
             cb(null);
             return;
         }
         const msg = Soup.Message.new('GET', url);
         msg.request_headers.append('User-Agent', 'GNOME-Widgets/3.0');
-        this._soup.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, this._cancellable, (session, res) => {
+        this._lyricsSoup.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, this._cancellable, (session, res) => {
             if (!this._cancellable || this._cancellable.is_cancelled()) {
                 cb(null);
                 return;
@@ -1050,6 +1166,10 @@ export class MediaSyncManager {
         this._artInflight.clear();
         this._lyricsCache.clear();
         this._lyricsInflight.clear();
+        if (this._lyricsSoup) {
+            this._lyricsSoup.abort();
+            this._lyricsSoup = null;
+        }
         this._settings = null;
         this._soup = null;
         this._cancellable = null;
