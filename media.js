@@ -273,6 +273,7 @@ export class MediaSyncManager {
         this._players = [];
         this._activeState = {
             active: false,
+            hasPlayer: false,
             playing: false,
             busName: null,
             status: 'Stopped',
@@ -356,7 +357,26 @@ export class MediaSyncManager {
                     }
                 }
             );
-            this._dbusSignalIds.push(propSig, seekSig);
+            const ownerSig = Gio.DBus.session.signal_subscribe(
+                'org.freedesktop.DBus',
+                'org.freedesktop.DBus',
+                'NameOwnerChanged',
+                '/org/freedesktop/DBus',
+                null,
+                Gio.DBusSignalFlags.NONE,
+                (_conn, _sender, _path, _iface, _signal, params) => {
+                    if (!this._cancellable || this._cancellable.is_cancelled())
+                        return;
+                    try {
+                        const [name] = params.deep_unpack();
+                        if (typeof name === 'string' && name.startsWith('org.mpris.MediaPlayer2.'))
+                            this.poll();
+                    } catch (_e) {
+                        // Ignore
+                    }
+                }
+            );
+            this._dbusSignalIds.push(propSig, seekSig, ownerSig);
         } catch (_e) {
             // Fallback to polling if signal subscription fails
         }
@@ -471,6 +491,7 @@ export class MediaSyncManager {
         this._activeState = {
             ...this._activeState,
             active: false,
+            hasPlayer: false,
             playing: false,
             busName: null,
             status: 'Stopped',
@@ -655,6 +676,7 @@ export class MediaSyncManager {
             positionMs: keepOptimisticPos ? this._activeState.positionMs : chosen.positionMs,
             positionUpdatedAt: keepOptimisticPos ? this._activeState.positionUpdatedAt : chosen.positionUpdatedAt,
             active: chosen.status === 'Playing' || chosen.status === 'Paused',
+            hasPlayer: true,
             artFileUrl,
             players: players.map(p => ({
                 busName: p.busName,

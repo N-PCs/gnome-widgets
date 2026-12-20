@@ -510,7 +510,7 @@ export default class GnomeWidgetsExtension extends Extension {
             if (mode === 'playing')
                 mediaVisible = status === 'Playing';
             else if (mode === 'active')
-                mediaVisible = status === 'Playing' || status === 'Paused';
+                mediaVisible = Boolean(this._mediaState?.hasPlayer || this._mediaState?.active || status === 'Playing' || status === 'Paused');
         }
         this._widgets.media.visible = mediaVisible;
     }

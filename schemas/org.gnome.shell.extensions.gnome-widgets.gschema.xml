@@ -154,8 +154,8 @@
       <summary>When to display the desktop media widget: playing, active, always</summary>
     </key>
     <key name="topbar-media-visibility-mode" type="s">
-      <default>'playing'</default>
-      <summary>When to display the top bar media pill: playing, active, always</summary>
+      <default>'active'</default>
+      <summary>When to display the top bar media pill: active (while media app open), playing, always</summary>
     </key>
     <key name="media-show-art" type="b">
       <default>true</default>

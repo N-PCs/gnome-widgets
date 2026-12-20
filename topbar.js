@@ -2361,11 +2361,17 @@ export class GnomeWidgetsTopBarManager {
         this._lastMedia = media;
 
         if (this._mediaIndicator && this._settings) {
-            const mode = this._settings.get_string('topbar-media-visibility-mode') || 'playing';
+            const mode = this._settings.get_string('topbar-media-visibility-mode') || 'active';
+            const hasPlayer = Boolean(
+                media.hasPlayer
+                || media.active
+                || media.busName
+                || (Array.isArray(media.players) && media.players.length > 0)
+            );
             if (mode === 'playing')
                 this._mediaIndicator.visible = media.status === 'Playing';
             else if (mode === 'active')
-                this._mediaIndicator.visible = Boolean(media.active);
+                this._mediaIndicator.visible = hasPlayer;
             else
                 this._mediaIndicator.visible = true;
         }
@@ -2374,8 +2380,10 @@ export class GnomeWidgetsTopBarManager {
             this._mediaPillIcon.gicon = media.platform.gicon;
 
         if (this._mediaPillLabel) {
+            const hasPlayer = Boolean(media.hasPlayer || media.active || media.busName);
+            const fallbackLabel = hasPlayer && media.platform?.label ? media.platform.label : 'No Media';
             this._mediaPillLabel.set_text(
-                media.active ? String(media.title).slice(0, 22) : 'No Media'
+                media.active ? String(media.title).slice(0, 22) : fallbackLabel
             );
         }
         const playIconName = media.status === 'Playing'

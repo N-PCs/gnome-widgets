@@ -553,10 +553,10 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
 
         const topMediaVisCombo = new Adw.ComboRow({
             title: 'Top Bar Media Pill Visibility',
-            subtitle: 'Control when the top bar media pill appears',
+            subtitle: 'Keep pill visible while any media app is open, and hide when closed',
             model: Gtk.StringList.new([
                 'Only When Playing',
-                'When Player Open (Playing or Paused)',
+                'While Media App Is Open (Playing, Paused or Stopped)',
                 'Always Visible',
             ]),
         });
