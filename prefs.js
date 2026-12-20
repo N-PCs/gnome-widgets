@@ -803,6 +803,13 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
             'Media Player Pill',
             'Compact MPRIS track title and inline playback controls'
         );
+        addSwitch(
+            topBarModulesGroup,
+            settings,
+            'topbar-show-weather',
+            'Weather Pill (Next to Center Clock)',
+            'Show live temperature and condition next to the date and time, with forecast popup'
+        );
 
         const posValues = ['left', 'center', 'right'];
         const posCombo = new Adw.ComboRow({
@@ -845,7 +852,7 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
             css_classes: ['destructive-action'],
         });
         resetTopLayoutBtn.connect('clicked', () => {
-            settings.set_string('topbar-order', JSON.stringify(['hub', 'shell', 'clipboard', 'emoji', 'sys', 'media']));
+            settings.set_string('topbar-order', JSON.stringify(['hub', 'shell', 'clipboard', 'emoji', 'sys', 'media', 'weather']));
             settings.set_string('topbar-custom-placements', '{}');
         });
         resetTopLayoutRow.add_suffix(resetTopLayoutBtn);
@@ -863,8 +870,9 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
             emoji: 'Emoji & Symbols',
             sys: 'System Monitor Pill',
             media: 'Media Player Pill',
+            weather: 'Weather Pill',
         };
-        const DEFAULT_ORDER = ['hub', 'shell', 'clipboard', 'emoji', 'sys', 'media'];
+        const DEFAULT_ORDER = ['hub', 'shell', 'clipboard', 'emoji', 'sys', 'media', 'weather'];
         const loadOrder = () => {
             try {
                 const parsed = JSON.parse(settings.get_string('topbar-order'));

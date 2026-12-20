@@ -243,6 +243,10 @@
       <default>true</default>
       <summary>Show compact media player in top bar</summary>
     </key>
+    <key name="topbar-show-weather" type="b">
+      <default>true</default>
+      <summary>Show compact weather pill next to the center date and time</summary>
+    </key>
     <key name="topbar-compact-mode" type="b">
       <default>false</default>
       <summary>Use compact icon-first mode for top bar indicators</summary>

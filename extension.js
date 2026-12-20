@@ -1877,23 +1877,35 @@ export default class GnomeWidgetsExtension extends Extension {
                 const maxT = isF ? today.maxtempF : today.maxtempC;
                 const minT = isF ? today.mintempF : today.mintempC;
 
+                const wind = isF ? `${cur.windspeedMiles} mph` : `${cur.windspeedKmph} km/h`;
+                const detailsText = `Feels ${feels}° · Humidity ${cur.humidity}% · Wind ${wind}`;
+                const iconName = this._weatherIconForText(cur.weatherDesc[0].value);
+                const cityText = loc || area.areaName[0].value;
+                const condText = cur.weatherDesc[0].value;
+                const days = data.weather.slice(0, 3).map(w => ({
+                    max: isF ? w.maxtempF : w.maxtempC,
+                    min: isF ? w.mintempF : w.mintempC,
+                }));
+
                 this._weatherTemp.set_text(`${temp}°`);
-                this._weatherCond.set_text(cur.weatherDesc[0].value);
-                this._weatherCity.set_text(loc || area.areaName[0].value);
+                this._weatherCond.set_text(condText);
+                this._weatherCity.set_text(cityText);
                 this._weatherHL.set_text(`↑ ${maxT}°\n↓ ${minT}°`);
-                this._weatherIcon.set_icon_name(this._weatherIconForText(cur.weatherDesc[0].value));
+                this._weatherIcon.set_icon_name(iconName);
 
-                if (this._weatherDetailsLabel) {
-                    const wind = isF ? `${cur.windspeedMiles} mph` : `${cur.windspeedKmph} km/h`;
-                    this._weatherDetailsLabel.set_text(`Feels ${feels}° · Humidity ${cur.humidity}% · Wind ${wind}`);
-                }
+                if (this._weatherDetailsLabel)
+                    this._weatherDetailsLabel.set_text(detailsText);
 
-                this._renderForecastDays(
-                    data.weather.slice(0, 3).map(w => ({
-                        max: isF ? w.maxtempF : w.maxtempC,
-                        min: isF ? w.mintempF : w.mintempC,
-                    }))
-                );
+                this._renderForecastDays(days);
+                this._topBar?.updateWeather({
+                    temp: `${temp}°`,
+                    cond: condText,
+                    city: cityText,
+                    hl: `↑ ${maxT}°  ↓ ${minT}°`,
+                    icon: iconName,
+                    details: detailsText,
+                    days,
+                });
             } catch (_e) {
                 this._fetchWeatherFallback(loc, isF);
             }
@@ -1920,17 +1932,19 @@ export default class GnomeWidgetsExtension extends Extension {
                     const cur = d.current;
                     const daily = d.daily;
                     const [desc, icon] = this._weatherDescForWmo(cur.weather_code);
-                    this._weatherTemp.set_text(`${Math.round(cur.temperature_2m)}°`);
+                    const unitLbl = isF ? 'mph' : 'km/h';
+                    const detailsText = `Feels ${Math.round(cur.apparent_temperature)}° · Humidity ${cur.relative_humidity_2m}% · Wind ${Math.round(cur.wind_speed_10m)} ${unitLbl}`;
+                    const tempText = `${Math.round(cur.temperature_2m)}°`;
+                    const cityText = cityLabel || 'Local';
+                    const max0 = Math.round(daily.temperature_2m_max[0]);
+                    const min0 = Math.round(daily.temperature_2m_min[0]);
+                    this._weatherTemp.set_text(tempText);
                     this._weatherCond.set_text(desc);
-                    this._weatherCity.set_text(cityLabel || 'Local');
-                    this._weatherHL.set_text(`↑ ${Math.round(daily.temperature_2m_max[0])}°\n↓ ${Math.round(daily.temperature_2m_min[0])}°`);
+                    this._weatherCity.set_text(cityText);
+                    this._weatherHL.set_text(`↑ ${max0}°\n↓ ${min0}°`);
                     this._weatherIcon.set_icon_name(icon);
-                    if (this._weatherDetailsLabel) {
-                        const unitLbl = isF ? 'mph' : 'km/h';
-                        this._weatherDetailsLabel.set_text(
-                            `Feels ${Math.round(cur.apparent_temperature)}° · Humidity ${cur.relative_humidity_2m}% · Wind ${Math.round(cur.wind_speed_10m)} ${unitLbl}`
-                        );
-                    }
+                    if (this._weatherDetailsLabel)
+                        this._weatherDetailsLabel.set_text(detailsText);
                     const days = [];
                     for (let i = 0; i < Math.min(3, daily.temperature_2m_max.length); i++) {
                         days.push({
@@ -1939,6 +1953,15 @@ export default class GnomeWidgetsExtension extends Extension {
                         });
                     }
                     this._renderForecastDays(days);
+                    this._topBar?.updateWeather({
+                        temp: tempText,
+                        cond: desc,
+                        city: cityText,
+                        hl: `↑ ${max0}°  ↓ ${min0}°`,
+                        icon,
+                        details: detailsText,
+                        days,
+                    });
                 } catch (_err) {
                     if (this._container) {
                         this._weatherCity.set_text(loc || 'Offline');

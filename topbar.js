@@ -70,7 +70,7 @@ const SKIN_TONES = [
     {id: '5', label: '🏿', name: 'Dark'},
 ];
 
-const DEFAULT_TOPBAR_ORDER = ['hub', 'shell', 'clipboard', 'emoji', 'sys', 'media'];
+const DEFAULT_TOPBAR_ORDER = ['hub', 'shell', 'clipboard', 'emoji', 'sys', 'media', 'weather'];
 
 let _cachedEmojiLibrary = null;
 
@@ -209,6 +209,7 @@ export class GnomeWidgetsTopBarManager {
             this._recentEmojis = ['👍', '🔥', '❤️', '😂', '✨', '🚀', '✅'];
 
         this._lastStats = {cpu: '--%', ram: '--%', bat: '--', disk: '--%'};
+        this._lastWeather = {temp: '--°', cond: 'Loading...', city: 'Weather', icon: 'weather-few-clouds-symbolic', hl: '', details: '', days: []};
         this._lastMedia = this._media?.getState() || {active: false, hasPlayer: false, playing: false, status: 'Stopped', title: 'Nothing Playing', artist: ''};
         this._mediaPopupCard = null;
         this._rebuildIdleId = 0;
@@ -246,6 +247,7 @@ export class GnomeWidgetsTopBarManager {
             'topbar-show-emoji',
             'topbar-show-sys',
             'topbar-show-media',
+            'topbar-show-weather',
             'topbar-position',
             'topbar-compact-mode',
         ];
@@ -648,6 +650,15 @@ export class GnomeWidgetsTopBarManager {
         this._mediaPillIcon = null;
         this._mediaPillLabel = null;
         this._mediaPlayIcon = null;
+        this._weatherPillIcon = null;
+        this._weatherPillLabel = null;
+        this._weatherPopupIcon = null;
+        this._weatherPopupTemp = null;
+        this._weatherPopupCity = null;
+        this._weatherPopupCond = null;
+        this._weatherPopupDetails = null;
+        this._weatherPopupHL = null;
+        this._weatherPopupForecast = null;
         if (this._mediaPopupCard) {
             this._mediaPopupCard.destroy();
             this._mediaPopupCard = null;
@@ -813,6 +824,7 @@ export class GnomeWidgetsTopBarManager {
             emoji: ['topbar-show-emoji', 'face-smile-symbolic', 'Emoji'],
             sys: ['topbar-show-sys', 'utilities-system-monitor-symbolic', 'Sys'],
             media: ['topbar-show-media', 'audio-x-generic-symbolic', 'Media'],
+            weather: ['topbar-show-weather', 'weather-few-clouds-symbolic', 'Weather'],
         };
 
         // Attach temporary DND drop delegates to left/center/right panel boxes
@@ -921,8 +933,12 @@ export class GnomeWidgetsTopBarManager {
         const defaultActor = this._getPanelBoxActor(validDefaultBox);
         for (const item of defaultItems) {
             const pill = makePill(item.id, item.icon, item.label);
-            defaultActor.insert_child_at_index(pill, Math.min(defaultActor.get_n_children(), pos));
-            pos += 1;
+            if (item.id === 'weather') {
+                Main.panel._centerBox.insert_child_at_index(pill, Math.min(Main.panel._centerBox.get_n_children(), 1));
+            } else {
+                defaultActor.insert_child_at_index(pill, Math.min(defaultActor.get_n_children(), pos));
+                pos += 1;
+            }
         }
         customItems.sort((a, b) => a.index - b.index);
         for (const item of customItems) {
@@ -1100,6 +1116,7 @@ export class GnomeWidgetsTopBarManager {
             clipboard: ['topbar-show-clipboard', 'gnome-widgets-clipboard', () => this._createClipboardIndicator()],
             shell: ['topbar-show-shell', 'gnome-widgets-shell', () => this._createShellIndicator()],
             hub: ['topbar-show-hub', 'gnome-widgets-hub', () => this._createHubIndicator()],
+            weather: ['topbar-show-weather', 'gnome-widgets-weather', () => this._createWeatherIndicator()],
         };
 
         const defaultEntries = [];
@@ -1129,13 +1146,19 @@ export class GnomeWidgetsTopBarManager {
         }
 
         // Add default-placed indicators sequentially in visual order
+        // (Weather defaults to center box right beside GNOME's date & time clock)
         let defaultPos = 0;
         for (const item of defaultEntries) {
             try {
                 const indicator = item.builder();
                 this._moduleIndicators[item.id] = indicator;
-                this._addIndicator(item.role, indicator, validDefaultBox, defaultPos);
-                defaultPos += 1;
+                if (item.id === 'weather') {
+                    const centerCount = Main.panel._centerBox.get_n_children();
+                    this._addIndicator(item.role, indicator, 'center', Math.min(centerCount, 1));
+                } else {
+                    this._addIndicator(item.role, indicator, validDefaultBox, defaultPos);
+                    defaultPos += 1;
+                }
             } catch (e) {
                 console.error(`[gnome-widgets] Failed to create topbar indicator ${item.role}:`, e);
             }
@@ -1157,6 +1180,7 @@ export class GnomeWidgetsTopBarManager {
 
         this.updateStats(this._lastStats);
         this.updateMedia(this._lastMedia);
+        this.updateWeather(this._lastWeather);
     }
 
     _addIndicator(role, indicator, box, position = 0) {
@@ -1294,6 +1318,7 @@ export class GnomeWidgetsTopBarManager {
             ['topbar-show-emoji', 'Emoji & Symbols'],
             ['topbar-show-sys', 'System Pill'],
             ['topbar-show-media', 'Media Pill'],
+            ['topbar-show-weather', 'Weather Pill (Center)'],
         ];
         for (const [key, label] of moduleDefs) {
             const sw = new PopupMenu.PopupSwitchMenuItem(label, this._settings.get_boolean(key));
@@ -2404,6 +2429,166 @@ export class GnomeWidgetsTopBarManager {
             this._sysPopupBat.label.set_text(`Battery: ${stats.bat}`);
         if (this._sysPopupDisk && stats.disk)
             this._sysPopupDisk.label.set_text(`Disk (/): ${stats.disk}`);
+    }
+
+    _createWeatherIndicator() {
+        const btn = new PanelMenu.Button(0.5, 'GNOME Widgets Weather Pill', false);
+        const box = new St.BoxLayout({style_class: 'nothing-panel-box', style: 'spacing: 5px;'});
+        this._weatherPillIcon = new St.Icon({
+            icon_name: this._lastWeather?.icon || 'weather-few-clouds-symbolic',
+            icon_size: 15,
+            style_class: 'system-status-icon',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._weatherPillLabel = new St.Label({
+            text: this._lastWeather?.temp || '--°',
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'nothing-panel-label',
+        });
+        box.add_child(this._weatherPillIcon);
+        box.add_child(this._weatherPillLabel);
+        btn.add_child(box);
+
+        const containerItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+        const card = new St.BoxLayout({
+            vertical: true,
+            style_class: 'nothing-topbar-popup',
+            style: 'spacing: 8px;',
+            width: 280,
+        });
+
+        const topRow = new St.BoxLayout({vertical: false, style: 'spacing: 10px;'});
+        this._weatherPopupIcon = new St.Icon({
+            icon_name: this._lastWeather?.icon || 'weather-few-clouds-symbolic',
+            icon_size: 36,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        const mainCol = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this._weatherPopupTemp = new St.Label({
+            text: this._lastWeather?.temp || '--°',
+            style: 'font-size: 24px; font-weight: 700;',
+        });
+        this._weatherPopupCond = new St.Label({
+            text: this._lastWeather?.cond || 'Loading...',
+            style_class: 'nothing-topbar-muted',
+        });
+        mainCol.add_child(this._weatherPopupTemp);
+        mainCol.add_child(this._weatherPopupCond);
+
+        const sideCol = new St.BoxLayout({vertical: true, y_align: Clutter.ActorAlign.CENTER});
+        this._weatherPopupCity = new St.Label({
+            text: this._lastWeather?.city || 'Weather',
+            x_align: Clutter.ActorAlign.END,
+            style: 'font-weight: 700; font-size: 12px;',
+        });
+        this._weatherPopupHL = new St.Label({
+            text: this._lastWeather?.hl || '',
+            x_align: Clutter.ActorAlign.END,
+            style_class: 'nothing-topbar-muted',
+        });
+        sideCol.add_child(this._weatherPopupCity);
+        sideCol.add_child(this._weatherPopupHL);
+
+        topRow.add_child(this._weatherPopupIcon);
+        topRow.add_child(mainCol);
+        topRow.add_child(sideCol);
+        card.add_child(topRow);
+
+        this._weatherPopupDetails = new St.Label({
+            text: this._lastWeather?.details || '',
+            style_class: 'nothing-topbar-muted',
+        });
+        card.add_child(this._weatherPopupDetails);
+
+        this._weatherPopupForecast = new St.BoxLayout({
+            vertical: false,
+            style: 'spacing: 8px; margin-top: 2px;',
+        });
+        card.add_child(this._weatherPopupForecast);
+
+        const refreshBtn = new St.Button({
+            label: 'Refresh Weather',
+            style_class: 'nothing-topbar-mini-btn',
+            x_expand: true,
+        });
+        refreshBtn.connect('clicked', () => {
+            if (this._settings) {
+                this._settings.set_int(
+                    'weather-refresh-nonce',
+                    this._settings.get_int('weather-refresh-nonce') + 1
+                );
+            }
+        });
+        card.add_child(refreshBtn);
+
+        containerItem.add_child(card);
+        btn.menu.addMenuItem(containerItem);
+        btn.menu.connect('open-state-changed', (_m, open) => {
+            if (open && this._lastWeather)
+                this._syncWeatherPopup(this._lastWeather);
+        });
+
+        return btn;
+    }
+
+    _syncWeatherPopup(w) {
+        if (!w)
+            return;
+        if (this._weatherPopupIcon && w.icon)
+            this._weatherPopupIcon.set_icon_name(w.icon);
+        if (this._weatherPopupTemp)
+            this._weatherPopupTemp.set_text(w.temp || '--°');
+        if (this._weatherPopupCond)
+            this._weatherPopupCond.set_text(w.cond || '');
+        if (this._weatherPopupCity)
+            this._weatherPopupCity.set_text(w.city || 'Weather');
+        if (this._weatherPopupHL)
+            this._weatherPopupHL.set_text(w.hl || '');
+        if (this._weatherPopupDetails)
+            this._weatherPopupDetails.set_text(w.details || '');
+        if (this._weatherPopupForecast) {
+            this._weatherPopupForecast.destroy_all_children();
+            const labels = ['Today', 'Tomorrow', 'Day 3'];
+            const days = Array.isArray(w.days) ? w.days : [];
+            for (let i = 0; i < Math.min(3, days.length); i++) {
+                const col = new St.BoxLayout({
+                    vertical: true,
+                    x_expand: true,
+                    style_class: 'nothing-topbar-list-row',
+                    style: 'padding: 5px 6px;',
+                });
+                col.add_child(new St.Label({
+                    text: labels[i] || `D${i + 1}`,
+                    style_class: 'nothing-topbar-muted',
+                    x_align: Clutter.ActorAlign.CENTER,
+                }));
+                col.add_child(new St.Label({
+                    text: `${days[i].max}° / ${days[i].min}°`,
+                    x_align: Clutter.ActorAlign.CENTER,
+                    style: 'font-size: 11px; font-weight: 600;',
+                }));
+                this._weatherPopupForecast.add_child(col);
+            }
+        }
+    }
+
+    updateWeather(weather) {
+        if (!weather)
+            return;
+        this._lastWeather = weather;
+        const compact = this._settings?.get_boolean('topbar-compact-mode') ?? false;
+        if (this._weatherPillIcon && weather.icon)
+            this._weatherPillIcon.set_icon_name(weather.icon);
+        if (this._weatherPillLabel) {
+            const condShort = weather.cond && weather.cond !== 'Weather unavailable'
+                ? String(weather.cond).split(',')[0].slice(0, 14)
+                : '';
+            this._weatherPillLabel.set_text(
+                compact || !condShort ? (weather.temp || '--°') : `${weather.temp || '--°'} · ${condShort}`
+            );
+        }
+        if (this._weatherPopupIcon?.get_stage?.())
+            this._syncWeatherPopup(weather);
     }
 
     updateMediaProgress(media) {
