@@ -25,6 +25,10 @@ export class MediaPlayerCard {
         this._destroyed = false;
         this._sliderSignals = [];
         this._pendingSeekFrac = null;
+        this._lastArtKey = '';
+        this._lastPlayersKey = '';
+        this._lastActiveLyricIdx = -2;
+        this._lastSeekAccent = '';
 
         this.actor = new St.BoxLayout({
             vertical: true,
@@ -401,6 +405,7 @@ export class MediaPlayerCard {
             return;
         this._lyricsBox.destroy_all_children();
         this._lyricRows = [];
+        this._lastActiveLyricIdx = -2;
 
         if (!res || res.status === 'loading') {
             this._lyricsHeaderLabel.set_text('LIVE LYRICS · LOADING...');
@@ -447,6 +452,9 @@ export class MediaPlayerCard {
         if (this._destroyed || !this._lyricsData?.synced || this._lyricRows.length === 0)
             return;
         const activeIdx = findActiveLyricIndex(this._lyricsData.lines, positionMs);
+        if (activeIdx === this._lastActiveLyricIdx)
+            return;
+        this._lastActiveLyricIdx = activeIdx;
         this._lyricRows.forEach((row, idx) => {
             row.lbl.style_class = idx === activeIdx
                 ? 'nothing-lyric-line-active'
@@ -483,11 +491,13 @@ export class MediaPlayerCard {
             const frac = state.lengthMs > 0
                 ? Math.max(0, Math.min(1, (state.positionMs || 0) / state.lengthMs))
                 : 0;
-            this._updatingSlider = true;
-            try {
-                this._seekSlider.value = frac;
-            } finally {
-                this._updatingSlider = false;
+            if (Math.abs(this._seekSlider.value - frac) > 0.002) {
+                this._updatingSlider = true;
+                try {
+                    this._seekSlider.value = frac;
+                } finally {
+                    this._updatingSlider = false;
+                }
             }
         }
 
@@ -524,15 +534,21 @@ export class MediaPlayerCard {
         if (state.platform?.gicon)
             this._platformIcon.gicon = state.platform.gicon;
 
-        if (showArt && state.artFileUrl) {
-            this._artBg.set_child(null);
-            this._artBg.style = `background-image: url("${state.artFileUrl}"); background-size: cover; background-position: center;`;
-        } else {
-            this._artBg.style = 'background-color: rgba(28, 28, 34, 0.96);';
-            this._artBg.set_child(new St.Icon({
-                gicon: state.platform?.gicon || Gio.ThemedIcon.new('audio-x-generic-symbolic'),
-                icon_size: 64,
-            }));
+        const artKey = showArt && state.artFileUrl
+            ? `img:${state.artFileUrl}`
+            : `icon:${state.platform?.id || 'generic'}`;
+        if (artKey !== this._lastArtKey) {
+            this._lastArtKey = artKey;
+            if (showArt && state.artFileUrl) {
+                this._artBg.set_child(null);
+                this._artBg.style = `background-image: url("${state.artFileUrl}"); background-size: cover; background-position: center;`;
+            } else {
+                this._artBg.style = 'background-color: rgba(28, 28, 34, 0.96);';
+                this._artBg.set_child(new St.Icon({
+                    gicon: state.platform?.gicon || Gio.ThemedIcon.new('audio-x-generic-symbolic'),
+                    icon_size: 64,
+                }));
+            }
         }
 
         this._playIcon.set_icon_name(
@@ -561,24 +577,30 @@ export class MediaPlayerCard {
         else
             this._lyricsBtn.style = '';
 
-        if (this._seekSlider) {
-            this._seekSlider.style = accentColor
-                ? `-barlevel-active-background-color: ${accentColor};`
+        const nextSeekAccent = accentColor || '';
+        if (this._seekSlider && nextSeekAccent !== this._lastSeekAccent) {
+            this._lastSeekAccent = nextSeekAccent;
+            this._seekSlider.style = nextSeekAccent
+                ? `-barlevel-active-background-color: ${nextSeekAccent};`
                 : '';
         }
         this._volLabel.set_text(state.volume !== null ? `${Math.round(state.volume * 100)}%` : '--%');
 
-        this._playersRow.destroy_all_children();
         const players = state.players || [];
-        if (players.length > 1) {
-            for (const p of players.slice(0, 3)) {
-                const isCur = p.busName === state.busName;
-                const pBtn = new St.Button({
-                    label: p.label,
-                    style_class: isCur ? 'nothing-media-hero-mini-btn-active' : 'nothing-media-hero-mini-btn',
-                });
-                pBtn.connect('clicked', () => this._media?.selectPlayer(p.busName));
-                this._playersRow.add_child(pBtn);
+        const playersKey = `${state.busName || ''}|${players.slice(0, 3).map(p => `${p.busName}:${p.label}`).join(',')}`;
+        if (playersKey !== this._lastPlayersKey) {
+            this._lastPlayersKey = playersKey;
+            this._playersRow.destroy_all_children();
+            if (players.length > 1) {
+                for (const p of players.slice(0, 3)) {
+                    const isCur = p.busName === state.busName;
+                    const pBtn = new St.Button({
+                        label: p.label,
+                        style_class: isCur ? 'nothing-media-hero-mini-btn-active' : 'nothing-media-hero-mini-btn',
+                    });
+                    pBtn.connect('clicked', () => this._media?.selectPlayer(p.busName));
+                    this._playersRow.add_child(pBtn);
+                }
             }
         }
 

@@ -819,17 +819,10 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
             'Compact Top Bar Pills',
             'Show icon-only / ultra-compact labels in the top bar'
         );
-        addSwitch(
-            topBarModulesGroup,
-            settings,
-            'topbar-lock-drag',
-            'Lock Top Bar Dragging',
-            'Drag any top bar icon directly on the panel to move or reorder it unless locked'
-        );
 
         const resetTopLayoutRow = new Adw.ActionRow({
             title: esc('Reset Top Bar Order & Placements'),
-            subtitle: esc('Restore default module order and clear custom dragged positions'),
+            subtitle: esc('Restore default module order and panel placement'),
         });
         const resetTopLayoutBtn = new Gtk.Button({
             label: 'Reset',
@@ -846,7 +839,7 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
 
         const topBarOrderGroup = new Adw.PreferencesGroup({
             title: esc('Top Bar Module Order & Placement'),
-            description: esc('Reorder icons left-to-right or place any module in Left, Center, or Right panel box (or drag directly on the top bar)'),
+            description: esc('Reorder icons left-to-right or place any module in Left, Center, or Right panel box'),
         });
         const MODULE_LABELS = {
             hub: 'GNOME Widgets Hub',

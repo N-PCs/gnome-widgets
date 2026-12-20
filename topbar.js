@@ -110,7 +110,7 @@ function readJsonFile(path, fallback) {
 
 function writeJsonFile(path, data) {
     try {
-        GLib.file_set_contents(path, JSON.stringify(data, null, 2));
+        GLib.file_set_contents(path, JSON.stringify(data));
     } catch (_e) {
         // Ignore write error
     }
@@ -208,12 +208,10 @@ export class GnomeWidgetsTopBarManager {
             this._recentEmojis = ['👍', '🔥', '❤️', '😂', '✨', '🚀', '✅'];
 
         this._lastStats = {cpu: '--%', ram: '--%', bat: '--', disk: '--%'};
-        this._lastMedia = this._media?.getState() || {active: false, playing: false, status: 'Stopped', title: 'Nothing Playing', artist: ''};
+        this._lastMedia = this._media?.getState() || {active: false, hasPlayer: false, playing: false, status: 'Stopped', title: 'Nothing Playing', artist: ''};
         this._mediaPopupCard = null;
-        this._dragStageSignalId = 0;
-        this._dragGrab = null;
-        this._dropMarker = null;
-        this._isInternalPlacementUpdate = false;
+        this._rebuildIdleId = 0;
+        this._focusIdleId = 0;
         this._autoPasteTimerId = 0;
         this._virtualKeyboard = null;
         this._inputPurpose = null;
@@ -247,7 +245,7 @@ export class GnomeWidgetsTopBarManager {
         ];
         for (const key of rebuildKeys) {
             this._settingsSignals.push(
-                this._settings.connect(`changed::${key}`, () => this._rebuildIndicators())
+                this._settings.connect(`changed::${key}`, () => this._scheduleRebuild())
             );
         }
 
@@ -265,15 +263,37 @@ export class GnomeWidgetsTopBarManager {
         watch('snap-to-align', () => this._syncHubState?.());
         watch('media-visibility-mode', () => this._syncHubState?.());
         watch('topbar-compact-mode', () => this._syncHubState?.());
-        watch('topbar-lock-drag', () => this._syncHubState?.());
         watch('global-scale', () => this._syncHubState?.());
-        watch('topbar-order', () => {
-            if (!this._isInternalPlacementUpdate)
+        watch('topbar-order', () => this._scheduleRebuild());
+        watch('topbar-custom-placements', () => this._scheduleRebuild());
+    }
+
+    _scheduleRebuild() {
+        if (this._rebuildIdleId || !this._settings)
+            return;
+        // Defer rebuild to idle so toggling a switch inside a menu never destroys itself mid-signal
+        this._rebuildIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._rebuildIdleId = 0;
+            if (this._settings)
                 this._rebuildIndicators();
+            return GLib.SOURCE_REMOVE;
         });
-        watch('topbar-custom-placements', () => {
-            if (!this._isInternalPlacementUpdate)
-                this._rebuildIndicators();
+    }
+
+    _scheduleFocus(menu, entry) {
+        if (this._focusIdleId) {
+            GLib.source_remove(this._focusIdleId);
+            this._focusIdleId = 0;
+        }
+        this._focusIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._focusIdleId = 0;
+            try {
+                if (menu?.isOpen && entry)
+                    entry.grab_key_focus();
+            } catch (_e) {
+                // Ignore disposed entry
+            }
+            return GLib.SOURCE_REMOVE;
         });
     }
 
@@ -363,12 +383,21 @@ export class GnomeWidgetsTopBarManager {
 
                         let previewSnippet = '';
                         if (metas.length === 1 && metas[0].fileType === 'text' && GLib.file_test(metas[0].clean, GLib.FileTest.IS_REGULAR)) {
+                            let stream = null;
                             try {
-                                const [ok, txtBytes] = GLib.file_get_contents(metas[0].clean);
-                                if (ok && txtBytes)
-                                    previewSnippet = new TextDecoder().decode(txtBytes.slice(0, 600)).trim();
+                                stream = Gio.File.new_for_path(metas[0].clean).read(null);
+                                const chunk = stream.read_bytes(1024, null);
+                                const rawBytes = chunk?.get_data();
+                                if (rawBytes && rawBytes.length > 0)
+                                    previewSnippet = new TextDecoder().decode(rawBytes).slice(0, 600).trim();
                             } catch (_e) {
                                 // Ignore unreadable text preview
+                            } finally {
+                                try {
+                                    stream?.close(null);
+                                } catch (_e) {
+                                    // Ignore
+                                }
                             }
                         }
 
@@ -650,11 +679,9 @@ export class GnomeWidgetsTopBarManager {
     _resetTopBarLayout() {
         if (!this._settings)
             return;
-        this._isInternalPlacementUpdate = true;
         this._settings.set_string('topbar-order', JSON.stringify(DEFAULT_TOPBAR_ORDER));
         this._settings.set_string('topbar-custom-placements', '{}');
-        this._isInternalPlacementUpdate = false;
-        this._rebuildIndicators();
+        this._scheduleRebuild();
     }
 
     _getPanelBoxActor(boxName) {
@@ -663,152 +690,6 @@ export class GnomeWidgetsTopBarManager {
         if (boxName === 'center')
             return Main.panel._centerBox;
         return Main.panel._rightBox;
-    }
-
-    _clearTopBarDrag() {
-        if (this._dragGrab) {
-            try {
-                this._dragGrab.dismiss();
-            } catch (_e) {
-                // Ignore
-            }
-            this._dragGrab = null;
-        }
-        if (this._dragStageSignalId) {
-            try {
-                global.stage.disconnect(this._dragStageSignalId);
-            } catch (_e) {
-                // Ignore
-            }
-            this._dragStageSignalId = 0;
-        }
-        if (this._dropMarker) {
-            try {
-                this._dropMarker.destroy();
-            } catch (_e) {
-                // Ignore
-            }
-            this._dropMarker = null;
-        }
-    }
-
-    _showDropMarker(x, y, height) {
-        if (!this._dropMarker) {
-            this._dropMarker = new St.Widget({
-                style_class: 'nothing-topbar-drop-marker',
-                reactive: false,
-                width: 3,
-            });
-            Main.uiGroup.add_child(this._dropMarker);
-        }
-        this._dropMarker.set_position(Math.round(x - 1), Math.round(y + 3));
-        this._dropMarker.set_size(3, Math.max(12, Math.round(height - 6)));
-        Main.uiGroup.set_child_above_sibling(this._dropMarker, null);
-    }
-
-    _computePanelDropTarget(curX, draggedContainer) {
-        const [panelX, panelY] = Main.panel.get_transformed_position();
-        const [panelW, panelH] = Main.panel.get_transformed_size();
-
-        const leftBox = Main.panel._leftBox;
-        const centerBox = Main.panel._centerBox;
-        const rightBox = Main.panel._rightBox;
-
-        const [lx] = leftBox.get_transformed_position();
-        const [lw] = leftBox.get_transformed_size();
-        const [cx] = centerBox.get_transformed_position();
-        const [cw] = centerBox.get_transformed_size();
-        const [rx] = rightBox.get_transformed_position();
-
-        const leftEnd = lw > 2 ? lx + lw : panelX + panelW * 0.22;
-        const rightStart = rx > 0 ? rx : panelX + panelW * 0.78;
-        const centerMidLeft = cw > 4 ? (leftEnd + cx) / 2 : panelX + panelW * 0.36;
-        const centerMidRight = cw > 4 ? (cx + cw + rightStart) / 2 : panelX + panelW * 0.64;
-
-        let boxName = 'right';
-        let boxActor = rightBox;
-        if (curX < centerMidLeft) {
-            boxName = 'left';
-            boxActor = leftBox;
-        } else if (curX <= centerMidRight) {
-            boxName = 'center';
-            boxActor = centerBox;
-        }
-
-        const allFiltered = boxActor.get_children().filter(c => c !== draggedContainer);
-        const visibleChildren = allFiltered.filter(c => c.visible);
-
-        let targetIndex = allFiltered.length;
-        let markerX;
-
-        if (visibleChildren.length === 0) {
-            targetIndex = 0;
-            markerX = boxName === 'left'
-                ? panelX + 10
-                : boxName === 'center'
-                    ? panelX + panelW / 2
-                    : panelX + panelW - 10;
-        } else {
-            let chosenVisible = null;
-            for (const child of visibleChildren) {
-                const [chX] = child.get_transformed_position();
-                const [chW] = child.get_transformed_size();
-                if (curX < chX + chW / 2) {
-                    chosenVisible = child;
-                    markerX = chX - 2;
-                    break;
-                }
-            }
-            if (chosenVisible) {
-                targetIndex = allFiltered.indexOf(chosenVisible);
-            } else {
-                const last = visibleChildren[visibleChildren.length - 1];
-                const [lastX] = last.get_transformed_position();
-                const [lastW] = last.get_transformed_size();
-                markerX = lastX + lastW + 2;
-                targetIndex = allFiltered.indexOf(last) + 1;
-            }
-        }
-
-        return {boxName, boxActor, targetIndex, markerX, panelY, panelH};
-    }
-
-    _persistPanelPlacements() {
-        if (!this._settings)
-            return;
-
-        const containerToId = new Map();
-        for (const [id, ind] of Object.entries(this._moduleIndicators || {})) {
-            if (ind?.container)
-                containerToId.set(ind.container, id);
-        }
-
-        const newOrder = [];
-        const newPlacements = {};
-        const seen = new Set();
-
-        for (const boxName of ['left', 'center', 'right']) {
-            const boxActor = this._getPanelBoxActor(boxName);
-            const children = boxActor.get_children();
-            children.forEach((child, idx) => {
-                const id = containerToId.get(child);
-                if (id) {
-                    seen.add(id);
-                    newOrder.push(id);
-                    newPlacements[id] = {box: boxName, index: idx};
-                }
-            });
-        }
-
-        for (const id of this._getTopBarOrder()) {
-            if (!seen.has(id))
-                newOrder.push(id);
-        }
-
-        this._isInternalPlacementUpdate = true;
-        this._settings.set_string('topbar-order', JSON.stringify(newOrder));
-        this._settings.set_string('topbar-custom-placements', JSON.stringify(newPlacements));
-        this._isInternalPlacementUpdate = false;
     }
 
     _getJavaTerminalSocketPath() {
@@ -897,127 +778,7 @@ export class GnomeWidgetsTopBarManager {
         }
     }
 
-    _makeTopBarDraggable(moduleId, btn, onPrimaryClick = null) {
-        btn.connect('captured-event', (_actor, event) => {
-            const evType = event.type();
-            if (evType !== Clutter.EventType.BUTTON_PRESS)
-                return Clutter.EVENT_PROPAGATE;
-
-            const buttonNum = event.get_button();
-            if (buttonNum === 3 && onPrimaryClick) {
-                btn.menu?.toggle();
-                return Clutter.EVENT_STOP;
-            }
-            if (buttonNum !== 1 || !this._settings)
-                return Clutter.EVENT_PROPAGATE;
-
-            const dragLocked = this._settings.get_boolean('topbar-lock-drag');
-            if (dragLocked && !onPrimaryClick)
-                return Clutter.EVENT_PROPAGATE;
-
-            // Let nested action buttons (e.g. Play/Pause/Prev/Next in media pill) click normally
-            let src = event.get_source();
-            while (src && src !== btn) {
-                if (src instanceof St.Button)
-                    return Clutter.EVENT_PROPAGATE;
-                src = src.get_parent();
-            }
-
-            // If another panel menu is currently open, let normal click close it
-            const activeMenu = Main.panel.menuManager?.activeMenu;
-            if (activeMenu && activeMenu !== btn.menu)
-                activeMenu.close(false);
-
-            this._clearTopBarDrag();
-            let [startX, startY] = event.get_coords();
-            if (!Number.isFinite(startX) || !Number.isFinite(startY))
-                [startX, startY] = global.get_pointer();
-
-            let dragging = false;
-            let lastTarget = null;
-            let shiftHeld = Boolean(event.get_state() & Clutter.ModifierType.SHIFT_MASK);
-
-            // Grab pointer on Wayland so motion/release stay delivered even below the 27px top bar
-            try {
-                this._dragGrab = global.stage.grab(btn);
-            } catch (_e) {
-                this._dragGrab = null;
-            }
-
-            const finishDrag = applyDrop => {
-                this._clearTopBarDrag();
-                btn.opacity = 255;
-                if (applyDrop && lastTarget && btn.container) {
-                    if (shiftHeld) {
-                        const order = this._getTopBarOrder();
-                        const movers = order
-                            .map(id => this._moduleIndicators?.[id]?.container)
-                            .filter(c => Boolean(c));
-                        for (const c of movers)
-                            c.get_parent()?.remove_child(c);
-                        let insertIdx = Math.max(0, Math.min(lastTarget.boxActor.get_n_children(), lastTarget.targetIndex));
-                        for (const c of movers) {
-                            lastTarget.boxActor.insert_child_at_index(c, Math.min(lastTarget.boxActor.get_n_children(), insertIdx));
-                            insertIdx += 1;
-                        }
-                    } else {
-                        const oldParent = btn.container.get_parent();
-                        if (oldParent)
-                            oldParent.remove_child(btn.container);
-                        const clamped = Math.max(0, Math.min(lastTarget.boxActor.get_n_children(), lastTarget.targetIndex));
-                        lastTarget.boxActor.insert_child_at_index(btn.container, clamped);
-                    }
-                    this._persistPanelPlacements();
-                }
-            };
-
-            this._dragStageSignalId = global.stage.connect('captured-event', (_stage, ev) => {
-                const type = ev.type();
-                if (type === Clutter.EventType.KEY_PRESS && ev.get_key_symbol() === Clutter.KEY_Escape) {
-                    finishDrag(false);
-                    return Clutter.EVENT_STOP;
-                }
-                if (
-                    (type === Clutter.EventType.BUTTON_RELEASE && ev.get_button() === 1)
-                    || type === Clutter.EventType.TOUCH_END
-                ) {
-                    const wasDragging = dragging;
-                    finishDrag(wasDragging);
-                    if (!wasDragging) {
-                        if (onPrimaryClick)
-                            onPrimaryClick();
-                        else
-                            btn.menu?.toggle();
-                    }
-                    return Clutter.EVENT_STOP;
-                }
-                if (type === Clutter.EventType.MOTION || type === Clutter.EventType.TOUCH_UPDATE) {
-                    if (dragLocked)
-                        return Clutter.EVENT_PROPAGATE;
-                    let [curX, curY] = ev.get_coords();
-                    if (!Number.isFinite(curX) || !Number.isFinite(curY))
-                        [curX, curY] = global.get_pointer();
-                    if (!dragging && Math.abs(curX - startX) < 5 && Math.abs(curY - startY) < 5)
-                        return Clutter.EVENT_STOP;
-                    if (!dragging) {
-                        dragging = true;
-                        btn.menu?.close(false);
-                        btn.opacity = 145;
-                    }
-                    shiftHeld = shiftHeld || Boolean(ev.get_state() & Clutter.ModifierType.SHIFT_MASK);
-                    lastTarget = this._computePanelDropTarget(curX, btn.container);
-                    this._showDropMarker(lastTarget.markerX, lastTarget.panelY, lastTarget.panelH);
-                    return Clutter.EVENT_STOP;
-                }
-                return Clutter.EVENT_PROPAGATE;
-            });
-
-            return Clutter.EVENT_STOP;
-        });
-    }
-
     _rebuildIndicators() {
-        this._clearTopBarDrag();
         this._destroyIndicators();
         this._moduleIndicators = {};
         if (!this._settings)
@@ -1068,11 +829,6 @@ export class GnomeWidgetsTopBarManager {
         for (const item of defaultEntries) {
             try {
                 const indicator = item.builder();
-                this._makeTopBarDraggable(
-                    item.id,
-                    indicator,
-                    item.id === 'shell' ? () => this._toggleDropDownTerminal() : null
-                );
                 this._moduleIndicators[item.id] = indicator;
                 this._addIndicator(item.role, indicator, validDefaultBox, defaultPos);
                 defaultPos += 1;
@@ -1081,16 +837,11 @@ export class GnomeWidgetsTopBarManager {
             }
         }
 
-        // Add custom-dragged indicators sorted by index ascending per box
+        // Add custom-placed indicators sorted by index ascending per box
         customEntries.sort((a, b) => a.index - b.index);
         for (const item of customEntries) {
             try {
                 const indicator = item.builder();
-                this._makeTopBarDraggable(
-                    item.id,
-                    indicator,
-                    item.id === 'shell' ? () => this._toggleDropDownTerminal() : null
-                );
                 this._moduleIndicators[item.id] = indicator;
                 const boxActor = this._getPanelBoxActor(item.box);
                 const clamped = Math.max(0, Math.min(boxActor.get_n_children(), item.index));
@@ -1171,16 +922,7 @@ export class GnomeWidgetsTopBarManager {
         });
         btn.menu.addMenuItem(compactBarSwitch);
 
-        const lockTopDragSwitch = new PopupMenu.PopupSwitchMenuItem(
-            'Lock Top Bar Dragging',
-            this._settings.get_boolean('topbar-lock-drag')
-        );
-        lockTopDragSwitch.connect('toggled', (_item, state) => {
-            this._settings.set_boolean('topbar-lock-drag', state);
-        });
-        btn.menu.addMenuItem(lockTopDragSwitch);
-
-        const resetTopLayoutItem = new PopupMenu.PopupMenuItem('Reset Top Bar Positions & Order');
+        const resetTopLayoutItem = new PopupMenu.PopupMenuItem('Reset Top Bar Order');
         resetTopLayoutItem.connect('activate', () => {
             btn.menu.close();
             this._resetTopBarLayout();
@@ -1298,7 +1040,6 @@ export class GnomeWidgetsTopBarManager {
             snapSwitch.setToggleState(this._settings.get_boolean('snap-to-align'));
             mediaOnlySwitch.setToggleState(this._settings.get_string('media-visibility-mode') === 'playing');
             compactBarSwitch.setToggleState(this._settings.get_boolean('topbar-compact-mode'));
-            lockTopDragSwitch.setToggleState(this._settings.get_boolean('topbar-lock-drag'));
             scaleValLbl.set_text(`${this._settings.get_double('global-scale').toFixed(2)}x`);
             const activeFlavour = this._settings.get_string('flavour');
             for (const [id, item] of Object.entries(flavourItems))
@@ -1448,6 +1189,8 @@ export class GnomeWidgetsTopBarManager {
         const expandedSet = new Set();
 
         this._renderClipboardList = () => {
+            if (!btn.menu?.isOpen)
+                return;
             listBox.destroy_all_children();
             for (const [id, fb] of Object.entries(filterBtns)) {
                 fb.style_class = id === activeFilter ? 'nothing-topbar-accent-btn' : 'nothing-topbar-mini-btn';
@@ -1702,14 +1445,10 @@ export class GnomeWidgetsTopBarManager {
             if (open) {
                 this._captureClipboard();
                 this._renderClipboardList();
-                GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                    searchEntry.grab_key_focus();
-                    return GLib.SOURCE_REMOVE;
-                });
+                this._scheduleFocus(btn.menu, searchEntry);
             }
         });
 
-        this._renderClipboardList();
         return btn;
     }
 
@@ -1719,6 +1458,14 @@ export class GnomeWidgetsTopBarManager {
             icon_name: 'utilities-terminal-symbolic',
             style_class: 'system-status-icon',
         }));
+        btn.connect('button-press-event', (_actor, event) => {
+            if (event.get_button() === 1) {
+                btn.menu?.close(false);
+                this._toggleDropDownTerminal();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
 
         const containerItem = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
         const root = new St.BoxLayout({
@@ -1956,12 +1703,8 @@ export class GnomeWidgetsTopBarManager {
         this._renderShellPresets();
 
         btn.menu.connect('open-state-changed', (_m, open) => {
-            if (open) {
-                GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                    cmdEntry.grab_key_focus();
-                    return GLib.SOURCE_REMOVE;
-                });
-            }
+            if (open)
+                this._scheduleFocus(btn.menu, cmdEntry);
         });
 
         return btn;
@@ -2182,16 +1925,12 @@ export class GnomeWidgetsTopBarManager {
             if (open) {
                 showLimit = 128;
                 renderEmojis();
-                GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                    searchEntry.grab_key_focus();
-                    return GLib.SOURCE_REMOVE;
-                });
+                this._scheduleFocus(btn.menu, searchEntry);
             }
         });
 
         containerItem.add_child(root);
         btn.menu.addMenuItem(containerItem);
-        renderEmojis();
         return btn;
     }
 
@@ -2324,6 +2063,10 @@ export class GnomeWidgetsTopBarManager {
         });
         containerItem.add_child(this._mediaPopupCard.actor);
         btn.menu.addMenuItem(containerItem);
+        btn.menu.connect('open-state-changed', (_m, open) => {
+            if (open && this._lastMedia)
+                this._mediaPopupCard?.update(this._lastMedia);
+        });
 
         return btn;
     }
@@ -2352,7 +2095,8 @@ export class GnomeWidgetsTopBarManager {
         if (!media)
             return;
         this._lastMedia = media;
-        this._mediaPopupCard?.updateProgressOnly(media);
+        if (this._mediaIndicator?.menu?.isOpen)
+            this._mediaPopupCard?.updateProgressOnly(media);
     }
 
     updateMedia(media) {
@@ -2392,11 +2136,19 @@ export class GnomeWidgetsTopBarManager {
         if (this._mediaPlayIcon)
             this._mediaPlayIcon.set_icon_name(playIconName);
 
-        this._mediaPopupCard?.update(media);
+        if (this._mediaIndicator?.menu?.isOpen)
+            this._mediaPopupCard?.update(media);
     }
 
     destroy() {
-        this._clearTopBarDrag();
+        if (this._rebuildIdleId) {
+            GLib.source_remove(this._rebuildIdleId);
+            this._rebuildIdleId = 0;
+        }
+        if (this._focusIdleId) {
+            GLib.source_remove(this._focusIdleId);
+            this._focusIdleId = 0;
+        }
         if (this._inputMethodSigId) {
             try {
                 Main.inputMethod?.disconnect(this._inputMethodSigId);

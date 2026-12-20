@@ -175,6 +175,23 @@ export function findActiveLyricIndex(lines, positionMs) {
     return active;
 }
 
+let _gioUnixPromise = null;
+let _gioUnixMod = null;
+function loadGioUnixOnce() {
+    if (_gioUnixPromise)
+        return;
+    _gioUnixPromise = import('gi://GioUnix')
+        .then(m => {
+            _gioUnixMod = m.default;
+        })
+        .catch(() => {
+            _gioUnixMod = null;
+        });
+}
+loadGioUnixOnce();
+
+const _platformCache = new Map();
+
 function resolveAppGIcon(desktopEntry, rule) {
     const appSys = Shell.AppSystem.get_default();
     const candidates = [];
@@ -196,13 +213,15 @@ function resolveAppGIcon(desktopEntry, rule) {
         } catch (_e) {
             // Ignore
         }
-        try {
-            const info = Gio.DesktopAppInfo.new(id);
-            const icon = info?.get_icon();
-            if (icon)
-                return icon;
-        } catch (_e) {
-            // Ignore
+        if (_gioUnixMod?.DesktopAppInfo) {
+            try {
+                const info = _gioUnixMod.DesktopAppInfo.new(id);
+                const icon = info?.get_icon();
+                if (icon)
+                    return icon;
+            } catch (_e) {
+                // Ignore
+            }
         }
     }
 
@@ -211,6 +230,11 @@ function resolveAppGIcon(desktopEntry, rule) {
 }
 
 export function detectPlatform(busName, identity, desktopEntry, trackUrl) {
+    const cacheKey = `${busName || ''}|${identity || ''}|${desktopEntry || ''}|${(trackUrl || '').slice(0, 48)}`;
+    const cached = _platformCache.get(cacheKey);
+    if (cached)
+        return cached;
+
     const haystack = `${busName || ''} ${identity || ''} ${desktopEntry || ''}`.toLowerCase();
     const urlLower = (trackUrl || '').toLowerCase();
 
@@ -238,12 +262,16 @@ export function detectPlatform(busName, identity, desktopEntry, trackUrl) {
         || 'Media';
 
     const gicon = resolveAppGIcon(desktopEntry, matched);
-    return {
+    const result = {
         id: matched?.id || 'generic',
         label,
         color: matched?.color || '#d71921',
         gicon,
     };
+    if (_platformCache.size > 64)
+        _platformCache.clear();
+    _platformCache.set(cacheKey, result);
+    return result;
 }
 
 function unpack(variant, fallback = null) {
@@ -382,8 +410,11 @@ export class MediaSyncManager {
         }
     }
 
-    _scheduleFastRefresh(delayMs = 80) {
+    _scheduleFastRefresh(delayMs = 100) {
         if (!this._cancellable || this._cancellable.is_cancelled())
+            return;
+        // Coalesce bursty PropertiesChanged signals into a single D-Bus fetch
+        if (this._fastRefreshIds.length > 0)
             return;
         const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delayMs, () => {
             this._fastRefreshIds = this._fastRefreshIds.filter(x => x !== id);
@@ -667,27 +698,50 @@ export class MediaSyncManager {
         this._players = players;
         const chosen = players[0];
 
-        const sameTrack = chosen.busName === this._activeState.busName
-            && chosen.trackId === this._activeState.trackId;
+        const prev = this._activeState;
+        const sameTrack = chosen.busName === prev.busName
+            && chosen.trackId === prev.trackId;
         const keepOptimisticPos = sameTrack && Date.now() < this._seekLockUntil;
         const artFileUrl = this._resolveCachedArt(chosen.artUrl);
+        const nextPlayers = players.map(p => ({
+            busName: p.busName,
+            label: p.platform.label,
+            title: p.title,
+            status: p.status,
+            platform: p.platform,
+        }));
+        const nextActive = chosen.status === 'Playing' || chosen.status === 'Paused';
+        const posDiff = Math.abs((keepOptimisticPos ? prev.positionMs : chosen.positionMs) - (prev.positionMs || 0));
+        const playersKey = nextPlayers.map(p => `${p.busName}:${p.status}`).join('|');
+        const prevPlayersKey = (prev.players || []).map(p => `${p.busName}:${p.status}`).join('|');
+        const changed = !sameTrack
+            || prev.hasPlayer !== true
+            || prev.active !== nextActive
+            || prev.status !== chosen.status
+            || prev.title !== chosen.title
+            || prev.artist !== chosen.artist
+            || prev.album !== chosen.album
+            || prev.artFileUrl !== artFileUrl
+            || prev.lengthMs !== chosen.lengthMs
+            || prev.canSeek !== chosen.canSeek
+            || prev.shuffle !== chosen.shuffle
+            || prev.loopStatus !== chosen.loopStatus
+            || prev.volume !== chosen.volume
+            || playersKey !== prevPlayersKey
+            || (!keepOptimisticPos && posDiff > 2500);
+
         this._activeState = {
             ...chosen,
-            positionMs: keepOptimisticPos ? this._activeState.positionMs : chosen.positionMs,
-            positionUpdatedAt: keepOptimisticPos ? this._activeState.positionUpdatedAt : chosen.positionUpdatedAt,
-            active: chosen.status === 'Playing' || chosen.status === 'Paused',
+            positionMs: keepOptimisticPos ? prev.positionMs : chosen.positionMs,
+            positionUpdatedAt: keepOptimisticPos ? prev.positionUpdatedAt : chosen.positionUpdatedAt,
+            active: nextActive,
             hasPlayer: true,
             artFileUrl,
-            players: players.map(p => ({
-                busName: p.busName,
-                label: p.platform.label,
-                title: p.title,
-                status: p.status,
-                platform: p.platform,
-            })),
+            players: nextPlayers,
         };
 
-        this._notify();
+        if (changed)
+            this._notify();
 
         if (chosen.artUrl && !artFileUrl)
             this._downloadArt(chosen.artUrl);
