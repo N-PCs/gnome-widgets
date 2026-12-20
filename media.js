@@ -268,6 +268,7 @@ export class MediaSyncManager {
         this._lyricsSoup = new Soup.Session({timeout: 5});
         this._dbusSignalIds = [];
         this._fastRefreshIds = [];
+        this._seekLockUntil = 0;
 
         this._players = [];
         this._activeState = {
@@ -645,9 +646,14 @@ export class MediaSyncManager {
         this._players = players;
         const chosen = players[0];
 
+        const sameTrack = chosen.busName === this._activeState.busName
+            && chosen.trackId === this._activeState.trackId;
+        const keepOptimisticPos = sameTrack && Date.now() < this._seekLockUntil;
         const artFileUrl = this._resolveCachedArt(chosen.artUrl);
         this._activeState = {
             ...chosen,
+            positionMs: keepOptimisticPos ? this._activeState.positionMs : chosen.positionMs,
+            positionUpdatedAt: keepOptimisticPos ? this._activeState.positionUpdatedAt : chosen.positionUpdatedAt,
             active: chosen.status === 'Playing' || chosen.status === 'Paused',
             artFileUrl,
             players: players.map(p => ({
@@ -851,15 +857,17 @@ export class MediaSyncManager {
 
     seekToMs(targetMs) {
         const s = this.getState();
-        if (!s.busName || !s.canSeek)
+        if (!s.busName || !s.canSeek || !Number.isFinite(targetMs))
             return;
         const clampedMs = s.lengthMs > 0
             ? Math.max(0, Math.min(s.lengthMs, Math.round(targetMs)))
             : Math.max(0, Math.round(targetMs));
-        const targetUs = clampedMs * 1000;
-        const offsetUs = targetUs - Math.round((s.positionMs || 0) * 1000);
+        const targetUs = Math.round(clampedMs * 1000);
+        const curUs = Math.round((Number.isFinite(s.positionMs) ? s.positionMs : 0) * 1000);
+        const offsetUs = Math.round(targetUs - curUs);
 
-        // Optimistic immediate UI update so scrubber & timer respond without waiting for D-Bus poll
+        // Lock optimistic position briefly so stale polls don't snap the slider backward
+        this._seekLockUntil = Date.now() + 650;
         this._activeState = {
             ...this._activeState,
             positionMs: clampedMs,
@@ -868,44 +876,63 @@ export class MediaSyncManager {
         this._notify();
 
         const doRelativeSeek = () => {
-            Gio.DBus.session.call(
-                s.busName,
-                '/org/mpris/MediaPlayer2',
-                'org.mpris.MediaPlayer2.Player',
-                'Seek',
-                new GLib.Variant('(x)', [offsetUs]),
-                null,
-                Gio.DBusCallFlags.NONE,
-                -1,
-                this._cancellable,
-                () => {
-                    if (!this._cancellable?.is_cancelled())
-                        this.poll();
-                }
-            );
+            if (!this._cancellable || this._cancellable.is_cancelled())
+                return;
+            if (!Number.isSafeInteger(offsetUs))
+                return;
+            try {
+                Gio.DBus.session.call(
+                    s.busName,
+                    '/org/mpris/MediaPlayer2',
+                    'org.mpris.MediaPlayer2.Player',
+                    'Seek',
+                    new GLib.Variant('(x)', [offsetUs]),
+                    null,
+                    Gio.DBusCallFlags.NONE,
+                    -1,
+                    this._cancellable,
+                    () => {
+                        if (!this._cancellable?.is_cancelled())
+                            this._scheduleFastRefresh(260);
+                    }
+                );
+            } catch (_e) {
+                // Ignore malformed seek variant
+            }
         };
 
-        if (s.trackId && s.trackId.startsWith('/')) {
-            Gio.DBus.session.call(
-                s.busName,
-                '/org/mpris/MediaPlayer2',
-                'org.mpris.MediaPlayer2.Player',
-                'SetPosition',
-                new GLib.Variant('(ox)', [s.trackId, targetUs]),
-                null,
-                Gio.DBusCallFlags.NONE,
-                -1,
-                this._cancellable,
-                (conn, res) => {
-                    try {
-                        conn.call_finish(res);
-                        if (!this._cancellable?.is_cancelled())
-                            this.poll();
-                    } catch (_e) {
-                        doRelativeSeek();
+        let validTrackPath = false;
+        try {
+            validTrackPath = Boolean(s.trackId && GLib.Variant.is_object_path(s.trackId));
+        } catch (_e) {
+            validTrackPath = false;
+        }
+
+        if (validTrackPath && Number.isSafeInteger(targetUs)) {
+            try {
+                Gio.DBus.session.call(
+                    s.busName,
+                    '/org/mpris/MediaPlayer2',
+                    'org.mpris.MediaPlayer2.Player',
+                    'SetPosition',
+                    new GLib.Variant('(ox)', [s.trackId, targetUs]),
+                    null,
+                    Gio.DBusCallFlags.NONE,
+                    -1,
+                    this._cancellable,
+                    (conn, res) => {
+                        try {
+                            conn.call_finish(res);
+                            if (!this._cancellable?.is_cancelled())
+                                this._scheduleFastRefresh(260);
+                        } catch (_e) {
+                            doRelativeSeek();
+                        }
                     }
-                }
-            );
+                );
+            } catch (_e) {
+                doRelativeSeek();
+            }
         } else {
             doRelativeSeek();
         }

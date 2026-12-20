@@ -4,6 +4,8 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
+
 import {findActiveLyricIndex, formatDuration} from './media.js';
 
 export class MediaPlayerCard {
@@ -18,8 +20,11 @@ export class MediaPlayerCard {
         this._lyricsTrackKey = '';
         this._lyricsData = null;
         this._lyricRows = [];
-        this._scrubStageId = 0;
         this._isScrubbing = false;
+        this._updatingSlider = false;
+        this._destroyed = false;
+        this._sliderSignals = [];
+        this._pendingSeekFrac = null;
 
         this.actor = new St.BoxLayout({
             vertical: true,
@@ -30,6 +35,7 @@ export class MediaPlayerCard {
             style: 'spacing: 10px;',
         });
 
+        this.actor.connect('destroy', () => this.destroy());
         this._buildCard();
     }
 
@@ -156,42 +162,14 @@ export class MediaPlayerCard {
         timeRow.add_child(this._remainLabel);
         bottomScrim.add_child(timeRow);
 
-        // Interactive scrubbable seek slider (click + drag)
-        this._seekHit = new St.Button({
-            style_class: 'nothing-media-seek-hit',
-            x_expand: true,
-        });
-        this._seekTrack = new St.Widget({
-            style_class: 'nothing-media-seek-track',
-            layout_manager: new Clutter.FixedLayout(),
-            height: 14,
-            x_expand: true,
-        });
-        this._seekBg = new St.Widget({
-            style_class: 'nothing-media-seek-bg',
-            height: 4,
-            y: 5,
-            x_expand: true,
-        });
-        this._seekFill = new St.Widget({
-            style_class: 'nothing-media-seek-fill',
-            height: 4,
-            y: 5,
-            width: 0,
-        });
-        this._seekThumb = new St.Widget({
-            style_class: 'nothing-media-seek-thumb',
-            width: 12,
-            height: 12,
-            y: 1,
-            x: 0,
-        });
-        this._seekTrack.add_child(this._seekBg);
-        this._seekTrack.add_child(this._seekFill);
-        this._seekTrack.add_child(this._seekThumb);
-        this._seekHit.set_child(this._seekTrack);
+        // Native GNOME Shell seek slider (safe click, drag, touch, scroll — no global captured-event)
+        this._seekSlider = new Slider.Slider(0);
+        this._seekSlider.style_class = 'slider nothing-media-seek-slider';
+        this._seekSlider.x_expand = true;
+        this._seekSlider.reactive = true;
+        this._seekSlider.can_focus = true;
         this._bindSeekScrubber();
-        bottomScrim.add_child(this._seekHit);
+        bottomScrim.add_child(this._seekSlider);
 
         // Primary transport controls (Shuffle, -10s, Prev, Play/Pause, Next, +10s, Repeat)
         const transportRow = new St.BoxLayout({
@@ -335,80 +313,60 @@ export class MediaPlayerCard {
         this.actor.add_child(this._lyricsWrap);
     }
 
-    _clearScrubStage() {
-        if (this._scrubStageId) {
-            try {
-                global.stage.disconnect(this._scrubStageId);
-            } catch (_e) {
-                // Ignore
-            }
-            this._scrubStageId = 0;
-        }
-        this._isScrubbing = false;
-    }
-
-    _pointerToFraction(px) {
-        const [ax] = this._seekTrack.get_transformed_position();
-        const [aw] = this._seekTrack.get_transformed_size();
-        const width = Math.max(1, aw || this._seekTrack.width || 270);
-        return Math.max(0, Math.min(1, (px - ax) / width));
-    }
-
-    _applyScrubFraction(frac) {
-        const trackW = this._seekTrack.width || 270;
-        const fillW = Math.round(trackW * frac);
-        this._seekBg.width = trackW;
-        this._seekFill.width = fillW;
-        this._seekThumb.x = Math.max(0, Math.min(trackW - 12, fillW - 6));
-
+    _applyScrubPreview(frac) {
+        if (this._destroyed)
+            return;
+        const clamped = Math.max(0, Math.min(1, Number.isFinite(frac) ? frac : 0));
         const len = this._state?.lengthMs || 0;
         if (len > 0) {
-            const previewMs = Math.round(frac * len);
+            const previewMs = Math.round(clamped * len);
             this._elapsedLabel.set_text(formatDuration(previewMs));
             this._remainLabel.set_text(`-${formatDuration(Math.max(0, len - previewMs))}`);
         }
     }
 
+    _commitSeek(frac) {
+        if (this._destroyed)
+            return;
+        const len = this._state?.lengthMs || 0;
+        if (!this._state?.active || !this._state?.canSeek || !(len > 0))
+            return;
+        const clamped = Math.max(0, Math.min(1, Number.isFinite(frac) ? frac : 0));
+        this._media?.seekToMs(clamped * len);
+    }
+
     _bindSeekScrubber() {
-        this._seekHit.connect('button-press-event', (_actor, event) => {
-            if (event.get_button() !== 1)
-                return Clutter.EVENT_PROPAGATE;
-            if (!this._state?.active || !this._state?.canSeek || !(this._state?.lengthMs > 0))
-                return Clutter.EVENT_PROPAGATE;
-
-            this._clearScrubStage();
+        const s = this._seekSlider;
+        if (!s)
+            return;
+        const dragBeginId = s.connect('drag-begin', () => {
             this._isScrubbing = true;
-
-            const [startPx] = global.get_pointer();
-            let lastFrac = this._pointerToFraction(startPx);
-            this._applyScrubFraction(lastFrac);
-
-            this._scrubStageId = global.stage.connect('captured-event', (_stage, ev) => {
-                const type = ev.type();
-                if (type === Clutter.EventType.MOTION) {
-                    const [curPx] = global.get_pointer();
-                    lastFrac = this._pointerToFraction(curPx);
-                    this._applyScrubFraction(lastFrac);
-                    return Clutter.EVENT_STOP;
-                }
-                if (
-                    (type === Clutter.EventType.BUTTON_RELEASE && ev.get_button() === 1)
-                    || type === Clutter.EventType.TOUCH_END
-                ) {
-                    this._clearScrubStage();
-                    const len = this._state?.lengthMs || 0;
-                    if (len > 0)
-                        this._media?.seekToMs(lastFrac * len);
-                    return Clutter.EVENT_STOP;
-                }
-                return Clutter.EVENT_PROPAGATE;
-            });
-
-            return Clutter.EVENT_STOP;
+            this._pendingSeekFrac = s.value;
+            this._applyScrubPreview(s.value);
         });
+        const notifyId = s.connect('notify::value', () => {
+            if (this._updatingSlider || this._destroyed)
+                return;
+            if (!this._state?.active || !this._state?.canSeek || !(this._state?.lengthMs > 0))
+                return;
+            this._pendingSeekFrac = s.value;
+            this._applyScrubPreview(s.value);
+            // Click-to-seek / scroll wheel fires notify::value while not dragging
+            if (!this._isScrubbing)
+                this._commitSeek(s.value);
+        });
+        const dragEndId = s.connect('drag-end', () => {
+            const target = this._pendingSeekFrac ?? s.value;
+            this._pendingSeekFrac = null;
+            this._isScrubbing = false;
+            this._commitSeek(target);
+        });
+        this._sliderSignals.push(dragBeginId, notifyId, dragEndId);
     }
 
     _syncLyricsVisibility() {
+        if (this._destroyed)
+            return;
         const enabled = this._settings?.get_boolean('media-enable-lyrics') ?? true;
         const show = enabled && this._lyricsOpen && Boolean(this._state?.active);
         this._lyricsWrap.visible = show;
@@ -431,7 +389,7 @@ export class MediaPlayerCard {
         }
         this._lyricsTrackKey = key;
         this._media.fetchLyrics(this._state, res => {
-            if (!this._lyricsBox || this._lyricsTrackKey !== key)
+            if (this._destroyed || !this._lyricsBox || this._lyricsTrackKey !== key)
                 return;
             this._lyricsData = res;
             this._renderLyrics(res);
@@ -439,6 +397,8 @@ export class MediaPlayerCard {
     }
 
     _renderLyrics(res) {
+        if (this._destroyed || !this._lyricsBox)
+            return;
         this._lyricsBox.destroy_all_children();
         this._lyricRows = [];
 
@@ -484,7 +444,7 @@ export class MediaPlayerCard {
     }
 
     _highlightLyrics(positionMs) {
-        if (!this._lyricsData?.synced || this._lyricRows.length === 0)
+        if (this._destroyed || !this._lyricsData?.synced || this._lyricRows.length === 0)
             return;
         const activeIdx = findActiveLyricIndex(this._lyricsData.lines, positionMs);
         this._lyricRows.forEach((row, idx) => {
@@ -511,19 +471,25 @@ export class MediaPlayerCard {
     }
 
     updateProgressOnly(state) {
-        if (!state || this._isScrubbing)
+        if (this._destroyed || !state || this._isScrubbing)
             return;
         this._state = state;
 
         const showProg = this._settings?.get_boolean('media-show-progress') ?? true;
-        this._seekHit.visible = showProg;
-
-        const trackW = this._seekTrack.width || 270;
-        this._seekBg.width = trackW;
-        const frac = state.lengthMs > 0 ? Math.max(0, Math.min(1, state.positionMs / state.lengthMs)) : 0;
-        const fillW = Math.round(trackW * frac);
-        this._seekFill.width = fillW;
-        this._seekThumb.x = Math.max(0, Math.min(trackW - 12, fillW - 6));
+        if (this._seekSlider) {
+            this._seekSlider.visible = showProg;
+            const canSeekNow = Boolean(state.active && state.canSeek && state.lengthMs > 0);
+            this._seekSlider.reactive = canSeekNow;
+            const frac = state.lengthMs > 0
+                ? Math.max(0, Math.min(1, (state.positionMs || 0) / state.lengthMs))
+                : 0;
+            this._updatingSlider = true;
+            try {
+                this._seekSlider.value = frac;
+            } finally {
+                this._updatingSlider = false;
+            }
+        }
 
         this._elapsedLabel.set_text(formatDuration(state.positionMs || 0));
         if (state.lengthMs > 0) {
@@ -538,7 +504,7 @@ export class MediaPlayerCard {
     }
 
     update(state) {
-        if (!state)
+        if (this._destroyed || !state)
             return;
         this._state = state;
 
@@ -595,7 +561,11 @@ export class MediaPlayerCard {
         else
             this._lyricsBtn.style = '';
 
-        this._seekFill.style = accentColor ? `background-color: ${accentColor};` : '';
+        if (this._seekSlider) {
+            this._seekSlider.style = accentColor
+                ? `-barlevel-active-background-color: ${accentColor};`
+                : '';
+        }
         this._volLabel.set_text(state.volume !== null ? `${Math.round(state.volume * 100)}%` : '--%');
 
         this._playersRow.destroy_all_children();
@@ -627,8 +597,24 @@ export class MediaPlayerCard {
     }
 
     destroy() {
-        this._clearScrubStage();
+        if (this._destroyed)
+            return;
+        this._destroyed = true;
+        this._isScrubbing = false;
+        this._pendingSeekFrac = null;
+        if (this._seekSlider) {
+            for (const id of this._sliderSignals) {
+                try {
+                    this._seekSlider.disconnect(id);
+                } catch (_e) {
+                    // Ignore
+                }
+            }
+        }
+        this._sliderSignals = [];
         this._lyricRows = [];
+        this._lyricsBox = null;
+        this._seekSlider = null;
         this._settings = null;
         this._media = null;
     }

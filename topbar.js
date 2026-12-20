@@ -213,6 +213,8 @@ export class GnomeWidgetsTopBarManager {
         this._dragStageSignalId = 0;
         this._dropMarker = null;
         this._isInternalPlacementUpdate = false;
+        this._autoPasteTimerId = 0;
+        this._virtualKeyboard = null;
 
         this._bindSettings();
         this._initClipboardWatcher();
@@ -499,6 +501,70 @@ export class GnomeWidgetsTopBarManager {
         const cb = St.Clipboard.get_default();
         cb.set_text(St.ClipboardType.CLIPBOARD, text);
         cb.set_text(St.ClipboardType.PRIMARY, text);
+    }
+
+    _ensureVirtualKeyboard() {
+        if (this._virtualKeyboard)
+            return this._virtualKeyboard;
+        try {
+            const backend = Clutter.get_default_backend?.()
+                ?? global.stage.get_context().get_backend();
+            const seat = backend?.get_default_seat?.();
+            if (seat?.create_virtual_device) {
+                this._virtualKeyboard = seat.create_virtual_device(
+                    Clutter.InputDeviceType.KEYBOARD_DEVICE
+                );
+            }
+        } catch (_e) {
+            this._virtualKeyboard = null;
+        }
+        return this._virtualKeyboard;
+    }
+
+    _isTerminalFocused() {
+        try {
+            if (Main.inputMethod?.content_purpose === Clutter.InputContentPurpose.TERMINAL)
+                return true;
+        } catch (_e) {
+            // Ignore across GNOME versions
+        }
+        try {
+            const win = global.display.get_focus_window?.();
+            const wm = `${win?.get_wm_class?.() || ''} ${win?.get_wm_class_instance?.() || ''}`.toLowerCase();
+            return /terminal|ddterm|ptyxis|kitty|alacritty|konsole|wezterm|ghostty|foot|tilix|terminator|urxvt|xterm|widgetsterminal/.test(wm);
+        } catch (_e) {
+            return false;
+        }
+    }
+
+    _triggerAutoPaste() {
+        if (!this._settings?.get_boolean('topbar-clipboard-auto-paste'))
+            return;
+        if (this._autoPasteTimerId) {
+            GLib.source_remove(this._autoPasteTimerId);
+            this._autoPasteTimerId = 0;
+        }
+        this._autoPasteTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 220, () => {
+            this._autoPasteTimerId = 0;
+            const kb = this._ensureVirtualKeyboard();
+            if (!kb)
+                return GLib.SOURCE_REMOVE;
+            const useShift = this._isTerminalFocused();
+            const timeUs = Math.max(0, Clutter.get_current_event_time() * 1000);
+            try {
+                kb.notify_keyval(timeUs, Clutter.KEY_Control_L, Clutter.KeyState.PRESSED);
+                if (useShift)
+                    kb.notify_keyval(timeUs, Clutter.KEY_Shift_L, Clutter.KeyState.PRESSED);
+                kb.notify_keyval(timeUs, Clutter.KEY_v, Clutter.KeyState.PRESSED);
+                kb.notify_keyval(timeUs, Clutter.KEY_v, Clutter.KeyState.RELEASED);
+                if (useShift)
+                    kb.notify_keyval(timeUs, Clutter.KEY_Shift_L, Clutter.KeyState.RELEASED);
+                kb.notify_keyval(timeUs, Clutter.KEY_Control_L, Clutter.KeyState.RELEASED);
+            } catch (_e) {
+                // Ignore virtual keyboard failure
+            }
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _destroyIndicators() {
@@ -1318,6 +1384,7 @@ export class GnomeWidgetsTopBarManager {
             const q = searchEntry.get_text().trim().toLowerCase();
             const showMeta = this._settings?.get_boolean('topbar-clipboard-show-meta') ?? true;
             const autoClose = this._settings?.get_boolean('topbar-clipboard-auto-close') ?? true;
+            const autoPaste = this._settings?.get_boolean('topbar-clipboard-auto-paste') ?? true;
 
             const items = this._clipboardHistory.filter(item => {
                 const meta = detectClipType(item);
@@ -1402,9 +1469,13 @@ export class GnomeWidgetsTopBarManager {
                 copyBtn.set_child(lbl);
                 copyBtn.connect('clicked', () => {
                     this._copyClipboardEntry(entry);
-                    countLbl.set_text('Copied!');
-                    if (autoClose)
+                    countLbl.set_text(autoPaste ? 'Pasting...' : 'Copied!');
+                    if (autoPaste) {
                         btn.menu.close();
+                        this._triggerAutoPaste();
+                    } else if (autoClose) {
+                        btn.menu.close();
+                    }
                 });
                 mainRow.add_child(copyBtn);
 
@@ -1437,9 +1508,13 @@ export class GnomeWidgetsTopBarManager {
                     });
                     pathCopyBtn.connect('clicked', () => {
                         this._copyToClipboard(entry.subtitle);
-                        countLbl.set_text('Copied path!');
-                        if (autoClose)
+                        countLbl.set_text(autoPaste ? 'Pasting path...' : 'Copied path!');
+                        if (autoPaste) {
                             btn.menu.close();
+                            this._triggerAutoPaste();
+                        } else if (autoClose) {
+                            btn.menu.close();
+                        }
                     });
                     mainRow.add_child(pathCopyBtn);
                 } else if (!entry.kind || entry.kind === 'text') {
@@ -1449,9 +1524,13 @@ export class GnomeWidgetsTopBarManager {
                     });
                     trimBtn.connect('clicked', () => {
                         this._copyToClipboard(entry.text.trim());
-                        countLbl.set_text('Copied trimmed!');
-                        if (autoClose)
+                        countLbl.set_text(autoPaste ? 'Pasting trimmed...' : 'Copied trimmed!');
+                        if (autoPaste) {
                             btn.menu.close();
+                            this._triggerAutoPaste();
+                        } else if (autoClose) {
+                            btn.menu.close();
+                        }
                     });
                     mainRow.add_child(trimBtn);
                 }
@@ -2097,35 +2176,57 @@ export class GnomeWidgetsTopBarManager {
             visible: !compact,
         });
 
-        const prevBtn = new St.Button({
-            style_class: 'nothing-panel-media-btn',
-            child: new St.Icon({icon_name: 'media-skip-backward-symbolic', icon_size: 13}),
-        });
-        prevBtn.connect_after('button-press-event', () => Clutter.EVENT_STOP);
-        prevBtn.connect('clicked', () => this._media?.callMethod('Previous'));
+        const makeInlineMediaBtn = (child, onTrigger) => {
+            const b = new St.Button({
+                style_class: 'nothing-panel-media-btn',
+                reactive: true,
+                can_focus: true,
+                track_hover: true,
+                y_align: Clutter.ActorAlign.CENTER,
+                child,
+            });
+            b.connect('button-press-event', (_a, ev) => {
+                if (ev.get_button() !== 1)
+                    return Clutter.EVENT_PROPAGATE;
+                onTrigger();
+                return Clutter.EVENT_STOP;
+            });
+            b.connect('button-release-event', (_a, ev) => {
+                return ev.get_button() === 1 ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
+            });
+            b.connect('touch-event', (_a, ev) => {
+                if (ev.type() === Clutter.EventType.TOUCH_BEGIN) {
+                    onTrigger();
+                    return Clutter.EVENT_STOP;
+                }
+                if (ev.type() === Clutter.EventType.TOUCH_END)
+                    return Clutter.EVENT_STOP;
+                return Clutter.EVENT_PROPAGATE;
+            });
+            return b;
+        };
 
-        this._mediaPlayIcon = new St.Icon({icon_name: 'media-playback-start-symbolic', icon_size: 14});
-        const playBtn = new St.Button({
-            style_class: 'nothing-panel-media-btn',
-            child: this._mediaPlayIcon,
-        });
-        playBtn.connect_after('button-press-event', () => Clutter.EVENT_STOP);
-        playBtn.connect('clicked', () => this._media?.callMethod('PlayPause'));
+        const prevBtn = makeInlineMediaBtn(
+            new St.Icon({icon_name: 'media-skip-backward-symbolic', icon_size: 14}),
+            () => this._media?.callMethod('Previous')
+        );
 
-        const nextBtn = new St.Button({
-            style_class: 'nothing-panel-media-btn',
-            child: new St.Icon({icon_name: 'media-skip-forward-symbolic', icon_size: 13}),
-        });
-        nextBtn.connect_after('button-press-event', () => Clutter.EVENT_STOP);
-        nextBtn.connect('clicked', () => this._media?.callMethod('Next'));
+        this._mediaPlayIcon = new St.Icon({icon_name: 'media-playback-start-symbolic', icon_size: 15});
+        const playBtn = makeInlineMediaBtn(
+            this._mediaPlayIcon,
+            () => this._media?.callMethod('PlayPause')
+        );
+
+        const nextBtn = makeInlineMediaBtn(
+            new St.Icon({icon_name: 'media-skip-forward-symbolic', icon_size: 14}),
+            () => this._media?.callMethod('Next')
+        );
 
         box.add_child(this._mediaPillIcon);
         box.add_child(this._mediaPillLabel);
-        if (!compact) {
-            box.add_child(prevBtn);
-            box.add_child(playBtn);
-            box.add_child(nextBtn);
-        }
+        box.add_child(prevBtn);
+        box.add_child(playBtn);
+        box.add_child(nextBtn);
         btn.add_child(box);
 
         // Image-2 full-bleed album art card with seek slider, transport, and dynamic lyrics
@@ -2203,6 +2304,11 @@ export class GnomeWidgetsTopBarManager {
 
     destroy() {
         this._clearTopBarDrag();
+        if (this._autoPasteTimerId) {
+            GLib.source_remove(this._autoPasteTimerId);
+            this._autoPasteTimerId = 0;
+        }
+        this._virtualKeyboard = null;
         if (this._shellTimeoutId) {
             GLib.source_remove(this._shellTimeoutId);
             this._shellTimeoutId = 0;

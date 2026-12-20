@@ -985,6 +985,13 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         topBarOptsGroup.add(clipLimitRow);
         addSwitch(topBarOptsGroup, settings, 'topbar-clipboard-show-meta', 'Show Clipboard Type Badges & Timestamps');
         addSwitch(topBarOptsGroup, settings, 'topbar-clipboard-auto-close', 'Auto-Close Clipboard Menu After Copy');
+        addSwitch(
+            topBarOptsGroup,
+            settings,
+            'topbar-clipboard-auto-paste',
+            'Auto-Paste Clipboard Item on Tap',
+            'Paste selected text, image, or file directly into the focused app (like Copyous)'
+        );
         addSwitch(topBarOptsGroup, settings, 'topbar-emoji-keep-open', 'Keep Emoji Picker Open (Multi-Pick)');
 
         const shellTimeoutRow = new Adw.SpinRow({

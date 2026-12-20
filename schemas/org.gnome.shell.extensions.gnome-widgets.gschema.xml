@@ -211,6 +211,10 @@
       <default>true</default>
       <summary>Close clipboard popup automatically after copying an entry</summary>
     </key>
+    <key name="topbar-clipboard-auto-paste" type="b">
+      <default>true</default>
+      <summary>Automatically paste selected clipboard entry into the active window</summary>
+    </key>
     <key name="topbar-show-shell" type="b">
       <default>true</default>
       <summary>Show Quick Shell command runner in top bar</summary>
