@@ -820,6 +820,21 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
             'Show icon-only / ultra-compact labels in the top bar'
         );
 
+        const editTopLayoutRow = new Adw.ActionRow({
+            title: esc('Rearrange Top Bar Live'),
+            subtitle: esc('Enter safe Edit Mode to drag icons across Left, Center, or Right boxes, then click Done'),
+        });
+        const editTopLayoutBtn = new Gtk.Button({
+            label: 'Edit Layout',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['suggested-action'],
+        });
+        editTopLayoutBtn.connect('clicked', () => {
+            settings.set_int('topbar-edit-mode-nonce', settings.get_int('topbar-edit-mode-nonce') + 1);
+        });
+        editTopLayoutRow.add_suffix(editTopLayoutBtn);
+        topBarModulesGroup.add(editTopLayoutRow);
+
         const resetTopLayoutRow = new Adw.ActionRow({
             title: esc('Reset Top Bar Order & Placements'),
             subtitle: esc('Restore default module order and panel placement'),

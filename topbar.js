@@ -5,6 +5,7 @@ import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -212,6 +213,11 @@ export class GnomeWidgetsTopBarManager {
         this._mediaPopupCard = null;
         this._rebuildIdleId = 0;
         this._focusIdleId = 0;
+        this._editMode = false;
+        this._editEntries = [];
+        this._editControls = [];
+        this._savedDelegates = [];
+        this._editDropMarker = null;
         this._autoPasteTimerId = 0;
         this._virtualKeyboard = null;
         this._inputPurpose = null;
@@ -266,10 +272,18 @@ export class GnomeWidgetsTopBarManager {
         watch('global-scale', () => this._syncHubState?.());
         watch('topbar-order', () => this._scheduleRebuild());
         watch('topbar-custom-placements', () => this._scheduleRebuild());
+        watch('topbar-edit-mode-nonce', () => {
+            if (!this._editMode)
+                GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                    if (this._settings && !this._editMode)
+                        this._enterEditMode();
+                    return GLib.SOURCE_REMOVE;
+                });
+        });
     }
 
     _scheduleRebuild() {
-        if (this._rebuildIdleId || !this._settings)
+        if (this._editMode || this._rebuildIdleId || !this._settings)
             return;
         // Defer rebuild to idle so toggling a switch inside a menu never destroys itself mid-signal
         this._rebuildIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
@@ -692,6 +706,296 @@ export class GnomeWidgetsTopBarManager {
         return Main.panel._rightBox;
     }
 
+    _showEditDropMarker(x, y, height) {
+        if (!this._editDropMarker) {
+            this._editDropMarker = new St.Widget({
+                style_class: 'nothing-topbar-drop-marker',
+                reactive: false,
+                width: 3,
+            });
+            Main.uiGroup.add_child(this._editDropMarker);
+        }
+        this._editDropMarker.set_position(Math.round(x - 1), Math.round(y + 3));
+        this._editDropMarker.set_size(3, Math.max(12, Math.round(height - 6)));
+        Main.uiGroup.set_child_above_sibling(this._editDropMarker, null);
+    }
+
+    _hideEditDropMarker() {
+        if (this._editDropMarker) {
+            try {
+                this._editDropMarker.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._editDropMarker = null;
+        }
+    }
+
+    _computeEditInsertSlot(boxActor, localX, excludeActor) {
+        const [bx, by] = boxActor.get_transformed_position();
+        const [bw, bh] = boxActor.get_transformed_size();
+        const allChildren = boxActor.get_children().filter(c => c !== excludeActor && !this._editControls.includes(c));
+        const visibleChildren = allChildren.filter(c => c.visible);
+        const absX = bx + localX;
+
+        if (visibleChildren.length === 0)
+            return {index: 0, markerX: bx + bw / 2, markerY: by, markerH: bh};
+
+        for (const child of visibleChildren) {
+            const [cx] = child.get_transformed_position();
+            const [cw] = child.get_transformed_size();
+            if (absX < cx + cw / 2) {
+                return {
+                    index: allChildren.indexOf(child),
+                    markerX: cx - 2,
+                    markerY: by,
+                    markerH: bh,
+                };
+            }
+        }
+        const last = visibleChildren[visibleChildren.length - 1];
+        const [lx] = last.get_transformed_position();
+        const [lw] = last.get_transformed_size();
+        return {
+            index: allChildren.indexOf(last) + 1,
+            markerX: lx + lw + 2,
+            markerY: by,
+            markerH: bh,
+        };
+    }
+
+    _persistEditPlacements() {
+        if (!this._settings)
+            return;
+        const actorToId = new Map();
+        for (const e of this._editEntries)
+            actorToId.set(e.actor, e.id);
+
+        const newOrder = [];
+        const newPlacements = {};
+        const seen = new Set();
+
+        for (const boxName of ['left', 'center', 'right']) {
+            const boxActor = this._getPanelBoxActor(boxName);
+            const children = boxActor.get_children().filter(c => !this._editControls.includes(c));
+            children.forEach((child, idx) => {
+                const id = actorToId.get(child);
+                if (id) {
+                    seen.add(id);
+                    newOrder.push(id);
+                    newPlacements[id] = {box: boxName, index: idx};
+                }
+            });
+        }
+        for (const id of this._getTopBarOrder()) {
+            if (!seen.has(id))
+                newOrder.push(id);
+        }
+        this._settings.set_string('topbar-order', JSON.stringify(newOrder));
+        this._settings.set_string('topbar-custom-placements', JSON.stringify(newPlacements));
+    }
+
+    _enterEditMode() {
+        if (this._editMode || !this._settings)
+            return;
+        this._editMode = true;
+        try {
+            Main.panel.menuManager?.activeMenu?.close?.(false);
+        } catch (_e) {
+            // Ignore
+        }
+        this._destroyIndicators();
+
+        const metaMap = {
+            hub: ['topbar-show-hub', 'view-grid-symbolic', 'Hub'],
+            shell: ['topbar-show-shell', 'utilities-terminal-symbolic', 'Shell'],
+            clipboard: ['topbar-show-clipboard', 'edit-paste-symbolic', 'Clip'],
+            emoji: ['topbar-show-emoji', 'face-smile-symbolic', 'Emoji'],
+            sys: ['topbar-show-sys', 'utilities-system-monitor-symbolic', 'Sys'],
+            media: ['topbar-show-media', 'audio-x-generic-symbolic', 'Media'],
+        };
+
+        // Attach temporary DND drop delegates to left/center/right panel boxes
+        this._savedDelegates = [];
+        for (const boxName of ['left', 'center', 'right']) {
+            const boxActor = this._getPanelBoxActor(boxName);
+            const prevDelegate = boxActor._delegate;
+            this._savedDelegates.push({boxActor, prevDelegate});
+            boxActor.add_style_class_name('nothing-topbar-edit-zone');
+
+            boxActor._delegate = {
+                handleDragOver: (source, _actor, x, _y, _time) => {
+                    if (!source || !source._isGnomeWidgetsEditPill)
+                        return DND.DragMotionResult.NO_DROP;
+                    const slot = this._computeEditInsertSlot(boxActor, x, source.actor);
+                    this._showEditDropMarker(slot.markerX, slot.markerY, slot.markerH);
+                    return DND.DragMotionResult.MOVE_DROP;
+                },
+                acceptDrop: (source, _actor, x, _y, _time) => {
+                    this._hideEditDropMarker();
+                    if (!source || !source._isGnomeWidgetsEditPill || !source.actor)
+                        return false;
+                    const slot = this._computeEditInsertSlot(boxActor, x, source.actor);
+                    const oldParent = source.actor.get_parent();
+                    if (oldParent)
+                        oldParent.remove_child(source.actor);
+                    const clamped = Math.max(0, Math.min(boxActor.get_n_children(), slot.index));
+                    boxActor.insert_child_at_index(source.actor, clamped);
+                    source.actor.opacity = 255;
+                    this._persistEditPlacements();
+                    return true;
+                },
+            };
+        }
+
+        // Build clean, menu-free draggable edit pills at each module's current position
+        const defaultBox = this._settings.get_string('topbar-position') || 'right';
+        const validDefaultBox = ['left', 'center', 'right'].includes(defaultBox) ? defaultBox : 'right';
+        const order = this._getTopBarOrder();
+        const customPlacements = this._getCustomPlacements();
+        this._editEntries = [];
+
+        const makePill = (id, iconName, label) => {
+            const pill = new St.BoxLayout({
+                style_class: 'nothing-topbar-edit-pill',
+                vertical: false,
+                reactive: true,
+                can_focus: true,
+                track_hover: true,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            pill.add_child(new St.Icon({icon_name: 'open-menu-symbolic', icon_size: 11, y_align: Clutter.ActorAlign.CENTER}));
+            pill.add_child(new St.Icon({icon_name: iconName, icon_size: 13, y_align: Clutter.ActorAlign.CENTER}));
+            pill.add_child(new St.Label({text: label, y_align: Clutter.ActorAlign.CENTER}));
+
+            pill._delegate = {
+                _isGnomeWidgetsEditPill: true,
+                moduleId: id,
+                actor: pill,
+                getDragActor: () => {
+                    const clone = new St.BoxLayout({
+                        style_class: 'nothing-topbar-edit-pill-drag',
+                        vertical: false,
+                    });
+                    clone.add_child(new St.Icon({icon_name: iconName, icon_size: 13, y_align: Clutter.ActorAlign.CENTER}));
+                    clone.add_child(new St.Label({text: label, y_align: Clutter.ActorAlign.CENTER}));
+                    return clone;
+                },
+                getDragActorSource: () => pill,
+            };
+
+            const draggable = DND.makeDraggable(pill, {
+                restoreOnSuccess: false,
+                dragActorOpacity: 220,
+            });
+            draggable.connect('drag-begin', () => {
+                pill.opacity = 110;
+            });
+            draggable.connect('drag-end', () => {
+                pill.opacity = 255;
+                this._hideEditDropMarker();
+            });
+            draggable.connect('drag-cancelled', () => {
+                pill.opacity = 255;
+                this._hideEditDropMarker();
+            });
+
+            this._editEntries.push({id, actor: pill});
+            return pill;
+        };
+
+        const defaultItems = [];
+        const customItems = [];
+        for (const id of order) {
+            const m = metaMap[id];
+            if (!m || !this._settings.get_boolean(m[0]))
+                continue;
+            const custom = customPlacements[id];
+            if (custom && ['left', 'center', 'right'].includes(custom.box))
+                customItems.push({id, icon: m[1], label: m[2], box: custom.box, index: Number(custom.index) || 0});
+            else
+                defaultItems.push({id, icon: m[1], label: m[2]});
+        }
+
+        let pos = 0;
+        const defaultActor = this._getPanelBoxActor(validDefaultBox);
+        for (const item of defaultItems) {
+            const pill = makePill(item.id, item.icon, item.label);
+            defaultActor.insert_child_at_index(pill, Math.min(defaultActor.get_n_children(), pos));
+            pos += 1;
+        }
+        customItems.sort((a, b) => a.index - b.index);
+        for (const item of customItems) {
+            const pill = makePill(item.id, item.icon, item.label);
+            const targetBox = this._getPanelBoxActor(item.box);
+            targetBox.insert_child_at_index(pill, Math.min(targetBox.get_n_children(), item.index));
+        }
+
+        // Add compact Reset + Done controls in the center box
+        const resetBtn = new St.Button({
+            label: 'Reset',
+            style_class: 'nothing-topbar-edit-reset',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        resetBtn.connect('clicked', () => {
+            this._exitEditMode(true);
+            this._settings?.set_string('topbar-order', JSON.stringify(DEFAULT_TOPBAR_ORDER));
+            this._settings?.set_string('topbar-custom-placements', '{}');
+            this._enterEditMode();
+        });
+        const doneBtn = new St.Button({
+            label: 'Done',
+            style_class: 'nothing-topbar-edit-done',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        doneBtn.connect('clicked', () => this._exitEditMode(false));
+
+        this._editControls = [resetBtn, doneBtn];
+        Main.panel._centerBox.add_child(resetBtn);
+        Main.panel._centerBox.add_child(doneBtn);
+    }
+
+    _exitEditMode(skipRebuild = false) {
+        if (!this._editMode)
+            return;
+        this._editMode = false;
+        this._hideEditDropMarker();
+
+        for (const {boxActor, prevDelegate} of this._savedDelegates) {
+            try {
+                boxActor.remove_style_class_name('nothing-topbar-edit-zone');
+                if (prevDelegate !== undefined)
+                    boxActor._delegate = prevDelegate;
+                else
+                    delete boxActor._delegate;
+            } catch (_e) {
+                // Ignore
+            }
+        }
+        this._savedDelegates = [];
+
+        for (const ctrl of this._editControls) {
+            try {
+                ctrl.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+        }
+        this._editControls = [];
+
+        for (const entry of this._editEntries) {
+            try {
+                entry.actor.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+        }
+        this._editEntries = [];
+
+        if (!skipRebuild && this._settings)
+            this._scheduleRebuild();
+    }
+
     _getJavaTerminalSocketPath() {
         const rt = GLib.get_user_runtime_dir();
         if (rt && GLib.file_test(rt, GLib.FileTest.IS_DIR))
@@ -921,6 +1225,17 @@ export class GnomeWidgetsTopBarManager {
             this._settings.set_boolean('topbar-compact-mode', state);
         });
         btn.menu.addMenuItem(compactBarSwitch);
+
+        const editTopLayoutItem = new PopupMenu.PopupMenuItem('Rearrange Top Bar...');
+        editTopLayoutItem.connect('activate', () => {
+            btn.menu.close();
+            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                if (this._settings && !this._editMode)
+                    this._enterEditMode();
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+        btn.menu.addMenuItem(editTopLayoutItem);
 
         const resetTopLayoutItem = new PopupMenu.PopupMenuItem('Reset Top Bar Order');
         resetTopLayoutItem.connect('activate', () => {
@@ -2141,6 +2456,7 @@ export class GnomeWidgetsTopBarManager {
     }
 
     destroy() {
+        this._exitEditMode(true);
         if (this._rebuildIdleId) {
             GLib.source_remove(this._rebuildIdleId);
             this._rebuildIdleId = 0;

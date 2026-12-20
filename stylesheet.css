@@ -956,6 +956,66 @@
   box-shadow: 0 0 8px rgba(215, 25, 33, 0.85);
 }
 
+.nothing-topbar-edit-zone {
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.04);
+  min-width: 28px;
+  padding: 0 3px;
+}
+
+.nothing-topbar-edit-pill {
+  background-color: rgba(30, 34, 46, 0.96);
+  border: 1px dashed rgba(215, 25, 33, 0.85);
+  border-radius: 8px;
+  padding: 2px 8px;
+  margin: 2px 2px;
+  spacing: 4px;
+  color: #f5f5f5;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.nothing-topbar-edit-pill-drag {
+  background-color: rgba(215, 25, 33, 0.92);
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  padding: 3px 10px;
+  spacing: 5px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.nothing-topbar-edit-done {
+  background-color: #1db954;
+  border-radius: 8px;
+  padding: 2px 10px;
+  margin: 2px 3px;
+  color: #09130c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nothing-topbar-edit-done:hover {
+  background-color: #25d366;
+}
+
+.nothing-topbar-edit-reset {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 2px 8px;
+  margin: 2px 3px;
+  color: #f5f5f5;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.nothing-topbar-edit-reset:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
 /* ================================================================
  * Extended Community, Desktop, Android, Web & Retro Themes
  * ================================================================ */

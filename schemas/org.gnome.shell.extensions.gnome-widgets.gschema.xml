@@ -261,7 +261,11 @@
     </key>
     <key name="topbar-lock-drag" type="b">
       <default>false</default>
-      <summary>Prevent dragging top bar icons to reposition or reorder them</summary>
+      <summary>Deprecated legacy key kept for compatibility</summary>
+    </key>
+    <key name="topbar-edit-mode-nonce" type="i">
+      <default>0</default>
+      <summary>Incremented to open Edit Top Bar Layout mode</summary>
     </key>
     <key name="topbar-shell-commands" type="s">
       <default>'[{"label":"Terminal","cmd":"(gnome-terminal || kgx || kitty || alacritty) &gt;/dev/null 2&gt;&amp;1 &amp;"},{"label":"System Info","cmd":"uname -a &amp;&amp; uptime -p"},{"label":"Disk Usage","cmd":"df -h / /home"},{"label":"Local IP","cmd":"hostname -I"}]'</default>
