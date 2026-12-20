@@ -1,11 +1,16 @@
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {THEMES, THEME_CATEGORIES} from './themes.js';
+
+function esc(str) {
+    return GLib.markup_escape_text(String(str ?? ''), -1);
+}
 
 function bindCombo(combo, settings, key, values) {
     const current = settings.get_string(key);
@@ -32,8 +37,8 @@ function bindCombo(combo, settings, key, values) {
 
 function addSwitch(group, settings, key, title, subtitle = '') {
     const row = new Adw.SwitchRow({
-        title,
-        subtitle,
+        title: esc(title),
+        subtitle: esc(subtitle),
     });
     settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
     group.add(row);
@@ -54,8 +59,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         });
 
         const galleryGroup = new Adw.PreferencesGroup({
-            title: `Theme Gallery & UI Previews (${THEMES.length} Themes)`,
-            description: 'Preview and choose from Nothing OS, macOS, Material You, Catppuccin, Dracula, Nord, Linux DEs, Android launchers, and Retro/Web UIs',
+            title: esc(`Theme Gallery & UI Previews (${THEMES.length} Themes)`),
+            description: esc('Preview and choose from Nothing OS, macOS, Material You, Catppuccin, Dracula, Nord, Linux DEs, Android launchers, and Retro/Web UIs'),
         });
 
         const filterBar = new Gtk.Box({
@@ -211,13 +216,13 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         appearancePage.add(galleryGroup);
 
         const styleGroup = new Adw.PreferencesGroup({
-            title: 'Theme & Shape Details',
-            description: 'Fine-tune the active theme flavour and widget typography/corner style',
+            title: esc('Theme & Shape Details'),
+            description: esc('Fine-tune the active theme flavour and widget typography/corner style'),
         });
 
         const flavourValues = THEMES.map(t => t.id);
         const flavourCombo = new Adw.ComboRow({
-            title: 'Active Theme Flavour',
+            title: esc('Active Theme Flavour'),
             model: Gtk.StringList.new(THEMES.map(t => `${t.name} — ${t.badge}`)),
         });
         bindCombo(flavourCombo, settings, 'flavour', flavourValues);
@@ -225,8 +230,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
 
         const shapeValues = ['rounded', 'dot-matrix', 'compact', 'macos-squircle', 'material-expressive'];
         const shapeCombo = new Adw.ComboRow({
-            title: 'Widget Shape & Typography',
-            subtitle: 'Mix and match corner radii and fonts with any theme',
+            title: esc('Widget Shape & Typography'),
+            subtitle: esc('Mix and match corner radii and fonts with any theme'),
             model: Gtk.StringList.new([
                 'Standard Rounded',
                 'Dot Matrix / Mono (Nothing OS)',
@@ -314,8 +319,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         appearancePage.add(styleGroup);
 
         const layoutGroup = new Adw.PreferencesGroup({
-            title: 'Desktop Placement, Alignment & Live Sizing',
-            description: 'Drag widgets on the desktop with smart snap guides, or resize in real time',
+            title: esc('Desktop Placement, Alignment & Live Sizing'),
+            description: esc('Drag widgets on the desktop with smart snap guides, or resize in real time'),
         });
 
         addSwitch(
@@ -349,8 +354,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
 
         const presetValues = ['default', 'left-stack', 'right-stack', 'centered'];
         const presetCombo = new Adw.ComboRow({
-            title: 'Proportion & Layout Preset',
-            subtitle: 'Arrange all widgets into a balanced proportional layout',
+            title: esc('Proportion & Layout Preset'),
+            subtitle: esc('Arrange all widgets into a balanced proportional layout'),
             model: Gtk.StringList.new([
                 'Default Split (Left & Right)',
                 'Left Stack',
@@ -528,8 +533,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         weatherMediaPage.add(weatherGroup);
 
         const mediaGroup = new Adw.PreferencesGroup({
-            title: 'Media Player (MPRIS Sync & Lyrics)',
-            description: 'Syncs with Spotify, YouTube, Chrome, Firefox, VLC, and mpv',
+            title: esc('Media Player (MPRIS Sync & Lyrics)'),
+            description: esc('Syncs with Spotify, YouTube, Chrome, Firefox, VLC, and mpv'),
         });
         addSwitch(mediaGroup, settings, 'show-media', 'Show Media Player Widget');
 
@@ -705,7 +710,7 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
             }
 
             items.forEach((item, idx) => {
-                const row = new Adw.ActionRow({title: item.text || ''});
+                const row = new Adw.ActionRow({title: esc(item.text || '')});
                 const check = new Gtk.CheckButton({
                     active: Boolean(item.done),
                     valign: Gtk.Align.CENTER,
@@ -823,8 +828,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         );
 
         const resetTopLayoutRow = new Adw.ActionRow({
-            title: 'Reset Top Bar Order & Placements',
-            subtitle: 'Restore default module order and clear custom dragged positions',
+            title: esc('Reset Top Bar Order & Placements'),
+            subtitle: esc('Restore default module order and clear custom dragged positions'),
         });
         const resetTopLayoutBtn = new Gtk.Button({
             label: 'Reset',
@@ -840,8 +845,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         topBarPage.add(topBarModulesGroup);
 
         const topBarOrderGroup = new Adw.PreferencesGroup({
-            title: 'Top Bar Module Order & Placement',
-            description: 'Reorder icons left-to-right or place any module in Left, Center, or Right panel box (or drag directly on the top bar)',
+            title: esc('Top Bar Module Order & Placement'),
+            description: esc('Reorder icons left-to-right or place any module in Left, Center, or Right panel box (or drag directly on the top bar)'),
         });
         const MODULE_LABELS = {
             hub: 'GNOME Widgets Hub',
@@ -894,8 +899,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
                     ? `Placed in ${custom.box} box (slot ${(Number(custom.index) || 0) + 1})`
                     : `Follows default (${settings.get_string('topbar-position')})`;
                 const row = new Adw.ActionRow({
-                    title: MODULE_LABELS[id] || id,
-                    subtitle,
+                    title: esc(MODULE_LABELS[id] || id),
+                    subtitle: esc(subtitle),
                 });
 
                 const boxDrop = new Gtk.DropDown({
@@ -970,7 +975,7 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
         topBarPage.add(topBarOrderGroup);
 
         const topBarOptsGroup = new Adw.PreferencesGroup({
-            title: 'Clipboard, Emoji & Quick Shell Options',
+            title: esc('Clipboard, Emoji & Quick Shell Options'),
         });
         const clipLimitRow = new Adw.SpinRow({
             title: 'Clipboard History Limit',
@@ -989,8 +994,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
             topBarOptsGroup,
             settings,
             'topbar-clipboard-auto-paste',
-            'Auto-Paste Clipboard Item on Tap',
-            'Paste selected text, image, or file directly into the focused app (like Copyous)'
+            'Auto-Paste Clipboard & Emoji on Tap',
+            'Paste selected text, image, file, or emoji directly into the focused app'
         );
         addSwitch(topBarOptsGroup, settings, 'topbar-emoji-keep-open', 'Keep Emoji Picker Open (Multi-Pick)');
 
@@ -1054,8 +1059,8 @@ export default class GnomeWidgetsPreferences extends ExtensionPreferences {
             }
             cmds.forEach((entry, idx) => {
                 const row = new Adw.ActionRow({
-                    title: entry.label || '',
-                    subtitle: entry.cmd || '',
+                    title: esc(entry.label || ''),
+                    subtitle: esc(entry.cmd || ''),
                 });
                 const del = new Gtk.Button({
                     icon_name: 'user-trash-symbolic',

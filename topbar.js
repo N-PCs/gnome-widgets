@@ -211,10 +211,23 @@ export class GnomeWidgetsTopBarManager {
         this._lastMedia = this._media?.getState() || {active: false, playing: false, status: 'Stopped', title: 'Nothing Playing', artist: ''};
         this._mediaPopupCard = null;
         this._dragStageSignalId = 0;
+        this._dragGrab = null;
         this._dropMarker = null;
         this._isInternalPlacementUpdate = false;
         this._autoPasteTimerId = 0;
         this._virtualKeyboard = null;
+        this._inputPurpose = null;
+        this._inputMethodSigId = 0;
+        try {
+            if (Main.inputMethod) {
+                this._inputPurpose = Main.inputMethod.content_purpose;
+                this._inputMethodSigId = Main.inputMethod.connect('notify::content-purpose', method => {
+                    this._inputPurpose = method?.content_purpose ?? null;
+                });
+            }
+        } catch (_e) {
+            // Ignore across GNOME versions
+        }
 
         this._bindSettings();
         this._initClipboardWatcher();
@@ -523,15 +536,16 @@ export class GnomeWidgetsTopBarManager {
 
     _isTerminalFocused() {
         try {
-            if (Main.inputMethod?.content_purpose === Clutter.InputContentPurpose.TERMINAL)
+            const purpose = this._inputPurpose ?? Main.inputMethod?.content_purpose;
+            if (purpose === Clutter.InputContentPurpose.TERMINAL)
                 return true;
         } catch (_e) {
             // Ignore across GNOME versions
         }
         try {
             const win = global.display.get_focus_window?.();
-            const wm = `${win?.get_wm_class?.() || ''} ${win?.get_wm_class_instance?.() || ''}`.toLowerCase();
-            return /terminal|ddterm|ptyxis|kitty|alacritty|konsole|wezterm|ghostty|foot|tilix|terminator|urxvt|xterm|widgetsterminal/.test(wm);
+            const wm = `${win?.get_wm_class?.() || ''} ${win?.get_wm_class_instance?.() || ''} ${win?.get_title?.() || ''}`.toLowerCase();
+            return /terminal|ptyxis|kitty|alacritty|konsole|wezterm|ghostty|foot|tilix|terminator|urxvt|xterm|gnome-widgets shell/.test(wm);
         } catch (_e) {
             return false;
         }
@@ -544,22 +558,26 @@ export class GnomeWidgetsTopBarManager {
             GLib.source_remove(this._autoPasteTimerId);
             this._autoPasteTimerId = 0;
         }
-        this._autoPasteTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 220, () => {
+        this._autoPasteTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 240, () => {
             this._autoPasteTimerId = 0;
             const kb = this._ensureVirtualKeyboard();
             if (!kb)
                 return GLib.SOURCE_REMOVE;
             const useShift = this._isTerminalFocused();
-            const timeUs = Math.max(0, Clutter.get_current_event_time() * 1000);
+            let t = GLib.get_monotonic_time();
+            const step = () => {
+                t += 1500;
+                return t;
+            };
             try {
-                kb.notify_keyval(timeUs, Clutter.KEY_Control_L, Clutter.KeyState.PRESSED);
+                kb.notify_keyval(step(), Clutter.KEY_Control_L, Clutter.KeyState.PRESSED);
                 if (useShift)
-                    kb.notify_keyval(timeUs, Clutter.KEY_Shift_L, Clutter.KeyState.PRESSED);
-                kb.notify_keyval(timeUs, Clutter.KEY_v, Clutter.KeyState.PRESSED);
-                kb.notify_keyval(timeUs, Clutter.KEY_v, Clutter.KeyState.RELEASED);
+                    kb.notify_keyval(step(), Clutter.KEY_Shift_L, Clutter.KeyState.PRESSED);
+                kb.notify_keyval(step(), Clutter.KEY_v, Clutter.KeyState.PRESSED);
+                kb.notify_keyval(step(), Clutter.KEY_v, Clutter.KeyState.RELEASED);
                 if (useShift)
-                    kb.notify_keyval(timeUs, Clutter.KEY_Shift_L, Clutter.KeyState.RELEASED);
-                kb.notify_keyval(timeUs, Clutter.KEY_Control_L, Clutter.KeyState.RELEASED);
+                    kb.notify_keyval(step(), Clutter.KEY_Shift_L, Clutter.KeyState.RELEASED);
+                kb.notify_keyval(step(), Clutter.KEY_Control_L, Clutter.KeyState.RELEASED);
             } catch (_e) {
                 // Ignore virtual keyboard failure
             }
@@ -648,6 +666,14 @@ export class GnomeWidgetsTopBarManager {
     }
 
     _clearTopBarDrag() {
+        if (this._dragGrab) {
+            try {
+                this._dragGrab.dismiss();
+            } catch (_e) {
+                // Ignore
+            }
+            this._dragGrab = null;
+        }
         if (this._dragStageSignalId) {
             try {
                 global.stage.disconnect(this._dragStageSignalId);
@@ -785,21 +811,57 @@ export class GnomeWidgetsTopBarManager {
         this._isInternalPlacementUpdate = false;
     }
 
+    _getJavaTerminalSocketPath() {
+        const rt = GLib.get_user_runtime_dir();
+        if (rt && GLib.file_test(rt, GLib.FileTest.IS_DIR))
+            return GLib.build_filenamev([rt, 'gnome-widgets-java-term.sock']);
+        return `/tmp/gnome-widgets-java-term-${GLib.get_user_name() || 'user'}.sock`;
+    }
+
+    _findHeadfulJavaBinary() {
+        try {
+            const jvmDir = Gio.File.new_for_path('/usr/lib/jvm');
+            if (jvmDir.query_exists(null)) {
+                const iter = jvmDir.enumerate_children(
+                    'standard::name,standard::type',
+                    Gio.FileQueryInfoFlags.NONE,
+                    null
+                );
+                let info;
+                while ((info = iter.next_file(null)) !== null) {
+                    const name = info.get_name();
+                    const xawt = `/usr/lib/jvm/${name}/lib/libawt_xawt.so`;
+                    const javaBin = `/usr/lib/jvm/${name}/bin/java`;
+                    if (
+                        GLib.file_test(xawt, GLib.FileTest.EXISTS)
+                        && GLib.file_test(javaBin, GLib.FileTest.IS_EXECUTABLE)
+                    ) {
+                        iter.close(null);
+                        return javaBin;
+                    }
+                }
+                iter.close(null);
+            }
+        } catch (_e) {
+            // Fallback to PATH java
+        }
+        return GLib.find_program_in_path('java') || 'java';
+    }
+
     _toggleDropDownTerminal() {
-        const launchFallback = () => {
+        const launchJavaTerminal = () => {
             try {
-                const scriptFile = this._ext?.dir?.get_child('dropdown_terminal.py');
-                const scriptPath = scriptFile?.get_path();
-                if (scriptPath) {
-                    const proc = Gio.Subprocess.new(
-                        ['python3', scriptPath, '--toggle'],
+                const jarPath = this._ext?.dir?.get_child('java')?.get_child('dropdown-terminal.jar')?.get_path();
+                if (jarPath && GLib.file_test(jarPath, GLib.FileTest.EXISTS)) {
+                    const javaBin = this._findHeadfulJavaBinary();
+                    Gio.Subprocess.new(
+                        [javaBin, '-Dawt.useSystemAAFontSettings=on', '-Dswing.aatext=true', '-jar', jarPath, '--show'],
                         Gio.SubprocessFlags.NONE
                     );
-                    this._ddtermFallbackProc = proc;
                     return;
                 }
-            } catch (_e) {
-                // Fallback to system terminal
+            } catch (e) {
+                console.error('[gnome-widgets] Failed to launch Java drop-down terminal:', e);
             }
             try {
                 GLib.spawn_command_line_async(
@@ -810,27 +872,28 @@ export class GnomeWidgetsTopBarManager {
             }
         };
 
+        // Fast-path: send TOGGLE directly to running Java daemon over Unix domain socket
         try {
-            Gio.DBus.session.call(
-                'org.gnome.Shell',
-                '/org/gnome/Shell/Extensions/ddterm',
-                'com.github.amezin.ddterm.Extension',
-                'Toggle',
-                null,
-                null,
-                Gio.DBusCallFlags.NO_AUTO_START,
-                1500,
-                null,
-                (conn, res) => {
-                    try {
-                        conn.call_finish(res);
-                    } catch (_e) {
-                        launchFallback();
-                    }
+            const sockPath = this._getJavaTerminalSocketPath();
+            if (!GLib.file_test(sockPath, GLib.FileTest.EXISTS)) {
+                launchJavaTerminal();
+                return;
+            }
+            const client = new Gio.SocketClient();
+            const addr = Gio.UnixSocketAddress.new(sockPath);
+            client.connect_async(addr, null, (c, res) => {
+                try {
+                    const conn = c.connect_finish(res);
+                    const out = conn.get_output_stream();
+                    out.write_all(new TextEncoder().encode('TOGGLE\n'), null);
+                    out.flush(null);
+                    conn.close(null);
+                } catch (_e) {
+                    launchJavaTerminal();
                 }
-            );
+            });
         } catch (_e) {
-            launchFallback();
+            launchJavaTerminal();
         }
     }
 
@@ -866,24 +929,32 @@ export class GnomeWidgetsTopBarManager {
                 activeMenu.close(false);
 
             this._clearTopBarDrag();
-            const [startX, startY] = event.get_coords();
+            let [startX, startY] = event.get_coords();
+            if (!Number.isFinite(startX) || !Number.isFinite(startY))
+                [startX, startY] = global.get_pointer();
+
             let dragging = false;
             let lastTarget = null;
             let shiftHeld = Boolean(event.get_state() & Clutter.ModifierType.SHIFT_MASK);
+
+            // Grab pointer on Wayland so motion/release stay delivered even below the 27px top bar
+            try {
+                this._dragGrab = global.stage.grab(btn);
+            } catch (_e) {
+                this._dragGrab = null;
+            }
 
             const finishDrag = applyDrop => {
                 this._clearTopBarDrag();
                 btn.opacity = 255;
                 if (applyDrop && lastTarget && btn.container) {
                     if (shiftHeld) {
-                        // Move all active gnome-widgets indicators together in visual order
                         const order = this._getTopBarOrder();
                         const movers = order
                             .map(id => this._moduleIndicators?.[id]?.container)
                             .filter(c => Boolean(c));
-                        for (const c of movers) {
+                        for (const c of movers)
                             c.get_parent()?.remove_child(c);
-                        }
                         let insertIdx = Math.max(0, Math.min(lastTarget.boxActor.get_n_children(), lastTarget.targetIndex));
                         for (const c of movers) {
                             lastTarget.boxActor.insert_child_at_index(c, Math.min(lastTarget.boxActor.get_n_children(), insertIdx));
@@ -920,11 +991,13 @@ export class GnomeWidgetsTopBarManager {
                     }
                     return Clutter.EVENT_STOP;
                 }
-                if (type === Clutter.EventType.MOTION) {
+                if (type === Clutter.EventType.MOTION || type === Clutter.EventType.TOUCH_UPDATE) {
                     if (dragLocked)
                         return Clutter.EVENT_PROPAGATE;
-                    const [curX, curY] = ev.get_coords();
-                    if (!dragging && Math.abs(curX - startX) < 6 && Math.abs(curY - startY) < 6)
+                    let [curX, curY] = ev.get_coords();
+                    if (!Number.isFinite(curX) || !Number.isFinite(curY))
+                        [curX, curY] = global.get_pointer();
+                    if (!dragging && Math.abs(curX - startX) < 5 && Math.abs(curY - startY) < 5)
                         return Clutter.EVENT_STOP;
                     if (!dragging) {
                         dragging = true;
@@ -939,7 +1012,6 @@ export class GnomeWidgetsTopBarManager {
                 return Clutter.EVENT_PROPAGATE;
             });
 
-            // Suppress PanelMenu.Button's immediate press-open so drag works cleanly
             return Clutter.EVENT_STOP;
         });
     }
@@ -1424,32 +1496,38 @@ export class GnomeWidgetsTopBarManager {
 
                 const mainRow = new St.BoxLayout({vertical: false, style: 'spacing: 6px;'});
 
+                const copyBtn = new St.Button({
+                    x_expand: true,
+                    x_align: Clutter.ActorAlign.FILL,
+                    style_class: 'nothing-topbar-item-btn',
+                });
+                const copyContent = new St.BoxLayout({
+                    vertical: false,
+                    style: 'spacing: 6px;',
+                    x_expand: true,
+                    y_align: Clutter.ActorAlign.CENTER,
+                });
+
                 if (entry.kind === 'image' && entry.imagePath && GLib.file_test(entry.imagePath, GLib.FileTest.EXISTS)) {
-                    mainRow.add_child(new St.Widget({
+                    copyContent.add_child(new St.Widget({
                         style_class: 'nothing-clip-thumb',
                         style: `background-image: url("file://${entry.imagePath}"); background-size: cover; background-position: center;`,
                         y_align: Clutter.ActorAlign.CENTER,
                     }));
                 } else if (entry.kind === 'file') {
-                    mainRow.add_child(new St.Icon({
+                    copyContent.add_child(new St.Icon({
                         icon_name: entry.icon || 'x-office-document-symbolic',
                         icon_size: 18,
                         y_align: Clutter.ActorAlign.CENTER,
-                        style: 'margin-left: 4px;',
                     }));
                 } else if (meta.type === 'color') {
-                    mainRow.add_child(new St.Widget({
+                    copyContent.add_child(new St.Widget({
                         style_class: 'nothing-clip-swatch',
                         style: `background-color: ${meta.color};`,
                         y_align: Clutter.ActorAlign.CENTER,
                     }));
                 }
 
-                const copyBtn = new St.Button({
-                    x_expand: true,
-                    x_align: Clutter.ActorAlign.START,
-                    style_class: 'nothing-topbar-item-btn',
-                });
                 const rawPreviewSource = entry.kind === 'file'
                     ? (isExpanded ? (entry.previewSnippet || entry.subtitle || entry.text) : entry.text)
                     : (entry.text || '');
@@ -1459,6 +1537,7 @@ export class GnomeWidgetsTopBarManager {
                 const lbl = new St.Label({
                     text: preview || '(whitespace)',
                     y_align: Clutter.ActorAlign.CENTER,
+                    x_expand: true,
                 });
                 if (isExpanded) {
                     lbl.clutter_text.set_line_wrap(true);
@@ -1466,7 +1545,8 @@ export class GnomeWidgetsTopBarManager {
                 } else {
                     lbl.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
                 }
-                copyBtn.set_child(lbl);
+                copyContent.add_child(lbl);
+                copyBtn.set_child(copyContent);
                 copyBtn.connect('clicked', () => {
                     this._copyClipboardEntry(entry);
                     countLbl.set_text(autoPaste ? 'Pasting...' : 'Copied!');
@@ -2066,9 +2146,14 @@ export class GnomeWidgetsTopBarManager {
                         this._copyToClipboard(ch);
                         this._recentEmojis = [ch, ...this._recentEmojis.filter(x => x !== ch)].slice(0, 40);
                         writeJsonFile(EMOJI_RECENT_FILE, this._recentEmojis);
-                        statusLbl.set_text(`Copied ${ch}`);
-                        if (!this._settings?.get_boolean('topbar-emoji-keep-open'))
+                        const keepOpen = this._settings?.get_boolean('topbar-emoji-keep-open') ?? false;
+                        const autoPaste = this._settings?.get_boolean('topbar-clipboard-auto-paste') ?? true;
+                        statusLbl.set_text(autoPaste && !keepOpen ? `Pasting ${ch}...` : `Copied ${ch}`);
+                        if (!keepOpen) {
                             btn.menu.close();
+                            if (autoPaste)
+                                this._triggerAutoPaste();
+                        }
                     });
                     row.add_child(eBtn);
                 }
@@ -2304,6 +2389,14 @@ export class GnomeWidgetsTopBarManager {
 
     destroy() {
         this._clearTopBarDrag();
+        if (this._inputMethodSigId) {
+            try {
+                Main.inputMethod?.disconnect(this._inputMethodSigId);
+            } catch (_e) {
+                // Ignore
+            }
+            this._inputMethodSigId = 0;
+        }
         if (this._autoPasteTimerId) {
             GLib.source_remove(this._autoPasteTimerId);
             this._autoPasteTimerId = 0;
